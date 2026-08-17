@@ -1,7 +1,7 @@
 // js/state.js
 export const KEY = 'fctV2';
 
-const DEFAULT_RATES = { EUR: 1, USD: 1, JPY: 1, UAH: 0.025 };
+const DEFAULT_RATES = { EUR: 1, USD: 0.92, JPY: 0.0062, UAH: 0.022 };
 
 export const COUNTRY_PROFILES = {
   fi: {

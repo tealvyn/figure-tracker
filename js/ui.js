@@ -16,7 +16,7 @@ import {
   renderCollectionHome,
   renderCollectionStatusBar
 } from './collection-view.js';
-import { renderMediaTag, getMediaKind, getImageUrl, getMediaUrl, isTelegramFileUrl, refreshTelegramMediaUrl } from './media-storage.js';
+import { renderMediaTag, getMediaKind, getImageUrl, getMediaUrl, isTelegramFileUrl, isDriveUrl, extractDriveFileId, getDriveDirectImageUrl, getDriveThumbnailUrl, getDriveVideoPreviewUrl, refreshTelegramMediaUrl, getCachedMediaBlobUrl, cacheMediaBlob } from './media-storage.js';
 import { buildSearchText, formatReleaseDate, mergeTags, normalizeProductMeta, renderProductMetaBadges, renderProductMetaRows, tagKey } from './product-meta.js';
 
 const GALLERY_PAGE_SIZE = 120;
@@ -257,11 +257,29 @@ export function bindAppVideoControls(root = document) {
 
 function createAppVideoElement(src, className = '', wrapClass = '') {
   const wrap = document.createElement('div');
-  const videoId = `app-video-${crypto.randomUUID()}`;
   wrap.className = `app-video-wrap ${wrapClass}`.trim();
   wrap.dataset.noCardOpen = 'true';
   wrap.dataset.noSwipe = 'true';
   wrap.dataset.noLightboxClose = 'true';
+
+  if (typeof src === 'string' && src.includes('drive.google.com/file/d/') && src.includes('/preview')) {
+    const iframe = document.createElement('iframe');
+    iframe.className = `app-video ${className}`.trim();
+    iframe.src = src;
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.loading = 'lazy';
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.minHeight = '280px';
+    iframe.style.border = 'none';
+    iframe.dataset.noCardOpen = 'true';
+    iframe.dataset.noSwipe = 'true';
+    iframe.dataset.noLightboxClose = 'true';
+    wrap.appendChild(iframe);
+    return { wrap, video: iframe };
+  }
+
+  const videoId = `app-video-${crypto.randomUUID()}`;
   const video = document.createElement('video');
   video.id = videoId;
   video.className = `app-video ${className}`.trim();
@@ -272,6 +290,8 @@ function createAppVideoElement(src, className = '', wrapClass = '') {
   video.dataset.noCardOpen = 'true';
   video.dataset.noSwipe = 'true';
   video.dataset.noLightboxClose = 'true';
+  video.onerror = () => handleMediaLoadError(video);
+
   const controls = document.createElement('div');
   controls.className = 'app-video-controls';
   controls.dataset.noCardOpen = 'true';
@@ -451,6 +471,21 @@ function mediaKey(value) {
   return String(value || '').trim();
 }
 
+function findTelegramFileIdByElementOrUrl(el, url) {
+  if (el?.dataset?.fileId) return el.dataset.fileId;
+  const allItems = [...(state.items || []), ...(state.wishlist || [])];
+  for (const item of allItems) {
+    for (const m of (item.media || [])) {
+      if (m && typeof m === 'object' && m.fileId) {
+        if (m.url === url || m.src === url || (url && m.url && url.includes(m.fileId))) {
+          return m.fileId;
+        }
+      }
+    }
+  }
+  return '';
+}
+
 function updateTelegramMediaInState(fileId, freshUrl, sourceMedia = {}) {
   if (!fileId || !freshUrl) return false;
   let changed = false;
@@ -458,8 +493,9 @@ function updateTelegramMediaInState(fileId, freshUrl, sourceMedia = {}) {
 
   for (const item of allItems) {
     const mediaList = Array.isArray(item.media) ? item.media : [];
+    let isCoverMatch = false;
     for (const media of mediaList) {
-      if (media?.provider === 'telegram' && media.fileId === fileId) {
+      if (media?.provider === 'telegram' && (media.fileId === fileId || (media.url && media.url.includes(fileId)))) {
         media.url = freshUrl;
         media.src = freshUrl;
         const mediaType = String(media.mediaType || sourceMedia.mediaType || '').toLowerCase();
@@ -473,7 +509,13 @@ function updateTelegramMediaInState(fileId, freshUrl, sourceMedia = {}) {
         }
         media.refreshedAt = new Date().toISOString();
         changed = true;
+        if (mediaList[0] === media) isCoverMatch = true;
       }
+    }
+    if (isCoverMatch || (item.imageUrl && item.imageUrl.includes(fileId))) {
+      item.imageUrl = freshUrl;
+      item.img = freshUrl;
+      changed = true;
     }
   }
 
@@ -483,8 +525,29 @@ function updateTelegramMediaInState(fileId, freshUrl, sourceMedia = {}) {
 export async function handleMediaLoadError(el) {
   if (!el) return;
 
-  const provider = el.dataset?.provider || '';
-  const fileId = el.dataset?.fileId || '';
+  const currentSrc = el.currentSrc || el.src || '';
+  const provider = el.dataset?.provider || (isDriveUrl(currentSrc) ? 'drive' : (isTelegramFileUrl(currentSrc) ? 'telegram' : ''));
+  let fileId = el.dataset?.fileId || '';
+
+  if (!fileId && provider === 'drive') {
+    fileId = extractDriveFileId(currentSrc);
+  }
+  if (!fileId && provider === 'telegram') {
+    fileId = findTelegramFileIdByElementOrUrl(el, currentSrc);
+  }
+
+  if (provider === 'drive' && fileId) {
+    const isVideo = el.tagName === 'VIDEO' || el.dataset?.mediaType === 'video';
+    if (!isVideo) {
+      const fallbackUrl = getDriveThumbnailUrl(fileId, 1600);
+      if (el.src !== fallbackUrl) {
+        el.src = fallbackUrl;
+        el.style.opacity = '1';
+        return;
+      }
+    }
+  }
+
   if (provider !== 'telegram' || !fileId) {
     el.style.opacity = '.35';
     return;
@@ -497,9 +560,12 @@ export async function handleMediaLoadError(el) {
     const tempMedia = {
       provider: 'telegram',
       fileId,
-      mediaType: el.dataset.mediaType || ''
+      mediaType: el.dataset?.mediaType || (el.tagName === 'VIDEO' ? 'video' : 'photo')
     };
-    const freshUrl = await refreshTelegramMediaUrl(tempMedia, getTelegramSettings().tgBotToken);
+    const tgSettings = getTelegramSettings();
+    if (!tgSettings?.tgBotToken) throw new Error('Telegram bot token not configured');
+
+    const freshUrl = await refreshTelegramMediaUrl(tempMedia, tgSettings.tgBotToken);
     if (!freshUrl) throw new Error('empty fresh Telegram URL');
 
     if (el.tagName === 'VIDEO') {
@@ -1274,12 +1340,21 @@ export function renderDetail() {
   <div class="breakdown fade-in" style="animation-delay:160ms">
     <div class="breakdown-title">Расчёт</div>
     <div class="summary-row"><span>📦 Товары</span><span>${eur(c.goodsEur)}</span></div>
-    <div class="summary-row"><span>🚚 Доставка</span><span>${eur(c.shippingEur)}</span></div>
-    <div class="summary-row"><span>📊 База для налога</span><span>${eur(c.taxBase)}</span></div>
-    <div class="summary-row"><span>НДС</span><span>${c.isDomestic ? '<span style="color:var(--green)">0 — внутри страны</span>' : eur(c.alv)}</span></div>
-    <div class="summary-row"><span>Таможня</span><span>${c.isDomestic ? '<span style="color:var(--green)">0 — внутри страны</span>' : c.overLimitAmount <= 0 ? '<span style="color:var(--green)">0 — в пределах лимита</span>' : eur(c.customs)}</span></div>
-    <div class="summary-row"><span>💳 Предоплата</span><span>-${eur(c.deposit)}</span></div>
-    <div class="summary-row" style="font-weight:800; font-size: 16px; margin-top:10px;"><span>💰 Итого к оплате</span><span>${eur(c.remaining)}</span></div>
+    ${c.deposit > 0 ? `<div class="summary-row"><span>💳 Предоплата</span><span>-${eur(c.deposit)}</span></div>` : ''}
+    <div class="summary-row" style="font-weight:800; font-size: 16px; margin-top:10px; padding-top:8px; border-top: 1px solid var(--line);"><span>💰 Остаток за товары</span><span>${eur(c.remainingGoods)}</span></div>
+    ${(c.shippingEur > 0 || c.alv > 0 || c.customs > 0) ? `
+    <details class="breakdown-extras" style="margin-top:12px;">
+      <summary style="cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0;list-style:none;display:flex;align-items:center;gap:6px;">
+        <span style="font-size:10px;">&#9660;</span> Доставка и сборы
+      </summary>
+      <div style="margin-top:6px;">
+        ${c.shippingEur > 0 ? `<div class="summary-row" style="font-size:13px;"><span>🚚 Доставка</span><span>${eur(c.shippingEur)}</span></div>` : ''}
+        ${c.shippingEur > 0 ? `<div class="summary-row" style="font-size:13px;"><span>📊 База для налога</span><span>${eur(c.taxBase)}</span></div>` : ''}
+        <div class="summary-row" style="font-size:13px;"><span>НДС</span><span>${c.isDomestic ? '<span style="color:var(--green)">0 — внутри страны</span>' : eur(c.alv)}</span></div>
+        <div class="summary-row" style="font-size:13px;"><span>Таможня</span><span>${c.isDomestic ? '<span style="color:var(--green)">0 — внутри страны</span>' : c.overLimitAmount <= 0 ? '<span style="color:var(--green)">0 — в пределах лимита</span>' : eur(c.customs)}</span></div>
+        <div class="summary-row" style="font-size:13px;margin-top:6px;color:var(--muted);"><span>Полный итог (ориентировочно)</span><span>${eur(c.total)}</span></div>
+      </div>
+    </details>` : ''}
   </div>
 </div>
 `;
@@ -1655,7 +1730,8 @@ export function renderShelfChart() {
   if (!el) return;
   let shelfValue = 0, inTransitValue = 0, prepaidValue = 0, depositValue = 0, unpaidValue = 0;
   state.items.forEach(i => {
-    const itemEur = toEur(i.priceOriginal || 0, i.currency || 'EUR') + (Number(i.shippingEur) || 0);
+    // Только цена товара — доставка отображается отдельно
+    const itemEur = toEur(i.priceOriginal || 0, i.currency || 'EUR');
     const deposit = Number(i.deposit) || 0;
     if (i.status === 'Получено') shelfValue += itemEur;
     else if (i.status === 'В пути') inTransitValue += itemEur;
@@ -2434,7 +2510,8 @@ function buildImportEstimateBlock(item) {
 function buildCollectionDetailRows(item, priceEur) {
   const shipping = Number(item.shippingEur || 0);
   const deposit = Number(item.deposit || 0);
-  const remaining = Math.max(0, priceEur + shipping - deposit);
+  // Остаток по товару (без доставки в базе)
+  const remainingGoods = Math.max(0, priceEur - deposit);
   const sku = item.sku || item.code || '';
   return [
     productDetailRow('Заказ', item.orderNumber ? `#${item.orderNumber}` : ''),
@@ -2445,9 +2522,9 @@ function buildCollectionDetailRows(item, priceEur) {
     productDetailRow('Дата выхода', item.releaseDate),
     productDetailRow('Статус', item.status),
     productDetailRow('Цена', item.priceOriginal ? `${item.priceOriginal} ${item.currency || ''} · ${eur(priceEur)}` : ''),
-    productDetailRow('Доставка', shipping ? eur(shipping) : ''),
     productDetailRow('Предоплата', deposit ? eur(deposit) : ''),
-    productDetailRow('Остаток', eur(remaining)),
+    productDetailRow('Остаток за товар', eur(remainingGoods)),
+    productDetailRow('Доставка', shipping ? eur(shipping) : ''),
     productDetailRow('Трек-номер', item.tracking),
     productDetailRow('Масштаб / тип', item.scale),
     productDetailRow('Метод доставки', item.shipMethod),

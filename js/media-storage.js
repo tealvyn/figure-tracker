@@ -17,8 +17,113 @@ function nowIso() {
 function clean(value) {
   return value == null ? '' : String(value).trim();
 }
+
 export function isTelegramFileUrl(url = '') {
   return typeof url === 'string' && url.includes('api.telegram.org/file/bot');
+}
+
+export function isDriveUrl(url = '') {
+  return typeof url === 'string' && (url.includes('drive.google.com') || url.includes('googleusercontent.com/d/'));
+}
+
+export function extractDriveFileId(url = '') {
+  if (!url || typeof url !== 'string') return '';
+  const matchD = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (matchD) return matchD[1];
+  const matchId = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (matchId) return matchId[1];
+  const matchLh3 = url.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (matchLh3) return matchLh3[1];
+  const matchThumbnail = url.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+  if (matchThumbnail) return matchThumbnail[1];
+  return '';
+}
+
+export function getDriveDirectImageUrl(fileIdOrUrl) {
+  const fileId = extractDriveFileId(fileIdOrUrl) || fileIdOrUrl;
+  if (!fileId) return '';
+  return `https://lh3.googleusercontent.com/d/${fileId}`;
+}
+
+export function getDriveThumbnailUrl(fileIdOrUrl, size = 1600) {
+  const fileId = extractDriveFileId(fileIdOrUrl) || fileIdOrUrl;
+  if (!fileId) return '';
+  return `https://drive.google.com/thumbnail?id=${fileId}&sz=w${size}`;
+}
+
+export function getDriveVideoPreviewUrl(fileIdOrUrl) {
+  const fileId = extractDriveFileId(fileIdOrUrl) || fileIdOrUrl;
+  if (!fileId) return '';
+  return `https://drive.google.com/file/d/${fileId}/preview`;
+}
+
+// Lightweight IndexedDB Cache for Offline / Fast Media Loading
+const IDB_NAME = 'fct_media_cache_v1';
+const IDB_STORE = 'blobs';
+let idbInstance = null;
+
+function getMediaDb() {
+  if (idbInstance) return Promise.resolve(idbInstance);
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = (e) => {
+        idbInstance = e.target.result;
+        resolve(idbInstance);
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export async function getCachedMediaBlobUrl(key) {
+  if (!key) return null;
+  const db = await getMediaDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.get(key);
+      req.onsuccess = () => {
+        const blob = req.result;
+        if (blob instanceof Blob) {
+          resolve(URL.createObjectURL(blob));
+        } else {
+          resolve(null);
+        }
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export async function cacheMediaBlob(key, blob) {
+  if (!key || !(blob instanceof Blob)) return false;
+  const db = await getMediaDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.put(blob, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
 }
 
 function safeTelegramError(message) {
@@ -458,9 +563,19 @@ export function isGifLikeMedia(media) {
 
 export function getMediaUrl(media) {
   if (!media) return '';
-  if (typeof media === 'string') return media;
+  if (typeof media === 'string') {
+    if (isDriveUrl(media)) {
+      const fileId = extractDriveFileId(media);
+      if (fileId) {
+        return isVideoUrl(media) ? getDriveVideoPreviewUrl(fileId) : getDriveDirectImageUrl(fileId);
+      }
+    }
+    return media;
+  }
   if (typeof media !== 'object') return '';
 
+  const provider = clean(media.provider).toLowerCase();
+  const fileId = clean(media.fileId) || extractDriveFileId(media.url || media.src);
   const mediaType = clean(media.mediaType || media.type).toLowerCase();
   const mimeType = clean(media.mimeType).toLowerCase();
   const isPlayableMedia =
@@ -469,11 +584,20 @@ export function getMediaUrl(media) {
     mimeType.startsWith('video/') ||
     mimeType === 'image/gif';
 
-  if (isPlayableMedia) {
-    return clean(media.videoUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.thumbUrl);
+  if (provider === 'drive' || isDriveUrl(media.url || media.src)) {
+    if (fileId) {
+      if (isPlayableMedia) {
+        return getDriveVideoPreviewUrl(fileId);
+      }
+      return getDriveDirectImageUrl(fileId);
+    }
   }
 
-  return clean(media.thumbUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.videoUrl);
+  if (isPlayableMedia) {
+    return clean(media.videoUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.thumbUrl) || clean(media.src);
+  }
+
+  return clean(media.thumbUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.videoUrl) || clean(media.src);
 }
 
 export function getMediaKind(media) {
@@ -510,35 +634,46 @@ export function renderMediaTag(media, className = '', alt = '') {
   const kind = getMediaKind(media);
   const safeUrl = String(url).replace(/"/g, '&quot;');
   const safeAlt = String(alt || '').replace(/"/g, '&quot;');
-  const typeAttr = typeof media === 'object' && media?.mimeType
-    ? ` type="${String(media.mimeType).replace(/"/g, '&quot;')}"`
-    : '';
   const stopEvents = 'data-no-card-open="true" onpointerdown="window.stopMediaEvent?.(event);event.stopPropagation()" ontouchstart="window.stopMediaEvent?.(event);event.stopPropagation()"';
   const previewVideoEvents = `${stopEvents} onclick="window.togglePreviewVideo?.(event);event.stopPropagation()" onplay="window.syncPreviewVideoToggle?.(this)" onpause="window.syncPreviewVideoToggle?.(this)" onended="window.syncPreviewVideoToggle?.(this)"`;
 
-  // Telegram refresh attributes for expired URL auto-renewal
-  let tgAttrs = '';
-  if (typeof media === 'object' && media?.provider === 'telegram' && media?.fileId) {
-    const safeFileId = String(media.fileId).replace(/"/g, '&quot;');
-    const safeMediaType = String(media.mediaType || kind).replace(/"/g, '&quot;');
-    tgAttrs = ` data-provider="telegram" data-file-id="${safeFileId}" data-media-type="${safeMediaType}"`;
+  // Telegram and Google Drive refresh/error recovery attributes
+  let dataAttrs = '';
+  if (typeof media === 'object' && media) {
+    if (media.provider) dataAttrs += ` data-provider="${String(media.provider).replace(/"/g, '&quot;')}"`;
+    if (media.fileId) dataAttrs += ` data-file-id="${String(media.fileId).replace(/"/g, '&quot;')}"`;
+    if (media.mediaType || kind) dataAttrs += ` data-media-type="${String(media.mediaType || kind).replace(/"/g, '&quot;')}"`;
+  } else if (typeof media === 'string') {
+    if (isTelegramFileUrl(media)) {
+      dataAttrs += ` data-provider="telegram"`;
+    } else if (isDriveUrl(media)) {
+      const dId = extractDriveFileId(media);
+      if (dId) dataAttrs += ` data-provider="drive" data-file-id="${dId}"`;
+    }
   }
-  const errorHandler = tgAttrs ? 'onerror="window.handleMediaLoadError?.(this)"' : 'onerror="this.style.opacity=\'.1\'"';
+  const errorHandler = 'onerror="window.handleMediaLoadError?.(this)"';
+
+  // Google Drive video preview (embed via iframe for reliable playback)
+  if (typeof url === 'string' && url.includes('drive.google.com/file/d/') && url.includes('/preview')) {
+    return `
+      <div class="media-video-preview media-drive-preview" data-no-card-open="true">
+        <iframe class="${className} media-drive-iframe" src="${safeUrl}" allow="autoplay; fullscreen" loading="lazy" frameborder="0" style="width:100%;height:100%;min-height:180px;border:none;pointer-events:auto;" ${stopEvents}></iframe>
+      </div>
+    `;
+  }
 
   if (isGifLikeMedia(media)) {
     if (isVideoUrl(url) || String(url).includes('/animations/')) {
-      return `<video class="${className} media-gif-video" src="${safeUrl}" autoplay loop muted playsinline preload="auto"${tgAttrs} data-no-card-open="true" ${errorHandler} onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()"></video>`;
+      return `<video class="${className} media-gif-video" src="${safeUrl}" autoplay loop muted playsinline preload="auto"${dataAttrs} data-no-card-open="true" ${errorHandler} onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()"></video>`;
     }
 
-    return `<img class="${className} media-gif-img" src="${safeUrl}" alt="${safeAlt}" loading="lazy"${tgAttrs} ${errorHandler}>`;
+    return `<img class="${className} media-gif-img" src="${safeUrl}" alt="${safeAlt}" loading="lazy"${dataAttrs} ${errorHandler}>`;
   }
 
   if (kind === 'animation') {
     return `
       <div class="media-video-preview" data-no-card-open="true">
-        <video class="${className} media-preview-video media-video" loop muted playsinline preload="metadata"${tgAttrs} ${errorHandler} ${previewVideoEvents}>
-          <source src="${safeUrl}"${typeAttr}>
-        </video>
+        <video class="${className} media-preview-video media-video" src="${safeUrl}" loop muted playsinline preload="metadata"${dataAttrs} ${errorHandler} ${previewVideoEvents}></video>
         <button class="media-video-toggle" type="button" aria-label="Play video" onclick="window.togglePreviewVideo?.(event)">▶</button>
       </div>
     `;
@@ -547,15 +682,13 @@ export function renderMediaTag(media, className = '', alt = '') {
   if (kind === 'video') {
     return `
       <div class="media-video-preview" data-no-card-open="true">
-        <video class="${className} media-preview-video media-video" preload="metadata" playsinline muted${tgAttrs} ${errorHandler} ${previewVideoEvents}>
-          <source src="${safeUrl}"${typeAttr}>
-        </video>
+        <video class="${className} media-preview-video media-video" src="${safeUrl}" preload="metadata" playsinline muted${dataAttrs} ${errorHandler} ${previewVideoEvents}></video>
         <button class="media-video-toggle" type="button" aria-label="Play video" onclick="window.togglePreviewVideo?.(event)">▶</button>
       </div>
     `;
   }
 
-  return `<img class="${className}" src="${safeUrl}" alt="${safeAlt}" loading="lazy"${tgAttrs} ${errorHandler}>`;
+  return `<img class="${className}" src="${safeUrl}" alt="${safeAlt}" loading="lazy"${dataAttrs} ${errorHandler}>`;
 }
 
 export function detectMediaKind(fileOrUrl, mimeType = '') {

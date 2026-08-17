@@ -112,4 +112,62 @@ export function bindStaticControls() {
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => UI.syncMobileCollectionView());
   });
+
+  bindTabSwipeGesture();
+}
+
+// ─── Swipe-to-switch-tabs (mobile) ───────────────────────────────────────────
+const TAB_ORDER = ['collection', 'wishlist', 'gallery', 'calendar', 'analytics', 'shelf', 'settings'];
+const SWIPE_MIN_X = 50;   // px – minimum horizontal distance
+const SWIPE_MAX_RATIO = 0.6; // |dy|/|dx| must be below this to count as horizontal
+
+let tabSwipeTouchStartX = null;
+let tabSwipeTouchStartY = null;
+
+function isTabSwipeBlocked(target) {
+  // Don't intercept when any overlay is visible
+  const overlayIds = ['modalOverlay', 'lightboxOverlay', 'formOverlay', 'wishFormOverlay'];
+  for (const id of overlayIds) {
+    const el = document.getElementById(id);
+    if (el && el.style.display !== 'none' && el.style.display !== '') return true;
+  }
+
+  // Don't intercept inside elements that own their own swipe
+  return !!target?.closest(
+    '[data-no-swipe], .lightbox-overlay, .modal-overlay, .modal-box, ' +
+    'input, textarea, select, video, audio, ' +
+    '.app-video-wrap, .gallery-slider, .lightbox-media-frame'
+  );
+}
+
+function bindTabSwipeGesture() {
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { tabSwipeTouchStartX = null; return; }
+    if (isTabSwipeBlocked(e.target)) { tabSwipeTouchStartX = null; return; }
+    tabSwipeTouchStartX = e.touches[0].clientX;
+    tabSwipeTouchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (tabSwipeTouchStartX === null) return;
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+
+    const dx = touch.clientX - tabSwipeTouchStartX;
+    const dy = touch.clientY - tabSwipeTouchStartY;
+    tabSwipeTouchStartX = null;
+    tabSwipeTouchStartY = null;
+
+    if (Math.abs(dx) < SWIPE_MIN_X) return;                   // too short
+    if (Math.abs(dy) / Math.abs(dx) > SWIPE_MAX_RATIO) return; // too vertical
+
+    const current = appState.currentTab || 'collection';
+    const idx = TAB_ORDER.indexOf(current);
+    if (idx === -1) return;
+
+    // swipe left → next tab, swipe right → previous tab
+    const nextIdx = idx + (dx < 0 ? 1 : -1);
+    if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
+    UI.switchTab(TAB_ORDER[nextIdx]);
+  }, { passive: true });
 }

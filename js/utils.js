@@ -110,7 +110,9 @@ export function calcOrder(order) {
   const total = +(taxBase + alv + customs).toFixed(2);
   const deposit = Math.max(0, ...order.items.map(i => Number(i.deposit || 0)));
   const remaining = +Math.max(total - deposit, 0).toFixed(2);
-  
+  // Остаток только за товары (без доставки и налогов) — основная цифра в интерфейсе
+  const remainingGoods = +Math.max(goodsEur - deposit, 0).toFixed(2);
+
   return {
     goodsEur,
     shippingEur,
@@ -120,6 +122,7 @@ export function calcOrder(order) {
     total,
     deposit,
     remaining,
+    remainingGoods,
     isDomestic,
     overLimitAmount: estimate.overLimitAmount || 0
   };

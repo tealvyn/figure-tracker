@@ -25,26 +25,39 @@ function parseReleaseDate(dateStr) {
 }
 
 export function getItemTotalEur(item) {
-  return toEur(item.priceOriginal || 0, item.currency || 'EUR') + (Number(item.shippingEur) || 0);
+  // Только цена товара, без доставки — доставка отображается отдельно
+  return toEur(item.priceOriginal || 0, item.currency || 'EUR');
 }
 
 export function getCollectionTotals(orders = []) {
+  // Полные итоги (с доставкой и налогами) — для аналитики
   const totals = { total: 0, paid: 0, tax: 0 };
+  // Чистые итоги по товарам (без доставки/налогов) — для основного UI
+  let goodsTotal = 0, paidDeposit = 0, shippingTotal = 0, taxTotal = 0;
+
   orders.forEach(order => {
     const c = calcOrder(order);
     totals.total += Number(c.total);
     totals.tax += Number(c.alv) + Number(c.customs);
+    goodsTotal += Number(c.goodsEur);
+    shippingTotal += Number(c.shippingEur);
+    taxTotal += Number(c.alv) + Number(c.customs);
     const taxPerItem = order.items.length ? (Number(c.alv) + Number(c.customs)) / order.items.length : 0;
     order.items.forEach(item => {
       const itemTotal = getItemTotalEur(item);
       const deposit = Number(item.deposit) || 0;
+      paidDeposit += deposit;
       if (item.status === 'Получено') totals.paid += itemTotal + taxPerItem;
       else if (item.status === 'В пути' || item.status === 'Полностью оплачено') totals.paid += itemTotal + taxPerItem;
       else if (item.status === 'Депозит оплачен') totals.paid += deposit;
     });
   });
   totals.remaining = totals.total - totals.paid;
-  return totals;
+
+  // Остаток только за товары (главная цифра в UI)
+  const remainingGoods = Math.max(0, goodsTotal - paidDeposit);
+
+  return { ...totals, goodsTotal, paidDeposit, remainingGoods, shippingTotal, taxTotal };
 }
 
 export function getStatusCounts(orders = []) {
@@ -68,10 +81,12 @@ export function renderMiniOrderRows(orders, emptyText) {
     const status = orderStatus(order);
     const c = calcOrder(order);
     const img = order.items.find(item => item.imageUrl)?.imageUrl;
+    // Показываем чистый остаток по товарам (без доставки/налогов)
+    const displayAmount = c.remainingGoods > 0 ? c.remainingGoods : c.goodsEur;
     return `<button class="dashboard-row" onclick="appState.selectedOrder='${H(order.orderNumber)}';render();">
       ${img ? `<img src="${H(img)}" alt="" loading="lazy" onerror="this.style.opacity='.1'">` : `<span class="dashboard-row-icon">📦</span>`}
       <span class="dashboard-row-main"><strong>${H(order.orderName)}</strong><small>#${H(order.orderNumber)} · ${H(order.store || '—')}</small></span>
-      <span class="dashboard-row-side"><span class="badge ${getBadgeClass(status)}">${H(status)}</span><b>${eur(c.remaining > 0 ? c.remaining : c.total)}</b></span>
+      <span class="dashboard-row-side"><span class="badge ${getBadgeClass(status)}">${H(status)}</span><b>${eur(displayAmount)}</b></span>
     </button>`;
   }).join('');
 }
@@ -79,11 +94,15 @@ export function renderMiniOrderRows(orders, emptyText) {
 export function renderReleaseRows(items, emptyText) {
   if (!items.length) return `<div class="dashboard-empty">${emptyText}</div>`;
   return items.slice(0, 5).map(item => {
+    // Чистая цена товара (без доставки)
     const price = getItemTotalEur(item);
+    const deposit = Number(item.deposit) || 0;
+    const remainingGoods = Math.max(0, price - deposit);
+    const displayAmount = deposit > 0 ? remainingGoods : price;
     return `<button class="dashboard-row" onclick="openEntityDetail('collection','${H(item.id)}')">
       ${item.imageUrl ? `<img src="${H(item.imageUrl)}" alt="" loading="lazy" onerror="this.style.opacity='.1'">` : `<span class="dashboard-row-icon">📅</span>`}
       <span class="dashboard-row-main"><strong>${H(item.name)}</strong><small>${H(item.releaseDate || '—')} · ${H(item.store || '—')}</small></span>
-      <span class="dashboard-row-side"><span class="badge ${getBadgeClass(item.status)}">${H(item.status || '—')}</span><b>${eur(price)}</b></span>
+      <span class="dashboard-row-side"><span class="badge ${getBadgeClass(item.status)}">${H(item.status || '—')}</span><b>${eur(displayAmount)}</b></span>
     </button>`;
   }).join('');
 }
@@ -192,7 +211,7 @@ export function renderOrderGridCards(orders) {
         <div class="order-grid-meta">🚚 Отправлен: ${shipDate}</div>
         <div class="order-grid-footer">
           <span class="badge ${getBadgeClass(status)}">${H(status)}</span>
-          <span class="order-total">${eur(c.total)}</span>
+          <span class="order-total">${eur(c.goodsEur)}</span>
         </div>
       </div>
     </div>`;
@@ -213,9 +232,9 @@ export function renderCollectionHome({ orders, allOrders, totals, statusCounts, 
   return `<div class="collection-dashboard">
     <div class="stats-bar dashboard-stats">
       <div class="stat"><div class="stat-label">Заказов</div><div class="stat-val">${orders.length}</div><div class="stat-sub">${itemCount} фигурок · ${inWork} в работе</div></div>
-      <div class="stat"><div class="stat-label">Итого</div><div class="stat-val">${eur(totals.total)}</div></div>
-      <div class="stat"><div class="stat-label">Уплачено</div><div class="stat-val">${eur(totals.paid)}</div></div>
-      <div class="stat"><div class="stat-label">Остаток</div><div class="stat-val" style="color:var(--yellow)">${eur(totals.remaining)}</div></div>
+      <div class="stat"><div class="stat-label">Товары</div><div class="stat-val">${eur(totals.goodsTotal)}</div></div>
+      <div class="stat"><div class="stat-label">Внесено</div><div class="stat-val">${eur(totals.paidDeposit)}</div></div>
+      <div class="stat"><div class="stat-label">Остаток</div><div class="stat-val" style="color:var(--yellow)">${eur(totals.remainingGoods)}</div></div>
     </div>
 
     <div class="dashboard-focus-grid">
