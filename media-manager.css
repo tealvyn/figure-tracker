@@ -1,0 +1,120 @@
+.media-manager {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--liquid-edge);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--liquid-edge), transparent 82%);
+  color: var(--text);
+  font-size: .8rem;
+}
+.media-manager[data-drop] {
+  outline: 2px dashed var(--action-surface);
+  outline-offset: -3px;
+}
+.media-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.media-toolbar > strong { flex: 1 1 7rem; color: var(--metric-accent); }
+.media-manager .btn { min-height: 32px; padding: 4px 8px; line-height: 1.2; white-space: normal; }
+.media-manager :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--action-surface);
+  outline-offset: 2px;
+}
+.media-manager .btn:disabled { opacity: .55; cursor: default; }
+.media-drop-hint, .media-status { margin: 0; color: var(--muted); }
+.media-status:empty, .media-file-status:empty, .media-grid:empty { display: none; }
+.media-url-editor, .media-actions, .media-undo {
+  padding: 8px;
+  border: 1px solid var(--liquid-edge);
+  border-radius: 10px;
+  background: var(--liquid-fill);
+}
+.media-url-editor { display: grid; gap: 6px; }
+.media-url-editor :is(textarea, select) {
+  color: inherit;
+  background: color-mix(in srgb, var(--liquid-edge), transparent 75%);
+  border: 1px solid var(--liquid-edge);
+  border-radius: 8px;
+  padding: 6px;
+}
+.media-url-editor textarea { width: 100%; resize: vertical; }
+.media-url-kind { display: flex; align-items: center; gap: 5px; }
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+  gap: 8px;
+}
+.media-tile {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--liquid-edge);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--liquid-edge), transparent 82%);
+}
+.media-tile[data-selected], .media-tile[data-drop-target] { outline: 2px solid var(--action-surface); outline-offset: -2px; }
+.media-tile-image { position: relative; aspect-ratio: 4 / 3; }
+.media-preview, .media-thumbnail { display: block; width: 100%; height: 100%; }
+.media-preview { padding: 0; border: 0; cursor: zoom-in; }
+.media-preview:disabled { cursor: default; }
+.media-thumbnail { background: color-mix(in srgb, var(--ambient-base), var(--liquid-edge) 20%); }
+.media-thumbnail :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.media-tile-image .media-check {
+  position: absolute;
+  inset: 7px auto auto 7px;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--action-surface);
+}
+.media-tile-image [data-media-action="remove"] {
+  position: absolute;
+  inset: 3px 3px auto auto;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  padding: 0;
+  border-color: transparent;
+  color: white;
+  background: rgb(16 22 32 / .78);
+  font-size: 1.15rem;
+}
+.media-tile-image [data-media-action="remove"]:hover { background: rgb(105 24 42 / .92); }
+.media-kind, .media-cover {
+  position: absolute;
+  bottom: 3px;
+  padding: 1px 4px;
+  border-radius: 5px;
+  pointer-events: none;
+  color: #fff;
+  background: rgb(16 22 32 / .8);
+  font-size: .63rem;
+}
+.media-kind { left: 3px; }
+.media-cover { right: 3px; display: none; background: var(--action-surface); color: var(--action-text); }
+[data-cover] .media-cover { display: block; }
+.media-tile-actions { display: flex; justify-content: space-between; padding: 3px; gap: 2px; }
+.media-tile-actions button { flex: 1; padding: 2px; }
+.media-drag { cursor: grab; touch-action: none; }
+.media-drag:active { cursor: grabbing; }
+.media-file-status { margin: 4px 6px; overflow-wrap: anywhere; font-size: .7rem; }
+.media-tile[data-status="failed"] .media-file-status { color: var(--red); }
+.media-tile progress { display: block; width: calc(100% - 12px); height: 6px; margin: 4px 6px; accent-color: var(--action-surface); }
+.media-tile [data-media-action^="retry"] { margin: 3px; }
+@media (pointer: coarse) {
+  .media-manager .btn { min-height: 40px; }
+  .media-tile-image [data-media-action="remove"] { min-width: 40px; }
+  .media-tile-image .media-check { inset: 5px auto auto 5px; width: 29px; height: 29px; }
+}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85" height="76" viewBox="0 0 85 76" fill="none" style="--ink:#6d505e">
+  <defs><linearGradient id="a" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff3dc"/><stop offset=".44" stop-color="#efb2c6"/><stop offset="1" stop-color="#d875a0"/></linearGradient><linearGradient id="b" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffeaf0"/><stop offset=".44" stop-color="#e8a7c1"/><stop offset="1" stop-color="#996c9a"/></linearGradient><linearGradient id="gold" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff3c7"/><stop offset=".44" stop-color="#eab36f"/><stop offset="1" stop-color="#977350"/></linearGradient><linearGradient id="light" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffdfa"/><stop offset=".44" stop-color="#eaf5ff"/><stop offset="1" stop-color="#94b5d7"/></linearGradient><radialGradient id="halo"><stop stop-color="#fff3dc" stop-opacity=".56"/><stop offset="1" stop-color="#d875a0" stop-opacity="0"/></radialGradient><radialGradient id="shadow"><stop stop-color="#6d505e" stop-opacity=".51"/><stop offset="1" stop-color="#6d505e" stop-opacity="0"/></radialGradient></defs>
+  <g transform="translate(17 10) rotate(-11) scale(1.12)">
+  <g stroke="#ae677e" stroke-width=".85">
+  <g transform="rotate(0 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#a)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(72 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#a)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(144 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#a)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(216 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#a)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(288 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#a)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+  <circle cx="24" cy="24" r="5.2" fill="url(#gold)" stroke="#b58686"/>
+  <circle cx="21" cy="24" r="1.1" fill="#ac667c" stroke="none"/>
+  <circle cx="26" cy="22" r="1.05" fill="#ac667c" stroke="none"/>
+  <circle cx="26" cy="27" r="0.95" fill="#a7687d" stroke="none"/>
+  </g>
+  <g transform="translate(52 25) rotate(32) scale(0.58)">
+  <g stroke="#ae677e" stroke-width=".85">
+  <g transform="rotate(0 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#b)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(72 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#b)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(144 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#b)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(216 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#b)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(288 24 24)">
+  <path d="M24 26C14 23 9 12 15 5q3-4 9 0 6-4 9 0c6 7 1 18-9 21Z" fill="url(#b)" stroke="#c57b91" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M24 6v14" fill="none" stroke="#fff2e6" stroke-width="1.45" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+  <circle cx="24" cy="24" r="5.2" fill="url(#gold)" stroke="#b58686"/>
+  <circle cx="21" cy="24" r="1.1" fill="#ac667c" stroke="none"/>
+  <circle cx="26" cy="22" r="1.05" fill="#ac667c" stroke="none"/>
+  <circle cx="26" cy="27" r="0.95" fill="#a7687d" stroke="none"/>
+  </g>
+  <g transform="translate(48 52) rotate(5) scale(0.51)">
+  <path d="M4 21Q4 5 22 4l3 5 5 1c-1 12-15 19-26 11Z" fill="url(#a)" stroke="#c37a91" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M5 20 22 10" fill="none" stroke="#fff3e6" stroke-width="1" opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

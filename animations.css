@@ -1,0 +1,146 @@
+:root {
+  --motion-duration-fast: 140ms;
+  --motion-duration-normal: 240ms;
+  --motion-duration-slow: 700ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --spring-stiffness: 365;
+  --spring-damping: 32;
+  --motion-factor: 1;
+  --motion-scroll: smooth;
+}
+
+:root, body {
+  --motion-controls-fast:
+    background-color calc(150ms * var(--motion-factor)) ease,
+    color calc(150ms * var(--motion-factor)) ease,
+    border-color calc(150ms * var(--motion-factor)) ease,
+    box-shadow calc(150ms * var(--motion-factor)) ease,
+    transform calc(150ms * var(--motion-factor)) ease;
+  --motion-controls-normal:
+    background-color calc(200ms * var(--motion-factor)) var(--motion-ease),
+    color calc(200ms * var(--motion-factor)) var(--motion-ease),
+    border-color calc(200ms * var(--motion-factor)) var(--motion-ease),
+    box-shadow calc(200ms * var(--motion-factor)) var(--motion-ease),
+    transform calc(200ms * var(--motion-factor)) var(--motion-ease);
+}
+
+body[data-motion="simple"] {
+  --motion-factor: .55;
+  --motion-scroll: auto;
+}
+
+body[data-motion="off"] {
+  --motion-factor: 0;
+  --motion-scroll: auto;
+}
+
+.app-background, .background-frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.app-background {
+  z-index: -20;
+  isolation: isolate;
+}
+
+.background-frame {
+  position: absolute;
+  background: #303633 center / cover no-repeat;
+}
+
+#bg-layer { opacity: 0; }
+
+#liquidNavIndicator {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  display: none;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  pointer-events: none;
+  border: 1px solid rgba(52, 211, 153, .56);
+  background:
+    linear-gradient(160deg, rgba(236, 253, 245, .85), transparent 52%),
+    linear-gradient(135deg, rgba(167, 243, 208, .88), rgba(110, 231, 183, .52));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 8px rgba(16, 185, 129, .15);
+}
+
+body[data-theme="dark"] #liquidNavIndicator {
+  background:
+    linear-gradient(160deg, rgba(167, 243, 208, .22), transparent 55%),
+    linear-gradient(135deg, rgba(5, 150, 105, .57), rgba(16, 185, 129, .17));
+  border-color: rgba(52, 211, 153, .5);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .3), 0 2px 8px rgba(5, 150, 105, .13);
+}
+
+@supports (backdrop-filter: blur(5px)) or (-webkit-backdrop-filter: blur(5px)) {
+  #liquidNavIndicator {
+    backdrop-filter: blur(5px) saturate(140%);
+    -webkit-backdrop-filter: blur(5px) saturate(140%);
+  }
+}
+
+.nav-dock[data-nav-indicator] #liquidNavIndicator { display: block; }
+.nav-dock[data-nav-indicator] :is(.nav-tab, .dock-more) { z-index: 2; }
+
+[data-motion-press] { scale: var(--motion-press-scale, 1); }
+
+[data-motion-phase="closing"] {
+  pointer-events: none;
+}
+
+.view-pane[data-motion-pane-exit] {
+  position: absolute;
+  inset: var(--pane-y) auto auto var(--pane-x);
+  width: var(--pane-width);
+  height: var(--pane-height);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.entity-detail-modal[data-motion-media-reset] :is(.entity-detail-media-shell, .entity-detail-thumbs) {
+  transition: none;
+}
+
+.animate-in[data-motion-reveal] {
+  animation: motion-card-in var(--motion-duration-normal) var(--motion-ease) var(--motion-card-delay, 0ms) backwards;
+}
+
+body[data-motion="simple"] .animate-in[data-motion-reveal] {
+  animation-name: motion-card-fade;
+  animation-duration: var(--motion-duration-fast);
+  animation-delay: 0ms;
+}
+
+@keyframes motion-card-in {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes motion-card-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+body:is([data-motion="off"], [data-motion="simple"]) .release-ticker.is-marquee .release-ticker-track {
+  animation: none;
+}
+
+body:is([data-motion="off"], [data-motion="simple"]) .release-ticker {
+  overflow-x: auto;
+}
+
+body[data-motion="off"] .animate-in[data-motion-reveal] { animation: none; }
+body[data-motion="off"] :is(.transition, .transition-transform, .transition-colors, .transition-opacity) {
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-factor: 0; --motion-scroll: auto; }
+  .animate-in[data-motion-reveal] { animation: none; }
+  body :is(.transition, .transition-transform, .transition-colors, .transition-opacity) {
+    transition-duration: 0ms;
+  }
+}

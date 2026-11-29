@@ -1,21 +1,56 @@
-const CACHE_VERSION = 'figure-tracker-v27';
+const CACHE_VERSION = 'figure-tracker-v45-event-artwork';
+const EVENT_ARTWORK = Object.entries({
+  halloween: ['north', 'web', 'motion'],
+  christmas: ['north', 'motion'],
+  'new-year': ['north', 'motion'],
+  winter: ['north'],
+  valentine: ['north'],
+  sakura: ['north', 'motion', 'petal'],
+  summer: ['north'],
+  autumn: ['north'],
+  'miku-day': ['north', 'motion'],
+  'miku-birthday': ['north'],
+  custom: []
+}).flatMap(([theme, extra]) => ['banner', 'corner', 'badge', 'crest', ...extra]
+  .map(asset => `./assets/events/${theme}/${asset}.svg`));
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './animations.css',
+  './glass-optics.css',
+  './shared-transitions.css',
+  './gestures.css',
+  './spatial.css',
+  './media-manager.css',
+  './event-themes.css',
   './manifest.json',
   './js/api.js',
+  './js/animations.js',
+  './js/app-background.js',
   './js/clipboard-import.js',
   './js/collection-view.js',
+  './js/command-palette.js',
   './js/data-portability.js',
   './js/events.js',
+  './js/event-decorations.js',
+  './js/event-themes.js',
+  './js/glass-glare.js',
+  './js/glass-optics.js',
+  './js/shared-transitions.js',
+  './js/gestures.js',
+  './js/spatial-navigation.js',
   './js/i18n.js',
+  './js/item-media.js',
+  './js/liquid-glass.js',
   './js/main.js',
+  './js/media-manager.js',
   './js/media-storage.js',
   './js/notifications.js',
   './js/product-meta.js',
   './js/state.js',
   './js/status.js',
+  './js/order-cancellation.js',
   './js/ui.js',
   './js/utils.js',
   './js/wishlist-view.js',
@@ -27,12 +62,31 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-192.png',
-  './icons/maskable-512.png'
+  './icons/maskable-512.png',
+  ...EVENT_ARTWORK
 ];
 
 const OPTIONAL_ASSETS = [
   'https://cdn.jsdelivr.net/npm/chart.js'
 ];
+
+const BYPASS_HOSTS = new Set([
+  'api.telegram.org',
+  'script.google.com',
+  'script.googleusercontent.com',
+  'catbox.moe',
+  'files.catbox.moe'
+]);
+
+function shouldCacheResponse(response) {
+  if (!response) return false;
+  if (response.status === 206) return false;
+  const contentType = (response.headers && typeof response.headers.get === 'function')
+    ? (response.headers.get('content-type') || '')
+    : '';
+  if (contentType.toLowerCase().includes('video/')) return false;
+  return response.ok || response.type === 'opaque';
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -58,15 +112,31 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (!['http:', 'https:'].includes(url.protocol)) return;
 
+  // 1. Hard bypass for Telegram, Google Script, and Catbox
+  if (BYPASS_HOSTS.has(url.hostname)) {
+    return;
+  }
+
+  // 2. Bypass Range requests and video streaming files
+  if (request.headers && typeof request.headers.has === 'function' && request.headers.has('range')) {
+    return;
+  }
+  if (/\.(?:mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(url.pathname)) {
+    return;
+  }
+
+  // 3. Navigation requests (App Shell HTML)
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(request);
         const cache = await caches.open(CACHE_VERSION);
-        cache.put('./index.html', fresh.clone());
+        if (shouldCacheResponse(fresh)) {
+          cache.put('./index.html', fresh.clone());
+        }
         return fresh;
       } catch {
-        return caches.match('./index.html');
+        return (await caches.match('./index.html', { ignoreSearch: true })) || (await caches.match('./index.html'));
       }
     })());
     return;
@@ -75,36 +145,42 @@ self.addEventListener('fetch', event => {
   const isLocalAsset = url.origin === location.origin;
   const isFreshFirstAsset = isLocalAsset && /\.(?:html?|css|js)$/i.test(url.pathname);
 
+  // 4. Local App Shell scripts/styles/html: network-first with ignoreSearch for cache matching
   if (isFreshFirstAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       try {
         const response = await fetch(request);
-        cache.put(request, response.clone());
+        if (shouldCacheResponse(response)) {
+          cache.put(request, response.clone());
+          try { cache.put(url.pathname, response.clone()); } catch {}
+        }
         return response;
       } catch {
-        return caches.match(request);
+        return (await cache.match(request, { ignoreSearch: true })) ||
+               (await cache.match(url.pathname, { ignoreSearch: true })) ||
+               (await caches.match(request, { ignoreSearch: true }));
       }
     })());
     return;
   }
 
+  // 5. Other local assets (images/icons) and optional external assets
   if (isLocalAsset || OPTIONAL_ASSETS.includes(request.url)) {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE_VERSION);
+      const cached = isLocalAsset
+        ? ((await cache.match(request)) || (await cache.match(url.pathname)) || (await caches.match(request)))
+        : ((await cache.match(request)) || (await caches.match(request)));
       if (cached) return cached;
       const response = await fetch(request);
-      const cache = await caches.open(CACHE_VERSION);
-      cache.put(request, response.clone());
+      if (shouldCacheResponse(response)) {
+        if (isLocalAsset) {
+          try { cache.put(url.pathname, response.clone()); } catch {}
+        }
+        cache.put(request, response.clone());
+      }
       return response;
     })());
   }
 });
-
-
-
-
-
-
-
-

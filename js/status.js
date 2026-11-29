@@ -10,7 +10,8 @@ export const STATUS_KEYS = {
   OWNED: 'owned',
   SOLD: 'sold',
   HIDDEN: 'hidden',
-  ARCHIVE: 'archive'
+  ARCHIVE: 'archive',
+  CANCELLED: 'cancelled'
 };
 
 const STATUS_ALIASES = {
@@ -44,7 +45,8 @@ const RU_LABELS = {
   [STATUS_KEYS.OWNED]: 'В коллекции',
   [STATUS_KEYS.SOLD]: 'Продано',
   [STATUS_KEYS.HIDDEN]: 'Скрыто',
-  [STATUS_KEYS.ARCHIVE]: 'Архив'
+  [STATUS_KEYS.ARCHIVE]: 'Архив',
+  [STATUS_KEYS.CANCELLED]: 'Отменено'
 };
 
 const EN_LABELS = {
@@ -58,7 +60,8 @@ const EN_LABELS = {
   [STATUS_KEYS.OWNED]: 'Owned',
   [STATUS_KEYS.SOLD]: 'Sold',
   [STATUS_KEYS.HIDDEN]: 'Hidden',
-  [STATUS_KEYS.ARCHIVE]: 'Archive'
+  [STATUS_KEYS.ARCHIVE]: 'Archive',
+  [STATUS_KEYS.CANCELLED]: 'Cancelled'
 };
 
 const BADGE_CLASSES = {
@@ -69,7 +72,8 @@ const BADGE_CLASSES = {
   [STATUS_KEYS.RECEIVED]: 'badge-received',
   [STATUS_KEYS.SOLD]: 'badge-unpaid',
   [STATUS_KEYS.HIDDEN]: 'badge-unpaid',
-  [STATUS_KEYS.ARCHIVE]: 'badge-unpaid'
+  [STATUS_KEYS.ARCHIVE]: 'badge-unpaid',
+  [STATUS_KEYS.CANCELLED]: 'badge-cancelled'
 };
 
 const ORDER_STATUS_CLASSES = {
@@ -77,7 +81,8 @@ const ORDER_STATUS_CLASSES = {
   [STATUS_KEYS.DEPOSIT_PAID]: 'status-deposit',
   [STATUS_KEYS.PAID]: 'status-paid',
   [STATUS_KEYS.SHIPPING]: 'status-paid',
-  [STATUS_KEYS.RECEIVED]: 'status-paid'
+  [STATUS_KEYS.RECEIVED]: 'status-paid',
+  [STATUS_KEYS.CANCELLED]: 'status-cancelled'
 };
 
 const STATUS_COLORS = {
@@ -88,12 +93,14 @@ const STATUS_COLORS = {
   [STATUS_KEYS.RECEIVED]: '#a78bfa',
   [STATUS_KEYS.SOLD]: '#f87171',
   [STATUS_KEYS.HIDDEN]: '#8899aa',
-  [STATUS_KEYS.ARCHIVE]: '#8899aa'
+  [STATUS_KEYS.ARCHIVE]: '#8899aa',
+  [STATUS_KEYS.CANCELLED]: '#94a3b8'
 };
 
 export function normalizeStatus(value) {
   const text = String(value || '').trim();
   if (!text) return STATUS_KEYS.UNPAID;
+  if (['отменено', 'отменён', 'отменен', 'заказ отменён', 'заказ отменен', 'дроп', 'cancelled', 'canceled'].includes(text.toLowerCase())) return STATUS_KEYS.CANCELLED;
   return STATUS_ALIASES[text] || text;
 }
 
@@ -129,4 +136,12 @@ export function isPaidStatus(status) {
 
 export function isReceivedStatus(status) {
   return normalizeStatus(status) === STATUS_KEYS.RECEIVED;
+}
+
+export function isCancelledStatus(status) {
+  return normalizeStatus(status) === STATUS_KEYS.CANCELLED;
+}
+
+export function getActiveCollectionItems(items = []) {
+  return items.filter(item => !isCancelledStatus(item.status));
 }

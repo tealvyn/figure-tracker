@@ -1,11 +1,15 @@
 // js/wishlist-view.js
 import { state, appState, persist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, getDefaultCurrency } from './state.js';
-import { H, eur } from './utils.js';
+import { H, eur, uuid } from './utils.js';
 import { toast } from './notifications.js';
 import { applyI18n, t } from './i18n.js';
 import { buildSearchText, formatReleaseDate, mergeTags, normalizeProductMeta, renderProductMetaBadges } from './product-meta.js';
-import { getMediaKind, getMediaUrl, isTelegramFileUrl, isVideoUrl } from './media-storage.js';
+import { renderMediaTag } from './media-storage.js';
+import { mediaManager } from './media-manager.js';
+import { itemMediaEntries, itemMediaFields } from './item-media.js';
+import { revealCards, setMotionVisible } from './animations.js';
 
+const formMotion = { panel: '.form-panel', focus: '.form-panel' };
 const PRIORITY_COLOR = { high: 'var(--red)', mid: 'var(--yellow)', low: 'var(--muted)' };
 const CURRENCY_OPTIONS = ['EUR', 'USD', 'JPY', 'UAH'];
 
@@ -26,126 +30,6 @@ function priorityLabel(priority) {
   return labels[priority] || labels.mid;
 }
 
-function shouldUseExternalUrl(url) {
-  return Boolean(url) && !isTelegramFileUrl(String(url));
-}
-
-function isExternalVideoUrl(url) {
-  if (!shouldUseExternalUrl(url)) return false;
-  if (isVideoUrl(url)) return true;
-  try {
-    const segments = new URL(String(url)).pathname.split('/');
-    return segments.some(s => /^videos?$/i.test(s));
-  } catch { return false; }
-}
-
-function isExternalImageUrl(url) {
-  return shouldUseExternalUrl(url) && !isExternalVideoUrl(url);
-}
-
-function guessVideoMimeType(url) {
-  if (/\.webm(\?|#|$)/i.test(url)) return 'video/webm';
-  if (/\.mov(\?|#|$)/i.test(url)) return 'video/quicktime';
-  if (/\.m4v(\?|#|$)/i.test(url)) return 'video/mp4';
-  return 'video/mp4';
-}
-
-function createExternalVideoMedia(url) {
-  const cleanUrl = String(url || '').trim();
-  return {
-    id: crypto.randomUUID(),
-    provider: 'external',
-    type: 'video',
-    mediaType: 'video',
-    mimeType: guessVideoMimeType(cleanUrl),
-    url: cleanUrl,
-    videoUrl: cleanUrl,
-    createdAt: Date.now()
-  };
-}
-
-function mediaKey(value) {
-  if (!value) return '';
-  if (typeof value === 'object') {
-    return String(
-      value.fileId ||
-      value.telegramFileId ||
-      value.url ||
-      value.src ||
-      value.imageUrl ||
-      value.videoUrl ||
-      ''
-    ).trim();
-  }
-  return String(value || '').trim();
-}
-
-function mergeMediaByUrl(...lists) {
-  const map = new Map();
-  for (const list of lists) {
-    for (const media of list || []) {
-      const key = mediaKey(media);
-      if (key && !map.has(key)) map.set(key, media);
-    }
-  }
-  return [...map.values()];
-}
-
-function mediaUrlSet(mediaList = []) {
-  const urls = new Set();
-  for (const media of mediaList || []) {
-    if (!media) continue;
-    if (typeof media === 'object') {
-      [media.url, media.src, media.imageUrl, media.videoUrl, getMediaUrl(media)]
-        .map(value => String(value || '').trim())
-        .filter(Boolean)
-        .forEach(url => urls.add(url));
-    } else {
-      const url = String(media || '').trim();
-      if (url) urls.add(url);
-    }
-  }
-  return urls;
-}
-
-function wishFormUrls(wish) {
-  const urls = [];
-  const seen = new Set();
-  const add = url => {
-    const value = String(url || '').trim();
-    if (!value || seen.has(value)) return;
-    seen.add(value);
-    urls.push(value);
-  };
-  (wish?.imageUrls || []).forEach(add);
-  (wish?.media || []).forEach(media => {
-    const url = getMediaUrl(media);
-    if (media?.provider === 'external' && isExternalVideoUrl(url)) add(url);
-  });
-  if (!urls.length && shouldUseExternalUrl(wish?.imageUrl)) add(wish.imageUrl);
-  return urls;
-}
-
-function wishlistMediaEntries(wish) {
-  const entries = [];
-  const seen = new Set();
-  const add = value => {
-    const url = getMediaUrl(value);
-    const key = mediaKey(value) || url;
-    if (!url || seen.has(key)) return;
-    seen.add(key);
-    const media = value && typeof value === 'object' ? value : url;
-    entries.push({ url, media, kind: getMediaKind(media) });
-  };
-
-  (wish?.imageUrls || []).filter(shouldUseExternalUrl).forEach(add);
-  (wish?.media || []).forEach(add);
-  if (shouldUseExternalUrl(wish?.imageUrl)) add(wish.imageUrl);
-  if (shouldUseExternalUrl(wish?.img)) add(wish.img);
-
-  return entries;
-}
-
 function syncWishlistGlobalTags() {
   window.invalidateTagsCache?.();
   state.settings = state.settings || {};
@@ -164,34 +48,33 @@ function matchesWishlistGlobalSearch(wish) {
 }
 
 export function updateWishlistBadge() {
-  const wishTab = document.querySelector('.nav-tab[data-tab="wishlist"]');
-  if (!wishTab) return;
-  wishTab.removeAttribute('data-i18n');
-  const cnt = (state.wishlist || []).length;
-  wishTab.innerHTML = `${t('nav.wishlist')}${cnt ? ` <span class="tab-badge">${cnt}</span>` : ''}`;
+  const badge = document.getElementById('wishlistCount');
+  if (!badge) return;
+  const count = (state.wishlist || []).length;
+  badge.hidden = !count;
+  if (badge.textContent !== String(count)) badge.textContent = String(count);
 }
 
 export function openWishForm() {
   appState.editingWishId = null;
-  appState.pendingWishUploadedMedia = [];
-  appState.pendingUploadedWishMedia = [];
   clearWishForm();
-  document.getElementById('wishFormOverlay').style.display = 'flex';
+  setMotionVisible(document.getElementById('wishFormOverlay'), true, formMotion);
   window.renderTagSuggestions?.();
   applyI18n();
 }
 
 export function closeWishForm() {
-  window.stopMedia?.(document.getElementById('wishFormOverlay'), { resetSrc: false });
-  document.getElementById('wishFormOverlay').style.display = 'none';
+  const wishOverlay = document.getElementById('wishFormOverlay');
+  mediaManager('wishMedia')?.clear();
+  window.stopMedia?.(wishOverlay, { resetSrc: false });
+  setMotionVisible(wishOverlay, false, formMotion);
   appState.editingWishId = null;
-  appState.pendingWishUploadedMedia = [];
-  appState.pendingUploadedWishMedia = [];
 }
 
 export function clearWishForm() {
+  mediaManager('wishMedia')?.clear();
   refreshWishCurrencyOptions();
-  ['wName', 'wStore', 'wMaker', 'wPrice', 'wDate', 'wImg', 'wShopUrl', 'wNotes', 'wJan', 'wSku', 'wPreorderStart', 'wPreorderEnd', 'wSource', 'wSourceUrl', 'wTags'].forEach(id => {
+  ['wName', 'wStore', 'wMaker', 'wPrice', 'wDate', 'wShopUrl', 'wNotes', 'wJan', 'wSku', 'wPreorderStart', 'wPreorderEnd', 'wSource', 'wSourceUrl', 'wTags'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -205,56 +88,19 @@ export function clearWishForm() {
 export function saveWish() {
   const name = document.getElementById('wName').value.trim();
   if (!name) { alert(t('alert.wishNameRequired')); return; }
-  const rawUrls = (document.getElementById('wImg')?.value || '')
-    .split(/[\s,]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
-  
-  const currentWImgUrls = new Set(rawUrls);
-
-  const existingWish = appState.editingWishId
-    ? (state.wishlist || []).find(w => w.id === appState.editingWishId)
-    : null;
-
-  const existingMediaToKeep = (existingWish?.media || []).filter(m => {
-    const url = getMediaUrl(m);
-    return !url || currentWImgUrls.has(url);
-  });
-  
-  const existingImagesToKeep = (existingWish?.images || []).filter(m => {
-    const url = getMediaUrl(m);
-    return !url || currentWImgUrls.has(url);
-  });
-
-  const baseMedia = mergeMediaByUrl(
-    existingMediaToKeep,
-    existingImagesToKeep,
-    appState.pendingWishUploadedMedia || [],
-    appState.pendingUploadedWishMedia || []
-  );
-  const baseMediaUrls = mediaUrlSet(baseMedia);
-  const externalVideoMedia = rawUrls
-    .filter(isExternalVideoUrl)
-    .filter(url => !baseMediaUrls.has(url))
-    .map(createExternalVideoMedia);
-  const media = mergeMediaByUrl(baseMedia, externalVideoMedia);
-  const mediaUrls = mediaUrlSet(media);
-  const imageUrls = rawUrls
-    .filter(isExternalImageUrl)
-    .filter(url => !mediaUrls.has(url));
-  const fallbackMediaUrl = getMediaUrl(media[0]) || '';
+  const existingWish = (state.wishlist || []).find(w => w.id === appState.editingWishId);
+  const manager = mediaManager('wishMedia');
+  const mediaFields = manager ? manager.fields() : itemMediaFields(itemMediaEntries(existingWish).map(entry => entry.media));
+  if (!mediaFields) return;
   const wish = normalizeProductMeta({
-    id: appState.editingWishId || crypto.randomUUID(),
+    id: appState.editingWishId || uuid(),
     name,
     store: document.getElementById('wStore').value.trim(),
     manufacturer: document.getElementById('wMaker').value.trim(),
     priceOriginal: parseFloat(document.getElementById('wPrice').value) || 0,
     currency: document.getElementById('wCurrency').value,
     releaseDate: formatReleaseDate(document.getElementById('wDate').value.trim()),
-    imageUrls,
-    imageUrl: imageUrls[0] || existingWish?.imageUrl || fallbackMediaUrl || '',
-    img: imageUrls[0] || existingWish?.img || fallbackMediaUrl || '',
-    media,
+    ...mediaFields,
     shopUrl: document.getElementById('wShopUrl').value.trim(),
     jan: document.getElementById('wJan')?.value.trim() || '',
     sku: document.getElementById('wSku')?.value.trim() || '',
@@ -285,12 +131,14 @@ export function saveWish() {
   } else {
     state.wishlist.push(wish);
   }
+  const wasEditingWish = Boolean(appState.editingWishId);
   syncWishlistGlobalTags();
+  manager?.cacheCommittedMedia();
   closeWishForm();
   persist();
   renderWishlist();
   updateWishlistBadge();
-  toast(appState.editingWishId ? t('toast.saved') : t('wishlist.added'));
+  toast(wasEditingWish ? t('toast.saved') : t('wishlist.added'));
 }
 
 export function deleteWish(id) {
@@ -310,15 +158,13 @@ export function editWish(id) {
   refreshWishCurrencyOptions(rawWish.currency || getDefaultCurrency());
   const w = normalizeProductMeta(rawWish);
   appState.editingWishId = id;
-  appState.pendingWishUploadedMedia = [];
-  appState.pendingUploadedWishMedia = [];
   document.getElementById('wName').value = w.name || '';
   document.getElementById('wStore').value = w.store || '';
   document.getElementById('wMaker').value = w.manufacturer || '';
   document.getElementById('wPrice').value = w.priceOriginal || '';
   document.getElementById('wCurrency').value = w.currency || getDefaultCurrency();
   document.getElementById('wDate').value = w.releaseDate || '';
-  document.getElementById('wImg').value = wishFormUrls(w).join(', ');
+  mediaManager('wishMedia')?.load(itemMediaEntries(rawWish).map(entry => entry.media));
   document.getElementById('wShopUrl').value = w.shopUrl || '';
   document.getElementById('wNotes').value = w.notes || '';
   document.getElementById('wPriority').value = w.priority || 'mid';
@@ -333,7 +179,7 @@ export function editWish(id) {
   document.getElementById('wishFormTitle').dataset.i18n = 'wish.editTitle';
   document.getElementById('wishFormTitle').textContent = t('wish.editTitle');
   window.renderTagSuggestions?.();
-  document.getElementById('wishFormOverlay').style.display = 'flex';
+  setMotionVisible(document.getElementById('wishFormOverlay'), true, formMotion);
 }
 
 export function renderWishlist() {
@@ -352,11 +198,11 @@ export function renderWishlist() {
     }, { high: 0, mid: 0, low: 0 });
     const estimated = allWishes.reduce((sum, w) => sum + toEur(w.priceOriginal || 0, w.currency || 'EUR'), 0);
     stats.innerHTML = `
-      <div class="wish-stat"><span>${t('wishlist.total')}</span><strong>${allWishes.length}</strong></div>
-      <div class="wish-stat high"><span>${t('wishlist.definitelyWant')}</span><strong>${counts.high || 0}</strong></div>
-      <div class="wish-stat mid"><span>${t('wishlist.want')}</span><strong>${counts.mid || 0}</strong></div>
-      <div class="wish-stat low"><span>${t('wishlist.ifCheap')}</span><strong>${counts.low || 0}</strong></div>
-      <div class="wish-stat total"><span>${t('wishlist.estimate')}</span><strong>${eur(estimated)}</strong></div>`;
+      <div class="wish-stat liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.total')}</span><strong>${allWishes.length}</strong></div>
+      <div class="wish-stat high liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.definitelyWant')}</span><strong>${counts.high || 0}</strong></div>
+      <div class="wish-stat mid liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.want')}</span><strong>${counts.mid || 0}</strong></div>
+      <div class="wish-stat low liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.ifCheap')}</span><strong>${counts.low || 0}</strong></div>
+      <div class="wish-stat total liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.estimate')}</span><strong>${eur(estimated)}</strong></div>`;
   }
   const grid = document.getElementById('wishGrid');
   if (!grid) return;
@@ -369,12 +215,12 @@ export function renderWishlist() {
   }
   grid.innerHTML = wishes.map(w => {
     const wish = normalizeProductMeta(w);
-    const coverEntry = wishlistMediaEntries(wish)[0];
-    const coverUrl = coverEntry?.url || wish.imageUrl || '';
+    const coverEntry = itemMediaEntries(wish)[0];
+    const coverUrl = coverEntry?.url || wish.imageUrl || wish.videoUrl || '';
     const coverMedia = coverEntry?.media || coverUrl;
     const priceEur = toEur(wish.priceOriginal || 0, wish.currency || 'EUR');
-    return `<div class="wish-card animate-in" style="animation-delay:${wishes.indexOf(w) * 40}ms" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}')">
-      ${coverUrl ? `<img class="wish-img" src="${H(coverUrl)}" loading="lazy" alt="${H(wish.name)}" data-provider="${H(coverMedia?.provider || '')}" data-file-id="${H(coverMedia?.fileId || '')}" data-media-type="${H(coverMedia?.mediaType || '')}" onerror="handleMediaLoadError(this)">` : `<div class="wish-img" style="display:flex;align-items:center;justify-content:center;font-size:48px;">⭐</div>`}
+    return `<div class="wish-card animate-in liquid-glass-card rounded-2xl overflow-hidden p-3.5" data-motion-card="${H(wish.id)}" data-shared-type="wishlist" data-shared-id="${H(wish.id)}" data-shared-source="wishlist" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}',this)">
+      ${coverUrl ? renderMediaTag(coverMedia, 'wish-img', wish.name) : `<div class="wish-img" style="display:flex;align-items:center;justify-content:center;font-size:48px;">⭐</div>`}
       <div class="wish-body">
         <div class="wish-name">${H(wish.name)}</div>
         ${wish.store ? `<div class="wish-meta">${H(wish.store)}</div>` : ''}
@@ -387,8 +233,13 @@ export function renderWishlist() {
       </div>
     </div>`;
   }).join('');
+  revealCards(grid);
 }
 
 export function openWishModal(id) {
   return window.openEntityDetail?.('wishlist', id);
+}
+
+if (typeof window !== 'undefined') {
+  window.openWishModal = openWishModal;
 }

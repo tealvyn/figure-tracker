@@ -1,11 +1,22 @@
 // js/notifications.js
+import { animateMotion, getMotionQuality } from './animations.js';
+
 export function toast(message, options = {}) {
   const el = document.createElement('div');
   el.className = 'toast';
   if (options.type) el.dataset.type = options.type;
+  el.setAttribute?.('role', 'status');
   el.textContent = message;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), options.timeout || 2200);
+  const shown = { opacity: 1, transform: 'none' };
+  const concealed = () => ({
+    opacity: 0,
+    transform: getMotionQuality() === 'full' ? 'translateY(10px) scale(.98)' : 'none'
+  });
+  animateMotion(el, shown, { from: concealed() });
+  setTimeout(() => {
+    animateMotion(el, concealed(), { from: shown, speed: 'fast', onFinish: () => el.remove() });
+  }, options.duration || options.timeout || 2200);
 }
 
 export function showToast(message, options = {}) {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115" height="91" viewBox="0 0 115 91" fill="none" style="--ink:#4b343f">
+  <defs><linearGradient id="a" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe4bd"/><stop offset=".44" stop-color="#cd6668"/><stop offset="1" stop-color="#82304c"/></linearGradient><linearGradient id="b" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e0efb8"/><stop offset=".44" stop-color="#47806d"/><stop offset="1" stop-color="#265357"/></linearGradient><linearGradient id="gold" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff3c7"/><stop offset=".44" stop-color="#eab36f"/><stop offset="1" stop-color="#977350"/></linearGradient><linearGradient id="light" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffdfa"/><stop offset=".44" stop-color="#eaf5ff"/><stop offset="1" stop-color="#94b5d7"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffe4bd" stop-opacity=".56"/><stop offset="1" stop-color="#82304c" stop-opacity="0"/></radialGradient><radialGradient id="shadow"><stop stop-color="#4b343f" stop-opacity=".51"/><stop offset="1" stop-color="#4b343f" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="61" cy="54" r="44" fill="url(#halo)" stroke="none"/>
+  <path d="M57 1v32" fill="none" stroke="#c8aa81" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="57" cy="52" rx="9" ry="16" fill="url(#gold)"/>
+  <g transform="translate(32 37) rotate(0) scale(0.56)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(68 62) rotate(0) scale(0.46)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(72 22) rotate(0) scale(0.53)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

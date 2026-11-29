@@ -5,6 +5,12 @@ export function H(v) {
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); 
 }
 
+export function uuid() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function isVideoUrl(url = '') {
   return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(String(url));
 }
@@ -18,7 +24,7 @@ function mediaTag(url, className = 'figure-img', alt = '') {
   const safeAlt = H(alt);
 
   if (isVideoUrl(url)) {
-    const videoId = `app-video-${crypto.randomUUID()}`;
+    const videoId = `app-video-${uuid()}`;
     return `
       <div class="app-video-wrap" data-no-card-open="true" data-no-swipe="true" data-no-lightbox-close="true">
         <video id="${videoId}" class="app-video ${className}" src="${safeUrl}" preload="metadata" playsinline data-app-video="true" data-no-card-open="true" data-no-swipe="true" data-no-lightbox-close="true"></video>

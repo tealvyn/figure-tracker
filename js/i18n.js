@@ -1,22 +1,142 @@
-﻿const LANG_KEY = 'fctV2Lang';
+const LANG_KEY = 'fctV2Lang';
 
 export const translations = {
   ru: {
+    'mediaManager.title': "Фото и видео",
+    'mediaManager.files': "Добавить файлы",
+    'mediaManager.urls': "Добавить ссылки",
+    'mediaManager.urlLabel': "Ссылки через запятую или с новой строки",
+    'mediaManager.kind': "Тип",
+    'mediaManager.auto': "Авто",
+    'mediaManager.image': "Фото",
+    'mediaManager.video': "Видео",
+    'mediaManager.add': "Добавить",
+    'mediaManager.drop': "Перетащите файлы сюда или вставьте из буфера обмена.",
+    'mediaManager.selectAll': "Выбрать все",
+    'mediaManager.clearSelection': "Снять выделение",
+    'mediaManager.deleteSelected': "Удалить выбранные",
+    'mediaManager.select': "Выбрать",
+    'mediaManager.undo': "Отменить удаление",
+    'mediaManager.removed': "Удалено: {count}",
+    'mediaManager.coverLabel': "Обложка",
+    'mediaManager.makeCover': "Сделать обложкой",
+    'mediaManager.preview': "Открыть в полноэкранном просмотре",
+    'mediaManager.retry': "Повторить загрузку",
+    'mediaManager.retryThumbnail': "Обновить миниатюру",
+    'mediaManager.move': "Перетащить для сортировки",
+    'mediaManager.actions': "Действия",
+    'mediaManager.earlier': "Раньше",
+    'mediaManager.later': "Позже",
+    'mediaManager.copy': "Копировать ссылку",
+    'mediaManager.edit': "Редактировать ссылку",
+    'mediaManager.copied': "Ссылка скопирована.",
+    'mediaManager.oneUrl': "Введите одну корректную ссылку.",
+    'mediaManager.invalidUrl': "Введите корректные ссылки на медиа.",
+    'mediaManager.duplicate': "Эта ссылка уже добавлена.",
+    'mediaManager.unsupported': "Неподдерживаемых файлов: {count}. Подойдут JPG, PNG, WebP, GIF, MP4, WebM и MOV.",
+    'mediaManager.queued': "В очереди",
+    'mediaManager.uploading': "Загрузка…",
+    'mediaManager.converting': "Подготовка WebP…",
+    'mediaManager.telegram': "Отправка в Telegram…",
+    'mediaManager.telegramLink': "Получение ссылки Telegram…",
+    'mediaManager.drive': "Отправка на Google Диск…",
+    'mediaManager.failed': "Ошибка загрузки.",
+    'mediaManager.cancelled': "Загрузка отменена.",
+    'mediaManager.pending': "Файлов в очереди и загрузке: {count}",
+    'mediaManager.finishUploads': "Дождитесь загрузки, повторите её или удалите файлы с ошибками.",
+    'eventThemes.title': "Событийные темы",
+    'eventThemes.automatic': "Автоматическое применение",
+    'eventThemes.seasons': "Сезонные темы",
+    'eventThemes.decorations': "Оформление событий",
+    'eventThemes.decorOff': "Выключено",
+    'eventThemes.decorMinimal': "Минимальное оформление",
+    'eventThemes.decorFull': "Полное тематическое оформление",
+    'eventThemes.decorationMotion': "Движение украшений",
+    'eventThemes.theme': "Тема",
+    'eventThemes.preview': "Предпросмотр",
+    'eventThemes.stopPreview': "Завершить предпросмотр",
+    'eventThemes.apply': "Применить вручную",
+    'eventThemes.followSchedule': "По расписанию",
+    'eventThemes.standard': "Стандартное оформление",
+    'eventThemes.previewing': "Предпросмотр: {name}",
+    'eventThemes.active': "Сейчас: {name}",
+    'eventThemes.schedule': "Расписание и отдельные события",
+    'eventThemes.newCustom': "Создать ежегодное событие",
+    'eventThemes.name': "Название",
+    'eventThemes.start': "Начало (ММ-ДД)",
+    'eventThemes.end': "Конец (ММ-ДД)",
+    'eventThemes.color': "Цвет",
+    'eventThemes.add': "Добавить событие",
+    'eventThemes.lastDay': "Последний день месяца ({name})",
+    'eventThemes.invalidDates': "Укажите название и календарные даты в формате ММ-ДД. 29 февраля допустимо для високосных лет.",
+
+    // App & Navigation
     'app.title': 'Figure Collection Tracker',
-    'nav.collection': '📦 Коллекция',
-    'nav.wishlist': '⭐ Вишлист',
-    'nav.gallery': '🖼 Галерея',
-    'nav.calendar': '📅 Календарь',
-    'nav.analytics': '📊 Аналитика',
-    'nav.shelf': '🗂️ Полка',
-    'nav.settings': '⚙️ Настройки',
+    'nav.collection': 'Коллекция',
+    'nav.wishlist': 'Вишлист',
+    'nav.gallery': 'Галерея',
+    'nav.calendar': 'Календарь',
+    'nav.analytics': 'Аналитика',
+    'nav.shelf': 'Полка',
+    'nav.cancelled': 'Архив',
+    'spatial.navigation': 'Разделы',
+    'spatial.more': 'Ещё',
+    'spatial.filters': 'Фильтры',
+    'spatial.expandDock': 'Раскрыть или свернуть навигацию',
+    'spatial.pinDock': 'Закрепить широкий Dock',
+    'spatial.addOrder': 'Добавить заказ',
+    'spatial.addFigure': 'Добавить фигурку',
+    'spatial.addWish': 'Добавить желание',
+    'spatial.collectionCount': 'Заказы — {orders} · Фигурки — {items}',
+    'spatial.collectionPaid': 'Всего оплачено',
+    'spatial.collectionDue': 'Осталось оплатить',
+    'spatial.collectionTransit': 'Заказы в пути',
+    'spatial.orderFigures': 'Фигурки ({items})',
+    'spatial.orderCost': 'Стоимость товаров',
+    'spatial.backToOrders': 'К списку заказов',
+    'spatial.orderActions': 'Действия с заказом',
+    'spatial.orders': 'Заказы',
+    'spatial.filteredCount': '{orders} по текущим фильтрам',
+    'cancelled.title': 'Отменённые заказы',
+    'cancelled.summary': '{orders} заказов · {items} товаров',
+    'cancelled.search': 'Поиск отменённых заказов...',
+    'cancelled.empty': 'Отменённых заказов пока нет',
+    'cancelled.noResults': 'Заказы не найдены',
+    'cancelled.date': 'Дата отмены',
+    'orders.cancel': 'Заказ отменён',
+    'orders.restore': 'Восстановить заказ',
+    'orders.confirmCancel': 'Отменить заказ #{number} ({count} товаров)? Товары и история сохранятся.',
+    'orders.historyCancelled': 'Заказ отменён. Товары сохранены в истории отменённых заказов.',
+    'orders.historyRestored': 'Заказ восстановлен после отмены.',
+    'orders.cancelledToast': 'Заказ перемещён в отменённые',
+    'orders.restoredToast': 'Заказ восстановлен',
+    'nav.settings': 'Настройки',
+
+    // Top Bar
     'top.home': 'На главную',
+    'top.menu': 'Меню и фильтры',
+    'top.dataActions': 'Данные и синхронизация',
+    'top.changeBackground': 'Сменить фон',
+    'top.closeMenu': 'Закрыть меню',
     'top.rates.loading': 'Загружаю курсы...',
     'top.rates.title': 'Нажми чтобы обновить',
     'top.import': 'Импорт',
     'top.export': 'Экспорт JSON',
     'top.drive': 'Google Drive',
     'top.addOrder': '+ Добавить заказ',
+
+    // Dashboard
+    'dashboard.orders': 'Заказов',
+    'dashboard.goods': 'Товары',
+    'dashboard.paid': 'Внесено',
+    'dashboard.remaining': 'Остаток',
+    'dashboard.actionNeeded': 'Нужно действие',
+    'dashboard.upcomingReleases': 'Ближайшие релизы',
+    'dashboard.shelfVsDebt': 'Полочка vs Долги',
+    'dashboard.noUrgent': 'Нет срочных действий',
+    'dashboard.noUpcoming': 'Нет ближайших релизов',
+
+    // Common Actions & Labels
     'common.save': 'Сохранить',
     'common.cancel': 'Отмена',
     'common.close': 'Закрыть',
@@ -34,8 +154,15 @@ export const translations = {
     'common.all': 'Все',
     'common.hidden': 'Скрытые',
     'common.emptyOrders': 'Выбери посылку слева или добавь первую фигурку',
+
+    // Filters & Sorting
     'filters.search': 'Поиск по названию, заказу, магазину...',
     'filters.toggle': '☰ Фильтры',
+    'filters.store': 'Магазин',
+    'filters.region': 'Регион',
+    'filters.sort': 'Сортировка',
+    'filters.status': 'Статус',
+    'filters.showHidden': 'Показывать скрытые',
     'sort.newest': 'Сначала новые',
     'sort.oldest': 'Сначала старые',
     'sort.releaseAsc': '📅 Релиз: скоро',
@@ -43,9 +170,16 @@ export const translations = {
     'sort.priceDesc': 'Дороже всего',
     'sort.priceAsc': 'Дешевле всего',
     'sort.name': 'По названию',
+
+    // Statuses
     'status.unpaid': 'Не оплачено',
     'status.deposit': 'Депозит',
     'status.paid': 'Оплачено',
+    'status.shipping': 'В пути',
+    'status.received': 'Получено',
+    'status.cancelled': 'Отменено',
+
+    // Wishlist
     'wishlist.title': '⭐ Вишлист',
     'wishlist.add': '+ Добавить желание',
     'wishlist.search': 'Поиск по вишлисту...',
@@ -61,53 +195,156 @@ export const translations = {
     'wishlist.empty': 'Вишлист пуст — добавь первую мечту! ⭐',
     'wishlist.added': 'Добавлено в вишлист!',
     'wishlist.release': 'Релиз',
+
+    // Gallery
     'gallery.search': 'Поиск по галерее...',
     'gallery.allMakers': 'Все производители',
     'gallery.hidden': '🙈 Скрытые',
+    'gallery.empty': 'Ничего не найдено',
+    'gallery.showMore': 'Показать ещё ({count} из {total})',
+    'gallery.columns': 'Колонки',
+
+    // Shelf
+    'shelf.title': '🗂️ Полка — полученные фигурки',
+    'shelf.search': '🔍 Поиск...',
+    'shelf.empty': 'Полка пуста 📦',
+    'shelf.sort.name': 'По названию',
+    'shelf.sort.priceDesc': 'Дороже всего',
+    'shelf.sort.releaseAsc': '📅 Релиз: скоро',
+    'shelf.sort.releaseDesc': '📅 Релиз: позже',
+
+    // Calendar & Analytics
     'calendar.prevYear': '← Прошлый год',
     'calendar.nextYear': 'Следующий год →',
     'analytics.title': '📊 Аналитика коллекции',
     'analytics.storeSpend': 'Траты по магазинам',
     'analytics.makerSpend': 'Траты по производителям',
     'analytics.monthSpend': '📅 Расходы по месяцам',
+    'analytics.monthlySpend': '📅 Расходы по месяцам',
     'analytics.unpaidLegend': '■ Не оплачено',
     'analytics.paidLegend': '■ Оплачено/получено',
     'analytics.baseCurrency': 'Базовая валюта расчётов: {currency}',
     'analytics.displayCurrency': 'Отображение: {currency}',
     'analytics.importExtras': 'Примерные налоги/комиссии',
     'analytics.importGrandTotal': 'Прогноз с импортом',
-    'shelf.title': '🗂️ Полка — полученные фигурки',
-    'shelf.search': '🔍 Поиск...',
+
+    // Settings - General & Defaults
     'settings.title': '⚙️ Настройки',
     'settings.defaults': 'Значения по умолчанию',
     'settings.countryProfile': 'Профиль страны',
     'settings.profileFi': 'Finland / EU',
     'settings.profileUa': 'Ukraine',
-    'settings.profileCustom': 'Custom',
+    'settings.profileCustom': 'Свой профиль',
     'settings.region': 'Регион',
     'settings.currency': 'Валюта',
     'settings.mainCurrency': 'Основная валюта',
     'settings.displayCurrency': 'Валюта отображения',
     'settings.store': 'Магазин',
     'settings.shippingMethod': 'Метод доставки',
+
+    // Settings - Tracking Services
+    'settings.trackingService': 'Сервис отслеживания треков',
+    'settings.track17': '17TRACK (17track.net)',
+    'settings.trackParcels': 'ParcelsApp (parcelsapp.com)',
+    'settings.trackJapanPost': 'Japan Post (post.japanpost.jp)',
+    'settings.trackDhl': 'DHL Express (dhl.com)',
+    'settings.trackFedex': 'FedEx (fedex.com)',
+    'settings.trackPostNl': 'PostNL (postnl.post)',
+    'tracking.service': 'Сервис отслеживания треков',
+    'tracking.17track': '17TRACK (17track.net)',
+    'tracking.parcels': 'ParcelsApp (parcelsapp.com)',
+    'tracking.japanPost': 'Japan Post (post.japanpost.jp)',
+    'tracking.dhl': 'DHL Express (dhl.com)',
+    'tracking.fedex': 'FedEx (fedex.com)',
+    'tracking.postnl': 'PostNL (postnl.post)',
+
+    // Settings - Customs & Taxes Formulas & Limits
+    'settings.customsTaxes': 'Пошлины и налоги',
     'settings.taxCustoms': 'Налоги и таможня',
-    'settings.taxCalculationMode': 'Расчёт',
+    'settings.taxCalculationMode': 'Формула расчета',
     'settings.taxModeOff': 'Off',
     'settings.taxModeManual': 'On',
+    'settings.taxFormulaVatDuty': 'НДС + пошлина (ЕС / Международный)',
+    'settings.taxFormulaThreshold': 'Пошлина с превышения лимита',
+    'settings.taxFormulaNone': 'Без пошлин (США / беспошлинно)',
+    'settings.taxFormulaEaeu': 'Пошлина с превышения лимита',
+    'settings.taxFormulaVatFlat': 'НДС + пошлина (ЕС / Международный)',
     'settings.taxFreeLimit': 'Лимит без налога',
+    'settings.dutyFreeLimit': 'Беспошлинный лимит',
     'settings.taxFreeLimitCurrency': 'Валюта лимита',
     'settings.importDutyRate': 'Пошлина %',
-    'settings.vatRate': 'НДС %',
-    'settings.customsFee': 'Комиссия таможни/перевозчика',
-    'settings.brokerFee': 'Комиссия посредника',
-    'settings.domesticShipping': 'Внутренняя доставка',
+    'settings.dutyRate': 'Ставка пошлины (%)',
+    'settings.vatRate': 'Ставка НДС (%)',
+    'settings.vatBase': 'База для расчета НДС',
+    'settings.vatBaseExcess': 'Только превышение товаров',
+    'settings.vatBaseCifExcess': 'Превышение + доставка',
+    'settings.vatBaseCifTotal': 'Полная стоимость CIF (товары + доставка)',
+    'settings.customsFee': 'Сбор за таможенное оформление',
+    'settings.brokerFee': 'Комиссия брокера / почты',
+    'settings.domesticShipping': 'Доставка по стране',
     'settings.taxDisclaimer': 'Расчёт примерный, правила и курс могут отличаться.',
+
+    // Settings - Country Profiles List
+    'settings.profileRu': 'Россия (лимит 200 EUR, пошлина 15%)',
+    'settings.profileKz': 'Казахстан (лимит 200 EUR, пошлина 15%)',
+    'settings.profileBy': 'Беларусь (лимит 200 EUR, пошлина 15%)',
+    'settings.profileGe': 'Грузия (лимит 300 GEL, растаможка ~18%)',
+    'settings.profileAm': 'Армения (лимит 200 EUR)',
+    'settings.profileKg': 'Кыргызстан (лимит 200 EUR)',
+    'settings.profileUz': 'Узбекистан (лимит $1000/квартал)',
+    'settings.profileTr': 'Турция (лимит 30 EUR, пошлина 30-60%)',
+    'settings.profileRs': 'Сербия (лимит 50 EUR, пошлина 10% + НДС 20%)',
+    'settings.profileMe': 'Черногория (лимит 75 EUR, НДС 21%)',
+    'settings.profileIl': 'Израиль (лимит $75 без налогов)',
+    'settings.profileTh': 'Таиланд (лимит 1500 THB)',
+    'settings.profileVn': 'Вьетнам (лимит 1 000 000 VND)',
+    'settings.profileAe': 'ОАЭ (лимит 300 AED, НДС 5%)',
+    'settings.profileEu': 'Евросоюз (НДС с 0 EUR, пошлина от 150 EUR)',
+    'settings.profileUs': 'США (лимит $800 без пошлины)',
+
+    // Default Shipping Methods
+    'shipping.airSmallPacket': 'Air Small Packet',
+    'shipping.smallPacket': 'Air Small Packet',
+    'shipping.ems': 'EMS',
+    'shipping.dhl': 'DHL',
+    'shipping.fedex': 'FedEx',
+    'shipping.surface': 'Surface',
+    'settings.shipMethodAirSmallPacket': 'Air Small Packet',
+    'settings.shipMethodEms': 'EMS',
+    'settings.shipMethodDhl': 'DHL',
+    'settings.shipMethodFedex': 'FedEx',
+    'settings.shipMethodSurface': 'Surface',
+
+    // Default Currencies
+    'currency.eur': 'EUR (€)',
+    'currency.jpy': 'JPY (¥)',
+    'currency.usd': 'USD ($)',
+    'settings.currencyEur': 'EUR (€)',
+    'settings.currencyJpy': 'JPY (¥)',
+    'settings.currencyUsd': 'USD ($)',
+
+    // Settings - Appearance & Storage & Sync
     'settings.density': 'Плотность интерфейса',
-    'settings.densityCompact': 'Compact',
-    'settings.densityComfortable': 'Comfortable',
-    'settings.theme': 'Тема',
+    'settings.densityCompact': 'Компактная',
+    'settings.motionQuality': 'Качество анимаций',
+    'settings.motionOff': 'Выключены',
+    'settings.motionSimple': 'Упрощённые',
+    'settings.motionFull': 'Полные',
+    'settings.motionReduced': 'Движение отключено системной настройкой.',
+    'settings.gestureHaptics': 'Тактильный отклик жестов',
+    'settings.glassOptics': 'Оптика стекла',
+    'settings.opticsStandard': 'Стандартная',
+    'settings.opticsEnhanced': 'Улучшенная',
+    'settings.opticsAuto': 'Автоматическая',
+    'settings.opticsFallback': 'В этой среде используется стандартная оптика.',
+    'settings.densityComfortable': 'Комфортная',
+    'settings.theme': 'Тема оформления',
+    'settings.themeDark': 'Тёмная',
+    'settings.themeLight': 'Светлая',
+    'settings.themeAuto': 'Системная',
     'settings.themeCyberpunk': 'Cyberpunk',
     'settings.themeClean': 'Clean dark',
+    'settings.uploadProvider': 'Куда загружать картинки фигурок',
     'settings.dataSync': 'Данные и Синхронизация',
     'settings.googleScript': 'Ссылка на ваш Google Script (API Диска)',
     'settings.googleScriptHelp': 'Сюда нужно вставить Web App URL вашего развернутого скрипта, чтобы сохранять бекапы и фото на свой личный Google Диск.',
@@ -115,18 +352,6 @@ export const translations = {
     'settings.tgToken': 'Telegram Bot Token',
     'settings.tgChat': 'ID чата / канала (или @username)',
     'settings.tgChatHelp': 'Создайте приватный или публичный канал, добавьте туда вашего бота как администратора и укажите здесь ID или юзернейм канала.',
-    'importEstimate.title': 'Примерный импорт / таможня',
-    'importEstimate.taxableBase': 'База расчёта',
-    'importEstimate.limit': 'Лимит',
-    'importEstimate.overLimit': 'Сумма выше лимита',
-    'importEstimate.importDuty': 'Пошлина',
-    'importEstimate.vat': 'НДС',
-    'importEstimate.fees': 'Комиссии',
-    'importEstimate.extraTotal': 'Итого дополнительных расходов',
-    'importEstimate.grandTotal': 'Итого с импортом',
-    'importEstimate.disclaimer': 'Расчёт примерный, правила и курс могут отличаться.',
-    'importEstimate.warningMissingAmount': 'Не указана цена товара.',
-    'importEstimate.warningMissingRate': 'Не хватает курса валют для точного расчёта.',
     'settings.exportBackup': 'Экспорт резервной копии',
     'settings.exportBackupHelp': 'Скачать все данные в JSON',
     'settings.importBackup': 'Импорт резервной копии',
@@ -145,6 +370,25 @@ export const translations = {
     'settings.localData': 'Данные хранятся локально в браузере (localStorage)',
     'settings.backupReminder': 'Делай бекапы регулярно!',
     'settings.github': 'GitHub проекта ↗',
+    'settings.cloudSync': 'Облачная синхронизация и интеграции',
+    'settings.systemStats': 'Системная статистика',
+    'settings.backupsHistory': 'История резервных копий',
+
+    // Import Estimate Modal / Widget
+    'importEstimate.title': 'Примерный импорт / таможня',
+    'importEstimate.taxableBase': 'База расчёта',
+    'importEstimate.limit': 'Лимит',
+    'importEstimate.overLimit': 'Сумма выше лимита',
+    'importEstimate.importDuty': 'Пошлина',
+    'importEstimate.vat': 'НДС',
+    'importEstimate.fees': 'Комиссии',
+    'importEstimate.extraTotal': 'Итого дополнительных расходов',
+    'importEstimate.grandTotal': 'Итого с импортом',
+    'importEstimate.disclaimer': 'Расчёт примерный, правила и курс могут отличаться.',
+    'importEstimate.warningMissingAmount': 'Не указана цена товара.',
+    'importEstimate.warningMissingRate': 'Не хватает курса валют для точного расчёта.',
+
+    // Global Search & Toasts
     'globalSearch.placeholder': 'Поиск по всему трекеру...',
     'globalSearch.counts': 'Найдено: {total} · Коллекция: {collection} · Вишлист: {wishlist}',
     'globalSearch.collection': '📦 Коллекция',
@@ -166,6 +410,9 @@ export const translations = {
     'toast.draftRestored': 'Черновик восстановлен',
     'toast.selectFigureType': 'Сначала выбери тип фигурки',
     'toast.moveWishPrompt': 'Заполни заказ и сохрани — фигурка перейдёт в коллекцию',
+    'toast.notFound': 'Не найдено',
+
+    // Alerts & Confirmations
     'alert.itemNameRequired': 'Укажи название фигурки',
     'alert.orderNumberRequired': 'Укажи номер заказа',
     'alert.wishNameRequired': 'Укажи название',
@@ -176,6 +423,8 @@ export const translations = {
     'confirm.clearAllAgain': 'Ты уверен? Все фигурки и вишлист будут удалены.',
     'confirm.restoreLocalBackup': 'Восстановить эту локальную копию? Текущие данные будут заменены.',
     'confirm.restoreDraft': 'Есть несохранённый черновик от {when}. Восстановить?',
+
+    // Local Backups
     'localBackup.empty': 'Локальных копий пока нет',
     'localBackup.reason.manual': 'Вручную',
     'localBackup.reason.beforeImport': 'Перед импортом',
@@ -184,6 +433,8 @@ export const translations = {
     'localBackup.reason.beforeDeleteWish': 'Перед удалением желания',
     'localBackup.fallback': 'Копия',
     'localBackup.meta': '{items} фигурок · {wishes} в вишлисте',
+
+    // Modal Details
     'modal.order': 'Заказ',
     'modal.store': 'Магазин',
     'modal.region': 'Регион',
@@ -198,18 +449,24 @@ export const translations = {
     'modal.releaseDate': 'Дата выхода',
     'modal.notes': 'Заметки',
     'modal.moveToCollection': 'Заказал! → в коллекцию',
-    'gallery.empty': 'Ничего не найдено',
-    'gallery.showMore': 'Показать ещё ({count} из {total})',
-    'shelf.empty': 'Полка пуста 📦',
+
+    // Video Controls
     'video.play': 'Play video',
     'video.pause': 'Pause video',
     'video.soundOn': 'Turn sound on',
     'video.soundOff': 'Turn sound off',
+
+    // Item Actions
+    'item.moveOrder': 'Переместить в другой заказ',
+
+    // Figure Form
     'form.addFigure': 'Добавить фигурку',
     'form.editFigure': 'Редактировать фигурку',
     'form.name': 'Название фигурки *',
+    'form.figureName': 'Название фигурки *',
     'form.orderNumber': 'Номер заказа *',
     'form.orderName': 'Название посылки',
+    'form.orderTitle': 'Название посылки',
     'form.store': 'Магазин',
     'form.tracking': 'Трек-номер (для всей посылки)',
     'form.orderDate': 'Дата заказа',
@@ -218,19 +475,27 @@ export const translations = {
     'form.maker': 'Производитель',
     'form.scale': 'Тип / Масштаб',
     'form.releaseDate': 'Дата выхода',
+    'form.releaseMonth': 'Месяц выхода',
+    'form.releaseYear': 'Год выхода',
     'form.image': 'Ссылка на картинку / Загрузить на Диск',
+    'form.photoUrl': 'Ссылка на картинку',
     'form.productUrl': 'Ссылка на страницу товара',
+    'form.currency': 'Валюта',
     'form.price': 'Цена товара',
-    'form.shipping': 'Доставка EUR (весь заказ)',
+    'form.shipping': 'Доставка',
+    'form.shipMethod': 'Способ доставки',
     'form.shippingHint': 'Общая на весь заказ',
-    'form.deposit': 'Предоплата EUR (весь заказ)',
+    'form.deposit': 'Предоплата',
     'form.tags': 'Теги / серии (через запятую)',
+    'form.status': 'Статус оплаты',
     'form.paymentStatus': 'Статус оплаты',
     'form.monthPlaceholder': '— месяц —',
     'form.scaleEmpty': '— не указано —',
     'form.scaleSmall': 'Мелкий (Нендо, Prize, PUP, 1/64)',
     'form.scaleStandard': 'Стандарт (Scale 1/7, 1/6)',
     'form.scaleLarge': 'Большой (Scale 1/4, диорама)',
+
+    // Product Metadata
     'productMeta.summary': 'Данные товара',
     'productMeta.sku': 'SKU / код товара',
     'productMeta.preorderStart': 'Дата начала предзаказа',
@@ -238,6 +503,8 @@ export const translations = {
     'productMeta.releaseStatus': 'Статус релиза',
     'productMeta.source': 'Источник импорта',
     'productMeta.sourceUrl': 'Ссылка-источник',
+
+    // Wishlist Form
     'wish.formTitle': 'Добавить в вишлист',
     'wish.editTitle': 'Редактировать',
     'wish.name': 'Название *',
@@ -252,21 +519,141 @@ export const translations = {
     'wish.priorityLowFull': '💭 Низкий — если найду дёшево'
   },
   en: {
+    'mediaManager.title': "Photos and videos",
+    'mediaManager.files': "Add files",
+    'mediaManager.urls': "Add links",
+    'mediaManager.urlLabel': "Links separated by commas or new lines",
+    'mediaManager.kind': "Type",
+    'mediaManager.auto': "Auto",
+    'mediaManager.image': "Photo",
+    'mediaManager.video': "Video",
+    'mediaManager.add': "Add",
+    'mediaManager.drop': "Drop files here or paste from the clipboard.",
+    'mediaManager.selectAll': "Select all",
+    'mediaManager.clearSelection': "Clear selection",
+    'mediaManager.deleteSelected': "Remove selected",
+    'mediaManager.select': "Select",
+    'mediaManager.undo': "Undo removal",
+    'mediaManager.removed': "Removed: {count}",
+    'mediaManager.coverLabel': "Cover",
+    'mediaManager.makeCover': "Set as cover",
+    'mediaManager.preview': "Open in full-screen preview",
+    'mediaManager.retry': "Retry upload",
+    'mediaManager.retryThumbnail': "Reload thumbnail",
+    'mediaManager.move': "Drag to reorder",
+    'mediaManager.actions': "Actions",
+    'mediaManager.earlier': "Move earlier",
+    'mediaManager.later': "Move later",
+    'mediaManager.copy': "Copy link",
+    'mediaManager.edit': "Edit link",
+    'mediaManager.copied': "Link copied.",
+    'mediaManager.oneUrl': "Enter one valid link.",
+    'mediaManager.invalidUrl': "Enter valid media links.",
+    'mediaManager.duplicate': "This link is already in the gallery.",
+    'mediaManager.unsupported': "Unsupported files: {count}. Use JPG, PNG, WebP, GIF, MP4, WebM or MOV.",
+    'mediaManager.queued': "Queued",
+    'mediaManager.uploading': "Uploading…",
+    'mediaManager.converting': "Preparing WebP…",
+    'mediaManager.telegram': "Uploading to Telegram…",
+    'mediaManager.telegramLink': "Retrieving Telegram link…",
+    'mediaManager.drive': "Uploading to Google Drive…",
+    'mediaManager.failed': "Upload failed.",
+    'mediaManager.cancelled': "Upload cancelled.",
+    'mediaManager.pending': "Files queued or uploading: {count}",
+    'mediaManager.finishUploads': "Wait for uploads to finish, retry, or remove failed files.",
+    'eventThemes.title': "Event themes",
+    'eventThemes.automatic': "Apply automatically",
+    'eventThemes.seasons': "Seasonal themes",
+    'eventThemes.decorations': "Event decorations",
+    'eventThemes.decorOff': "Off",
+    'eventThemes.decorMinimal': "Minimal decorations",
+    'eventThemes.decorFull': "Full themed decorations",
+    'eventThemes.decorationMotion': "Animate decorations",
+    'eventThemes.theme': "Theme",
+    'eventThemes.preview': "Preview",
+    'eventThemes.stopPreview': "End preview",
+    'eventThemes.apply': "Apply manually",
+    'eventThemes.followSchedule': "Follow schedule",
+    'eventThemes.standard': "Standard appearance",
+    'eventThemes.previewing': "Previewing: {name}",
+    'eventThemes.active': "Active: {name}",
+    'eventThemes.schedule': "Schedule and individual events",
+    'eventThemes.newCustom': "Create an annual event",
+    'eventThemes.name': "Name",
+    'eventThemes.start': "Start (MM-DD)",
+    'eventThemes.end': "End (MM-DD)",
+    'eventThemes.color': "Color",
+    'eventThemes.add': "Add event",
+    'eventThemes.lastDay': "Last day of {name}",
+    'eventThemes.invalidDates': "Enter a name and valid dates in MM-DD format. February 29 is valid in leap years.",
+
+    // App & Navigation
     'app.title': 'Figure Collection Tracker',
-    'nav.collection': '📦 Collection',
-    'nav.wishlist': '⭐ Wishlist',
-    'nav.gallery': '🖼 Gallery',
-    'nav.calendar': '📅 Calendar',
-    'nav.analytics': '📊 Analytics',
-    'nav.shelf': '🗂️ Shelf',
-    'nav.settings': '⚙️ Settings',
+    'nav.collection': 'Collection',
+    'nav.wishlist': 'Wishlist',
+    'nav.gallery': 'Gallery',
+    'nav.calendar': 'Calendar',
+    'nav.analytics': 'Analytics',
+    'nav.shelf': 'Shelf',
+    'nav.cancelled': 'Archive',
+    'spatial.navigation': 'Sections',
+    'spatial.more': 'More',
+    'spatial.filters': 'Filters',
+    'spatial.expandDock': 'Expand or collapse the dock',
+    'spatial.pinDock': 'Pin expanded dock',
+    'spatial.addOrder': 'Add order',
+    'spatial.addFigure': 'Add figure',
+    'spatial.addWish': 'Add wish',
+    'spatial.collectionCount': 'Orders — {orders} · Figures — {items}',
+    'spatial.collectionPaid': 'Total paid',
+    'spatial.collectionDue': 'Remaining to pay',
+    'spatial.collectionTransit': 'Orders in transit',
+    'spatial.orderFigures': 'Figures ({items})',
+    'spatial.orderCost': 'Item subtotal',
+    'spatial.backToOrders': 'Back to orders',
+    'spatial.orderActions': 'Order actions',
+    'spatial.orders': 'Orders',
+    'spatial.filteredCount': '{orders} matching filters',
+    'cancelled.title': 'Cancelled orders',
+    'cancelled.summary': '{orders} orders · {items} items',
+    'cancelled.search': 'Search cancelled orders...',
+    'cancelled.empty': 'No cancelled orders yet',
+    'cancelled.noResults': 'No orders found',
+    'cancelled.date': 'Cancelled on',
+    'orders.cancel': 'Order cancelled',
+    'orders.restore': 'Restore order',
+    'orders.confirmCancel': 'Cancel order #{number} ({count} items)? Items and history will be kept.',
+    'orders.historyCancelled': 'Order cancelled. Items retained in cancelled order history.',
+    'orders.historyRestored': 'Order restored after cancellation.',
+    'orders.cancelledToast': 'Order moved to cancelled orders',
+    'orders.restoredToast': 'Order restored',
+    'nav.settings': 'Settings',
+
+    // Top Bar
     'top.home': 'Home',
+    'top.menu': 'Menu and filters',
+    'top.dataActions': 'Data and sync',
+    'top.changeBackground': 'Change background',
+    'top.closeMenu': 'Close menu',
     'top.rates.loading': 'Loading rates...',
     'top.rates.title': 'Click to refresh',
     'top.import': 'Import',
     'top.export': 'Export JSON',
     'top.drive': 'Google Drive',
     'top.addOrder': '+ Add order',
+
+    // Dashboard
+    'dashboard.orders': 'Orders',
+    'dashboard.goods': 'Items',
+    'dashboard.paid': 'Paid',
+    'dashboard.remaining': 'Remaining',
+    'dashboard.actionNeeded': 'Action Needed',
+    'dashboard.upcomingReleases': 'Upcoming Releases',
+    'dashboard.shelfVsDebt': 'Shelf vs Debts',
+    'dashboard.noUrgent': 'No urgent actions',
+    'dashboard.noUpcoming': 'No upcoming releases',
+
+    // Common Actions & Labels
     'common.save': 'Save',
     'common.cancel': 'Cancel',
     'common.close': 'Close',
@@ -284,8 +671,15 @@ export const translations = {
     'common.all': 'All',
     'common.hidden': 'Hidden',
     'common.emptyOrders': 'Choose an order on the left or add your first figure',
+
+    // Filters & Sorting
     'filters.search': 'Search by name, order, store...',
     'filters.toggle': '☰ Filters',
+    'filters.store': 'Store',
+    'filters.region': 'Region',
+    'filters.sort': 'Sort',
+    'filters.status': 'Status',
+    'filters.showHidden': 'Show hidden',
     'sort.newest': 'Newest first',
     'sort.oldest': 'Oldest first',
     'sort.releaseAsc': '📅 Release: soonest',
@@ -293,9 +687,16 @@ export const translations = {
     'sort.priceDesc': 'Most expensive',
     'sort.priceAsc': 'Cheapest',
     'sort.name': 'By name',
+
+    // Statuses
     'status.unpaid': 'Unpaid',
     'status.deposit': 'Deposit',
     'status.paid': 'Paid',
+    'status.shipping': 'In transit',
+    'status.received': 'Received',
+    'status.cancelled': 'Cancelled',
+
+    // Wishlist
     'wishlist.title': '⭐ Wishlist',
     'wishlist.add': '+ Add wish',
     'wishlist.search': 'Search wishlist...',
@@ -311,23 +712,40 @@ export const translations = {
     'wishlist.empty': 'Wishlist is empty — add your first wish! ⭐',
     'wishlist.added': 'Added to wishlist!',
     'wishlist.release': 'Release',
+
+    // Gallery
     'gallery.search': 'Search gallery...',
     'gallery.allMakers': 'All manufacturers',
     'gallery.hidden': '🙈 Hidden',
+    'gallery.empty': 'Nothing found',
+    'gallery.showMore': 'Show more ({count} of {total})',
+    'gallery.columns': 'Columns',
+
+    // Shelf
+    'shelf.title': '🗂️ Shelf — received figures',
+    'shelf.search': '🔍 Search...',
+    'shelf.empty': 'Shelf is empty 📦',
+    'shelf.sort.name': 'By name',
+    'shelf.sort.priceDesc': 'Most expensive',
+    'shelf.sort.releaseAsc': '📅 Release: soonest',
+    'shelf.sort.releaseDesc': '📅 Release: latest',
+
+    // Calendar & Analytics
     'calendar.prevYear': '← Previous year',
     'calendar.nextYear': 'Next year →',
     'analytics.title': '📊 Collection analytics',
     'analytics.storeSpend': 'Spending by store',
     'analytics.makerSpend': 'Spending by manufacturer',
     'analytics.monthSpend': '📅 Monthly spending',
+    'analytics.monthlySpend': '📅 Monthly spending',
     'analytics.unpaidLegend': '■ Unpaid',
     'analytics.paidLegend': '■ Paid/received',
     'analytics.baseCurrency': 'Calculation base: {currency}',
     'analytics.displayCurrency': 'Display: {currency}',
     'analytics.importExtras': 'Estimated taxes/fees',
     'analytics.importGrandTotal': 'Forecast with import',
-    'shelf.title': '🗂️ Shelf — received figures',
-    'shelf.search': '🔍 Search...',
+
+    // Settings - General & Defaults
     'settings.title': '⚙️ Settings',
     'settings.defaults': 'Default values',
     'settings.countryProfile': 'Country profile',
@@ -340,24 +758,110 @@ export const translations = {
     'settings.displayCurrency': 'Display currency',
     'settings.store': 'Store',
     'settings.shippingMethod': 'Shipping method',
+
+    // Settings - Tracking Services
+    'settings.trackingService': 'Tracking service',
+    'settings.track17': '17TRACK (17track.net)',
+    'settings.trackParcels': 'ParcelsApp (parcelsapp.com)',
+    'settings.trackJapanPost': 'Japan Post (post.japanpost.jp)',
+    'settings.trackDhl': 'DHL Express (dhl.com)',
+    'settings.trackFedex': 'FedEx (fedex.com)',
+    'settings.trackPostNl': 'PostNL (postnl.post)',
+    'tracking.service': 'Tracking service',
+    'tracking.17track': '17TRACK (17track.net)',
+    'tracking.parcels': 'ParcelsApp (parcelsapp.com)',
+    'tracking.japanPost': 'Japan Post (post.japanpost.jp)',
+    'tracking.dhl': 'DHL Express (dhl.com)',
+    'tracking.fedex': 'FedEx (fedex.com)',
+    'tracking.postnl': 'PostNL (postnl.post)',
+
+    // Settings - Customs & Taxes Formulas & Limits
+    'settings.customsTaxes': 'Customs and taxes',
     'settings.taxCustoms': 'Taxes and customs',
-    'settings.taxCalculationMode': 'Estimate',
+    'settings.taxCalculationMode': 'Tax calculation formula',
     'settings.taxModeOff': 'Off',
     'settings.taxModeManual': 'On',
+    'settings.taxFormulaVatDuty': 'VAT + Flat customs duty (EU / International)',
+    'settings.taxFormulaThreshold': 'Customs duty over limit',
+    'settings.taxFormulaNone': 'No customs / Zero tax (US / Duty-free)',
+    'settings.taxFormulaEaeu': 'Customs duty over limit',
+    'settings.taxFormulaVatFlat': 'VAT + Flat customs duty (EU / International)',
     'settings.taxFreeLimit': 'Tax-free limit',
+    'settings.dutyFreeLimit': 'Duty-free limit',
     'settings.taxFreeLimitCurrency': 'Limit currency',
     'settings.importDutyRate': 'Import duty %',
+    'settings.dutyRate': 'Duty rate (%)',
     'settings.vatRate': 'VAT %',
-    'settings.customsFee': 'Customs/carrier fee',
-    'settings.brokerFee': 'Broker fee',
-    'settings.domesticShipping': 'Domestic shipping',
+    'settings.vatBase': 'VAT calculation base',
+    'settings.vatBaseExcess': 'Over limit only',
+    'settings.vatBaseCifExcess': 'Excess + shipping',
+    'settings.vatBaseCifTotal': 'Full CIF value (goods + shipping)',
+    'settings.customsFee': 'Customs/carrier clearance fee',
+    'settings.brokerFee': 'Broker / handling fee',
+    'settings.domesticShipping': 'Domestic delivery',
     'settings.taxDisclaimer': 'This is an estimate; rules and rates may differ.',
+
+    // Settings - Country Profiles List
+    'settings.profileRu': 'Russia (limit 200 EUR, duty 15%)',
+    'settings.profileKz': 'Kazakhstan (limit 200 EUR, duty 15%)',
+    'settings.profileBy': 'Belarus (limit 200 EUR, duty 15%)',
+    'settings.profileGe': 'Georgia (limit 300 GEL, customs ~18%)',
+    'settings.profileAm': 'Armenia (limit 200 EUR)',
+    'settings.profileKg': 'Kyrgyzstan (limit 200 EUR)',
+    'settings.profileUz': 'Uzbekistan (limit $1000/quarter)',
+    'settings.profileTr': 'Turkey (limit 30 EUR, duty 30-60%)',
+    'settings.profileRs': 'Serbia (limit 50 EUR, duty 10% + VAT 20%)',
+    'settings.profileMe': 'Montenegro (limit 75 EUR, VAT 21%)',
+    'settings.profileIl': 'Israel (limit $75 duty-free)',
+    'settings.profileTh': 'Thailand (limit 1500 THB)',
+    'settings.profileVn': 'Vietnam (limit 1,000,000 VND)',
+    'settings.profileAe': 'UAE (limit 300 AED, VAT 5%)',
+    'settings.profileEu': 'European Union (VAT from 0 EUR, duty from 150 EUR)',
+    'settings.profileUs': 'United States (limit $800 duty-free)',
+
+    // Default Shipping Methods
+    'shipping.airSmallPacket': 'Air Small Packet',
+    'shipping.smallPacket': 'Air Small Packet',
+    'shipping.ems': 'EMS',
+    'shipping.dhl': 'DHL',
+    'shipping.fedex': 'FedEx',
+    'shipping.surface': 'Surface',
+    'settings.shipMethodAirSmallPacket': 'Air Small Packet',
+    'settings.shipMethodEms': 'EMS',
+    'settings.shipMethodDhl': 'DHL',
+    'settings.shipMethodFedex': 'FedEx',
+    'settings.shipMethodSurface': 'Surface',
+
+    // Default Currencies
+    'currency.eur': 'EUR (€)',
+    'currency.jpy': 'JPY (¥)',
+    'currency.usd': 'USD ($)',
+    'settings.currencyEur': 'EUR (€)',
+    'settings.currencyJpy': 'JPY (¥)',
+    'settings.currencyUsd': 'USD ($)',
+
+    // Settings - Appearance & Storage & Sync
     'settings.density': 'Interface density',
     'settings.densityCompact': 'Compact',
+    'settings.motionQuality': 'Animation quality',
+    'settings.motionOff': 'Off',
+    'settings.motionSimple': 'Simplified',
+    'settings.motionFull': 'Full',
+    'settings.motionReduced': 'System settings have turned off motion.',
+    'settings.gestureHaptics': 'Gesture haptics',
+    'settings.glassOptics': 'Glass optics',
+    'settings.opticsStandard': 'Standard',
+    'settings.opticsEnhanced': 'Enhanced',
+    'settings.opticsAuto': 'Automatic',
+    'settings.opticsFallback': 'Standard optics are used in this environment.',
     'settings.densityComfortable': 'Comfortable',
     'settings.theme': 'Theme',
+    'settings.themeDark': 'Dark',
+    'settings.themeLight': 'Light',
+    'settings.themeAuto': 'System',
     'settings.themeCyberpunk': 'Cyberpunk',
     'settings.themeClean': 'Clean dark',
+    'settings.uploadProvider': 'Where to upload figure images',
     'settings.dataSync': 'Data and Sync',
     'settings.googleScript': 'Google Script URL (Drive API)',
     'settings.googleScriptHelp': 'Paste your deployed Web App URL here to save backups and photos to your personal Google Drive.',
@@ -365,18 +869,6 @@ export const translations = {
     'settings.tgToken': 'Telegram Bot Token',
     'settings.tgChat': 'Chat/channel ID (or @username)',
     'settings.tgChatHelp': 'Create a private or public channel, add your bot as an admin, then enter the channel ID or username here.',
-    'importEstimate.title': 'Import / customs estimate',
-    'importEstimate.taxableBase': 'Calculation base',
-    'importEstimate.limit': 'Limit',
-    'importEstimate.overLimit': 'Amount above limit',
-    'importEstimate.importDuty': 'Import duty',
-    'importEstimate.vat': 'VAT',
-    'importEstimate.fees': 'Fees',
-    'importEstimate.extraTotal': 'Total extra costs',
-    'importEstimate.grandTotal': 'Total with import',
-    'importEstimate.disclaimer': 'This is an estimate; rules and rates may differ.',
-    'importEstimate.warningMissingAmount': 'Item price is missing.',
-    'importEstimate.warningMissingRate': 'Missing exchange rate for an exact estimate.',
     'settings.exportBackup': 'Export backup',
     'settings.exportBackupHelp': 'Download all data as JSON',
     'settings.importBackup': 'Import backup',
@@ -395,6 +887,25 @@ export const translations = {
     'settings.localData': 'Data is stored locally in your browser (localStorage)',
     'settings.backupReminder': 'Make backups regularly!',
     'settings.github': 'Project GitHub ↗',
+    'settings.cloudSync': 'Cloud sync and integrations',
+    'settings.systemStats': 'System statistics',
+    'settings.backupsHistory': 'Backup history',
+
+    // Import Estimate Modal / Widget
+    'importEstimate.title': 'Import / customs estimate',
+    'importEstimate.taxableBase': 'Calculation base',
+    'importEstimate.limit': 'Limit',
+    'importEstimate.overLimit': 'Amount above limit',
+    'importEstimate.importDuty': 'Import duty',
+    'importEstimate.vat': 'VAT',
+    'importEstimate.fees': 'Fees',
+    'importEstimate.extraTotal': 'Total extra costs',
+    'importEstimate.grandTotal': 'Total with import',
+    'importEstimate.disclaimer': 'This is an estimate; rules and rates may differ.',
+    'importEstimate.warningMissingAmount': 'Item price is missing.',
+    'importEstimate.warningMissingRate': 'Missing exchange rate for an exact estimate.',
+
+    // Global Search & Toasts
     'globalSearch.placeholder': 'Search the whole tracker...',
     'globalSearch.counts': 'Found: {total} · Collection: {collection} · Wishlist: {wishlist}',
     'globalSearch.collection': '📦 Collection',
@@ -416,6 +927,9 @@ export const translations = {
     'toast.draftRestored': 'Draft restored',
     'toast.selectFigureType': 'Choose the figure type first',
     'toast.moveWishPrompt': 'Fill in the order and save — the figure will move to the collection',
+    'toast.notFound': 'Not found',
+
+    // Alerts & Confirmations
     'alert.itemNameRequired': 'Enter the figure name',
     'alert.orderNumberRequired': 'Enter the order number',
     'alert.wishNameRequired': 'Enter the name',
@@ -426,6 +940,8 @@ export const translations = {
     'confirm.clearAllAgain': 'Are you sure? All figures and wishlist items will be deleted.',
     'confirm.restoreLocalBackup': 'Restore this local copy? Current data will be replaced.',
     'confirm.restoreDraft': 'There is an unsaved draft from {when}. Restore it?',
+
+    // Local Backups
     'localBackup.empty': 'No local copies yet',
     'localBackup.reason.manual': 'Manual',
     'localBackup.reason.beforeImport': 'Before import',
@@ -434,6 +950,8 @@ export const translations = {
     'localBackup.reason.beforeDeleteWish': 'Before deleting wish',
     'localBackup.fallback': 'Copy',
     'localBackup.meta': '{items} figures · {wishes} in wishlist',
+
+    // Modal Details
     'modal.order': 'Order',
     'modal.store': 'Store',
     'modal.region': 'Region',
@@ -448,18 +966,24 @@ export const translations = {
     'modal.releaseDate': 'Release date',
     'modal.notes': 'Notes',
     'modal.moveToCollection': 'Ordered! → to collection',
-    'gallery.empty': 'Nothing found',
-    'gallery.showMore': 'Show more ({count} of {total})',
-    'shelf.empty': 'Shelf is empty 📦',
+
+    // Video Controls
     'video.play': 'Play video',
     'video.pause': 'Pause video',
     'video.soundOn': 'Turn sound on',
     'video.soundOff': 'Turn sound off',
+
+    // Item Actions
+    'item.moveOrder': 'Move to another order',
+
+    // Figure Form
     'form.addFigure': 'Add figure',
     'form.editFigure': 'Edit figure',
     'form.name': 'Figure name *',
+    'form.figureName': 'Figure name *',
     'form.orderNumber': 'Order number *',
     'form.orderName': 'Package name',
+    'form.orderTitle': 'Package name',
     'form.store': 'Store',
     'form.tracking': 'Tracking number (whole package)',
     'form.orderDate': 'Order date',
@@ -468,19 +992,27 @@ export const translations = {
     'form.maker': 'Manufacturer',
     'form.scale': 'Type / Scale',
     'form.releaseDate': 'Release date',
+    'form.releaseMonth': 'Release month',
+    'form.releaseYear': 'Release year',
     'form.image': 'Image URL / Upload to Drive',
+    'form.photoUrl': 'Photo URL',
     'form.productUrl': 'Product page URL',
+    'form.currency': 'Currency',
     'form.price': 'Item price',
-    'form.shipping': 'Shipping EUR (whole order)',
+    'form.shipping': 'Shipping',
+    'form.shipMethod': 'Shipping method',
     'form.shippingHint': 'Total for the whole order',
-    'form.deposit': 'Deposit EUR (whole order)',
+    'form.deposit': 'Deposit',
     'form.tags': 'Tags / series (comma separated)',
+    'form.status': 'Payment status',
     'form.paymentStatus': 'Payment status',
     'form.monthPlaceholder': '— month —',
     'form.scaleEmpty': '— not specified —',
     'form.scaleSmall': 'Small (Nendo, Prize, PUP, 1/64)',
     'form.scaleStandard': 'Standard (Scale 1/7, 1/6)',
     'form.scaleLarge': 'Large (Scale 1/4, diorama)',
+
+    // Product Metadata
     'productMeta.summary': 'Product details',
     'productMeta.sku': 'SKU / product code',
     'productMeta.preorderStart': 'Preorder start date',
@@ -488,6 +1020,8 @@ export const translations = {
     'productMeta.releaseStatus': 'Release status',
     'productMeta.source': 'Import source',
     'productMeta.sourceUrl': 'Source URL',
+
+    // Wishlist Form
     'wish.formTitle': 'Add to wishlist',
     'wish.editTitle': 'Edit wish',
     'wish.name': 'Name *',
@@ -508,11 +1042,37 @@ export function getLang() {
   return saved === 'en' ? 'en' : 'ru';
 }
 
+const lowerCache = new WeakMap();
+
+function getCaseInsensitive(dict, lowerKey) {
+  if (!dict) return undefined;
+  let cache = lowerCache.get(dict);
+  if (!cache) {
+    cache = new Map();
+    for (const [k, v] of Object.entries(dict)) {
+      cache.set(k.toLowerCase(), v);
+    }
+    lowerCache.set(dict, cache);
+  }
+  return cache.get(lowerKey);
+}
+
 export function t(key, vars = {}) {
   const lang = getLang();
-  let value = translations[lang]?.[key] ?? translations.ru[key] ?? key;
-  for (const [name, replacement] of Object.entries(vars)) {
-    value = value.replaceAll(`{${name}}`, String(replacement));
+  const lowerKey = typeof key === 'string' ? key.toLowerCase() : key;
+  let value = translations[lang]?.[key]
+    ?? translations.ru[key]
+    ?? (typeof key === 'string'
+      ? (translations[lang]?.[lowerKey]
+        ?? translations.ru[lowerKey]
+        ?? getCaseInsensitive(translations[lang], lowerKey)
+        ?? getCaseInsensitive(translations.ru, lowerKey))
+      : undefined)
+    ?? key;
+  if (typeof value === 'string') {
+    for (const [name, replacement] of Object.entries(vars)) {
+      value = value.replaceAll(`{${name}}`, String(replacement));
+    }
   }
   return value;
 }
@@ -520,17 +1080,23 @@ export function t(key, vars = {}) {
 export function setLang(lang) {
   const next = lang === 'en' ? 'en' : 'ru';
   localStorage.setItem(LANG_KEY, next);
-  document.documentElement.lang = next;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = next;
+  }
   applyI18n();
   window.dispatchEvent(new CustomEvent('fct:language-change', { detail: { lang: next } }));
 }
 
 export function applyI18n(root = document) {
   const lang = getLang();
-  document.documentElement.lang = lang;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = lang;
+  }
+  if (!root || typeof root.querySelectorAll !== 'function') return;
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  root.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
   root.querySelectorAll('[data-i18n-tip]').forEach(el => { el.dataset.tip = t(el.dataset.i18nTip); });
   root.querySelectorAll('[data-i18n-value]').forEach(el => { el.value = t(el.dataset.i18nValue); });
   root.querySelectorAll('[data-lang-option]').forEach(el => {
@@ -547,6 +1113,3 @@ export function initLanguageControls() {
   });
   applyI18n();
 }
-
-
-

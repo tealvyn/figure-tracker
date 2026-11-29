@@ -1,7 +1,7 @@
 // js/state.js
 export const KEY = 'fctV2';
 
-const DEFAULT_RATES = { EUR: 1, USD: 0.92, JPY: 0.0062, UAH: 0.022 };
+const DEFAULT_RATES = { EUR: 1, USD: 0.92, JPY: 0.0062, UAH: 0.022, GBP: 1.17, CNY: 0.13 };
 
 export const COUNTRY_PROFILES = {
   fi: {
@@ -16,6 +16,64 @@ export const COUNTRY_PROFILES = {
       { value: 'surface', label: 'Surface Parcel' },
       { value: 'dhl', label: 'DHL' },
       { value: 'fedex', label: 'FedEx' },
+      { value: 'other', label: 'Другое' }
+    ]
+  },
+  eu: {
+    id: 'eu',
+    defaultCurrency: 'EUR',
+    displayCurrency: 'EUR',
+    defaultRegion: 'ЕС',
+    regions: ['Япония', 'Китай', 'США', 'ЕС', 'Другое'],
+    shippingMethods: [
+      { value: 'small_packet', label: 'Small Packet' },
+      { value: 'ems', label: 'EMS' },
+      { value: 'surface', label: 'Surface Parcel' },
+      { value: 'dhl', label: 'DHL' },
+      { value: 'fedex', label: 'FedEx' },
+      { value: 'other', label: 'Другое' }
+    ]
+  },
+  us: {
+    id: 'us',
+    defaultCurrency: 'USD',
+    displayCurrency: 'USD',
+    defaultRegion: 'США',
+    regions: ['США', 'Япония', 'Китай', 'ЕС', 'Другое'],
+    shippingMethods: [
+      { value: 'small_packet', label: 'Small Packet' },
+      { value: 'ems', label: 'EMS' },
+      { value: 'dhl', label: 'DHL' },
+      { value: 'fedex', label: 'FedEx' },
+      { value: 'usps', label: 'USPS' },
+      { value: 'other', label: 'Другое' }
+    ]
+  },
+  jp: {
+    id: 'jp',
+    defaultCurrency: 'JPY',
+    displayCurrency: 'JPY',
+    defaultRegion: 'Япония',
+    regions: ['Япония', 'Китай', 'США', 'ЕС', 'Другое'],
+    shippingMethods: [
+      { value: 'japanpost', label: 'Japan Post' },
+      { value: 'kuroneko', label: 'Yamato Kuroneko' },
+      { value: 'sagawa', label: 'Sagawa Express' },
+      { value: 'ems', label: 'EMS' },
+      { value: 'other', label: 'Другое' }
+    ]
+  },
+  uk: {
+    id: 'uk',
+    defaultCurrency: 'GBP',
+    displayCurrency: 'GBP',
+    defaultRegion: 'Великобритания',
+    regions: ['Великобритания', 'Япония', 'Китай', 'США', 'ЕС', 'Другое'],
+    shippingMethods: [
+      { value: 'royal_mail', label: 'Royal Mail' },
+      { value: 'parcel_force', label: 'Parcelforce' },
+      { value: 'ems', label: 'EMS' },
+      { value: 'dhl', label: 'DHL' },
       { value: 'other', label: 'Другое' }
     ]
   },
@@ -62,6 +120,58 @@ const REGIONAL_RULE_PROFILES = {
     domesticShipping: 0,
     taxCalculationMode: 'manual'
   },
+  eu: {
+    countryProfile: 'eu',
+    displayCurrency: 'EUR',
+    taxFreeLimit: 150,
+    taxFreeLimitCurrency: 'EUR',
+    importDutyRate: 4.7,
+    vatRate: 21,
+    vatBase: 'full',
+    customsFee: 0,
+    brokerFee: 0,
+    domesticShipping: 0,
+    taxCalculationMode: 'manual'
+  },
+  us: {
+    countryProfile: 'us',
+    displayCurrency: 'USD',
+    taxFreeLimit: 800,
+    taxFreeLimitCurrency: 'USD',
+    importDutyRate: 0,
+    vatRate: 0,
+    vatBase: 'over_limit',
+    customsFee: 0,
+    brokerFee: 0,
+    domesticShipping: 0,
+    taxCalculationMode: 'off'
+  },
+  jp: {
+    countryProfile: 'jp',
+    displayCurrency: 'JPY',
+    taxFreeLimit: 10000,
+    taxFreeLimitCurrency: 'JPY',
+    importDutyRate: 0,
+    vatRate: 10,
+    vatBase: 'over_limit',
+    customsFee: 0,
+    brokerFee: 0,
+    domesticShipping: 0,
+    taxCalculationMode: 'manual'
+  },
+  uk: {
+    countryProfile: 'uk',
+    displayCurrency: 'GBP',
+    taxFreeLimit: 135,
+    taxFreeLimitCurrency: 'GBP',
+    importDutyRate: 2.5,
+    vatRate: 20,
+    vatBase: 'over_limit',
+    customsFee: 0,
+    brokerFee: 0,
+    domesticShipping: 0,
+    taxCalculationMode: 'manual'
+  },
   ua: {
     countryProfile: 'ua',
     displayCurrency: 'UAH',
@@ -103,22 +213,21 @@ const SHIPPING_METHOD_LABELS = {
   other: 'Другое'
 };
 
-export let state = { items: [], wishlist: [], rates: { ...DEFAULT_RATES }, ratesAt: 0, search: { global: '' } };
+export let state = { items: [], wishlist: [], rates: { ...DEFAULT_RATES }, ratesAt: 0, search: { global: '' }, sort: 'release-desc' };
 export let appState = {
     selectedOrder: null,
     editingId: null,
     filterStatus: null,
+    activeTag: null,
+    sort: 'release-desc',
     currentTab: 'collection',
     editingWishId: null,
     modalItemId: null,
     movingFromWishlistId: null,
-    pendingUploadedMedia: [],
+
     pendingEntityNotes: null,
     lightboxPhotos: [],
     lightboxIndex: 0,
-    lightboxTouchStartX: null,
-    lightboxTouchStartY: null,
-    lightboxTouchInitialized: false,
     particlesInitialized: false,
     currentCalendarYear: new Date().getFullYear(),
     bannerIndex: 0,
@@ -140,6 +249,8 @@ export function loadState() {
     if (!state.search.global && state.filters?.search) state.search.global = state.filters.search;
     if (!state.search.global && state.collectionSearch) state.search.global = state.collectionSearch;
     state.search.global = String(state.search.global || '');
+    state.sort = local?.sort || 'release-desc';
+    appState.sort = state.sort;
   } catch {
     console.error("State load error");
   }

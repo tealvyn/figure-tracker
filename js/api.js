@@ -1,5 +1,5 @@
 // js/api.js
-import { state, persist, appState } from './state.js';
+import { state, persist, appState, getRegionalRules } from './state.js';
 import { toast } from './notifications.js';
 
 const apiCallbacks = {
@@ -36,6 +36,9 @@ export async function fetchRates(force = false) {
       fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json'),
       fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/uah.json')
     ]);
+    if (!usdRes.ok || !jpyRes.ok || !uahRes.ok) {
+      throw new Error('currency-api HTTP error: ' + [usdRes.status, jpyRes.status, uahRes.status].join('/'));
+    }
     const usdData = await usdRes.json();
     const jpyData = await jpyRes.json();
     const uahData = await uahRes.json();
@@ -65,14 +68,11 @@ export async function backupToDrive(silent = false) {
     return;
   }
 
-  const badge = document.getElementById('backupBtn');
-  const btn2 = document.getElementById('backupBtnSettings');
-  const autoBackupBar = document.getElementById('autoBackupBar');
+  const saveBtn = document.getElementById('backupBtnSettings');
 
-  if (!silent) {
-    [badge, btn2].forEach(b => {
-      if (b) { b.textContent = '⏳ Сохраняю...'; b.disabled = true; }
-    });
+  if (!silent && saveBtn) {
+    saveBtn.textContent = '⏳ Сохраняю...';
+    saveBtn.disabled = true;
   }
 
   try {
@@ -80,29 +80,18 @@ export async function backupToDrive(silent = false) {
     const data = await res.json();
 
     if (!silent) {
-      [badge, btn2].forEach(b => {
-        if (b) b.textContent = data.ok ? '✅ Сохранено!' : '❌ Ошибка';
-      });
+      if (saveBtn) saveBtn.textContent = data.ok ? '✅ Сохранено!' : '❌ Ошибка';
       setTimeout(() => {
-        if (badge) { badge.textContent = 'Google Drive'; badge.disabled = false; }
-        if (btn2) { btn2.textContent = '☁️ Сохранить'; btn2.disabled = false; }
+        if (saveBtn) { saveBtn.textContent = '☁️ Сохранить'; saveBtn.disabled = false; }
       }, 2000);
       toast(data.ok ? '✅ Сохранено в Google Drive: ' + data.filename : '❌ Ошибка: ' + data.error);
     }
-
-    if (silent && data.ok && autoBackupBar) {
-      const time = new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
-      autoBackupBar.innerHTML = `<span style="color:var(--green)">●</span> Автосохранено в ${time}`;
-    }
   } catch (err) {
     if (!silent) {
-      [badge, btn2].forEach(b => {
-        if (b) { b.textContent = '❌ Ошибка'; b.disabled = false; }
-      });
+      if (saveBtn) { saveBtn.textContent = '❌ Ошибка'; saveBtn.disabled = false; }
       toast('❌ Не удалось подключиться к Google Drive');
-    }
-    if (silent && autoBackupBar) {
-      autoBackupBar.innerHTML = '<span style="color:var(--red)">●</span> Нет соединения с Google Drive';
+    } else {
+      console.warn('[backupToDrive] silent backup failed:', err);
     }
   }
 }
@@ -126,6 +115,11 @@ export async function loadFromDrive() {
     if (!confirm(`☁️ На Drive: ${driveCount} фигурок\n💾 Локально: ${localCount} фигурок\n\nЗагрузить с Drive?`)) return;
     
     Object.assign(state, data.state);
+    state.rates = state.rates && typeof state.rates === 'object' ? { EUR: 1, ...state.rates } : { EUR: 1 };
+    state.settings = state.settings && typeof state.settings === 'object' ? state.settings : {};
+    state.settings.regionalRules = getRegionalRules(state.settings);
+    state.search = state.search && typeof state.search === 'object' ? state.search : {};
+    state.search.global = String(state.search.global || '');
     appState.selectedOrder = null;
     persist();
     callCallback('render');

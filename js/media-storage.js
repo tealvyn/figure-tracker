@@ -19,7 +19,41 @@ function clean(value) {
 }
 
 export function isTelegramFileUrl(url = '') {
-  return typeof url === 'string' && url.includes('api.telegram.org/file/bot');
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return trimmed.includes('api.telegram.org/file/bot') ||
+    trimmed.startsWith('tg://') ||
+    trimmed.startsWith('telegram:');
+}
+
+export function extractTelegramFileId(url = '') {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+
+  if (trimmed.startsWith('tg://')) {
+    const raw = trimmed.slice(5);
+    const matchId = raw.match(/[?&](?:id|file_id)=([^&#]+)/i);
+    if (matchId) return decodeURIComponent(matchId[1]);
+    const cleanPath = raw.replace(/^file\?id=/i, '').split(/[?#]/)[0];
+    return decodeURIComponent(cleanPath).replace(/^\/+/, '').replace(/^(?:file|video|photo|document|animation)\//i, '');
+  }
+
+  if (trimmed.startsWith('telegram:')) {
+    const raw = trimmed.slice(9);
+    const matchId = raw.match(/[?&](?:id|file_id)=([^&#]+)/i);
+    if (matchId) return decodeURIComponent(matchId[1]);
+    const cleanPath = raw.replace(/^file\?id=/i, '').split(/[?#]/)[0];
+    return decodeURIComponent(cleanPath).replace(/^\/+/, '').replace(/^(?:file|video|photo|document|animation)\//i, '');
+  }
+
+  if (trimmed.includes('api.telegram.org')) {
+    const matchFileId = trimmed.match(/[?&]file_id=([^&#]+)/i);
+    if (matchFileId) return decodeURIComponent(matchFileId[1]);
+    const matchFileParam = trimmed.match(/[?&]id=([^&#]+)/i);
+    if (matchFileParam) return decodeURIComponent(matchFileParam[1]);
+  }
+
+  return '';
 }
 
 export function isDriveUrl(url = '') {
@@ -130,8 +164,8 @@ function safeTelegramError(message) {
   return clean(message).replace(/bot\d+:[A-Za-z0-9_-]+/g, 'bot[hidden]');
 }
 
-function notifyProgress(options, message) {
-  if (typeof options?.onProgress === 'function') options.onProgress(message);
+function notifyProgress(options, message, stage) {
+  if (typeof options?.onProgress === 'function') options.onProgress(message, stage);
 }
 
 function getFileMetadata(file, mediaType = '') {
@@ -190,11 +224,16 @@ function assertUploadFile(file) {
   }
 }
 
-function readFileAsDataUrl(file) {
+function readFileAsDataUrl(file, signal) {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const reader = new FileReader();
+    const abort = () => reader.abort();
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+    reader.onabort = () => reject(signal?.reason);
+    reader.onloadend = () => signal?.removeEventListener('abort', abort);
+    signal?.addEventListener('abort', abort, { once: true });
     reader.readAsDataURL(file);
   });
 }
@@ -324,7 +363,7 @@ export async function uploadImageToTelegram(file, settings = {}, options = {}) {
     throw new Error('Telegram не настроен: укажите bot token и chat id');
   }
 
-  notifyProgress(options, uploadConfig.progress);
+  notifyProgress(options, uploadConfig.progress, 'telegram');
   const caption = buildTelegramCaption(file, mediaType, options?.captionExtra || {});
   const formData = new FormData();
   formData.append('chat_id', tgChatId);
@@ -333,7 +372,8 @@ export async function uploadImageToTelegram(file, settings = {}, options = {}) {
 
   const sendRes = await fetch(`${TELEGRAM_API_BASE}/bot${tgBotToken}/${uploadConfig.endpoint}`, {
     method: 'POST',
-    body: formData
+    body: formData,
+    signal: options.signal
   });
   const sendData = await sendRes.json().catch(() => ({}));
   if (!sendData.ok) {
@@ -343,8 +383,8 @@ export async function uploadImageToTelegram(file, settings = {}, options = {}) {
   const fileId = getTelegramFileId(sendData, mediaType);
   if (!fileId) throw new Error('Telegram не вернул file_id');
 
-  notifyProgress(options, 'Получение ссылки Telegram...');
-  const pathRes = await fetch(`${TELEGRAM_API_BASE}/bot${tgBotToken}/getFile?file_id=${encodeURIComponent(fileId)}`);
+  notifyProgress(options, 'Получение ссылки Telegram...', 'telegramLink');
+  const pathRes = await fetch(`${TELEGRAM_API_BASE}/bot${tgBotToken}/getFile?file_id=${encodeURIComponent(fileId)}`, { signal: options.signal });
   const pathData = await pathRes.json().catch(() => ({}));
   if (!pathData.ok) {
     throw new Error(safeTelegramError(pathData.description || 'Не удалось получить путь к файлу Telegram'));
@@ -370,8 +410,8 @@ export async function uploadImageToDrive(file, settings = {}, options = {}) {
   const scriptUrl = clean(settings.scriptUrl);
   if (!scriptUrl) throw new Error('Google Script не настроен: укажите ссылку в настройках');
 
-  notifyProgress(options, mediaType === 'video' ? 'Добавление видео на Google Диск...' : 'Добавление файла на Google Диск...');
-  const dataUrl = await readFileAsDataUrl(file);
+  notifyProgress(options, mediaType === 'video' ? 'Добавление видео на Google Диск...' : 'Добавление файла на Google Диск...', 'drive');
+  const dataUrl = await readFileAsDataUrl(file, options.signal);
   const base64Content = dataUrl.split(',')[1] || '';
   const payload = {
     action: 'uploadImage',
@@ -382,7 +422,8 @@ export async function uploadImageToDrive(file, settings = {}, options = {}) {
 
   const response = await fetch(scriptUrl, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: options.signal
   });
   const result = await response.json().catch(() => ({}));
   const url = clean(result.url || result.webContentLink || result.webViewLink);
@@ -398,49 +439,57 @@ export async function uploadImageToDrive(file, settings = {}, options = {}) {
   });
 }
 
-export async function convertToWebP(file, onProgress) {
+export async function convertToWebP(file, onProgress, signal) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/webp') {
     return file;
   }
   if (onProgress) onProgress('Конвертация в WebP...');
+  let source;
+  try {
+    source = await readFileAsDataUrl(file, signal);
+  } catch {
+    signal?.throwIfAborted();
+    return file;
+  }
   return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        canvas.toBlob((blob) => {
-          if (!blob) return resolve(file);
-          let newName = file.name;
-          const lastDotIndex = newName.lastIndexOf('.');
-          if (lastDotIndex !== -1) {
-            newName = newName.substring(0, lastDotIndex) + '.webp';
-          } else {
-            newName += '.webp';
-          }
-          const webpFile = new File([blob], newName, {
-            type: 'image/webp',
-            lastModified: Date.now()
-          });
-          resolve(webpFile);
-        }, 'image/webp', 0.8);
-      };
-      img.onerror = () => resolve(file);
-      img.src = e.target.result;
+    const img = new Image();
+    const finish = result => {
+      signal?.removeEventListener('abort', abort);
+      img.onload = img.onerror = null;
+      resolve(result);
     };
-    reader.onerror = () => resolve(file);
-    reader.readAsDataURL(file);
+    const abort = () => {
+      finish(file);
+      img.removeAttribute('src');
+    };
+    if (signal?.aborted) return finish(file);
+    signal?.addEventListener('abort', abort, { once: true });
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return finish(file);
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob(blob => {
+        if (!blob || signal?.aborted) return finish(file);
+        const lastDot = file.name.lastIndexOf('.');
+        const base = lastDot === -1 ? file.name : file.name.slice(0, lastDot);
+        finish(new File([blob], `${base}.webp`, { type: 'image/webp', lastModified: Date.now() }));
+      }, 'image/webp', 0.8);
+    };
+    img.onerror = () => finish(file);
+    img.src = source;
   });
 }
 
 export async function uploadImage(file, settings = {}, options = {}) {
+  const { signal } = options;
+  signal?.throwIfAborted();
   assertUploadFile(file);
 
-  const finalFile = await convertToWebP(file, message => notifyProgress(options, message));
+  const finalFile = await convertToWebP(file, message => notifyProgress(options, message, 'converting'), signal);
+  signal?.throwIfAborted();
 
   const provider = settings.uploadProvider || 'telegram';
   const hasTelegram = Boolean(clean(settings.tgBotToken) && clean(settings.tgChatId));
@@ -456,6 +505,7 @@ export async function uploadImage(file, settings = {}, options = {}) {
     try {
       return await uploadImageToDrive(finalFile, settings, options);
     } catch (error) {
+      signal?.throwIfAborted();
       primaryError = error;
       if (!hasTelegram) throw error;
       console.warn('[media-storage] Drive upload failed, trying Telegram fallback:', error?.message);
@@ -464,6 +514,7 @@ export async function uploadImage(file, settings = {}, options = {}) {
     try {
       return await uploadImageToTelegram(finalFile, settings, options);
     } catch (error) {
+      signal?.throwIfAborted();
       primaryError = error;
       if (!hasDrive) throw error;
       console.warn('[media-storage] Telegram upload failed, trying Drive fallback:', safeTelegramError(error?.message));
@@ -476,6 +527,7 @@ export async function uploadImage(file, settings = {}, options = {}) {
       try {
         return await uploadImageToDrive(finalFile, settings, options);
       } catch (driveError) {
+        signal?.throwIfAborted();
         if (primaryError) {
           throw new Error(`Оба провайдера (Telegram и Drive) не смогли загрузить файл: ${driveError.message}`);
         }
@@ -487,6 +539,7 @@ export async function uploadImage(file, settings = {}, options = {}) {
       try {
         return await uploadImageToTelegram(finalFile, settings, options);
       } catch (telegramError) {
+        signal?.throwIfAborted();
         if (primaryError) {
           throw new Error(`Оба провайдера (Drive и Telegram) не смогли загрузить файл: ${safeTelegramError(telegramError.message)}`);
         }
@@ -508,8 +561,8 @@ export async function uploadMediaBatch(filesInput, settings = {}, options = {}) 
     const prefix = `${index + 1}/${files.length}`;
     const media = await uploadImage(file, settings, {
       ...options,
-      onProgress(message) {
-        notifyProgress(options, `${prefix}: ${message}`);
+      onProgress(message, stage) {
+        notifyProgress(options, `${prefix}: ${message}`, stage);
       }
     });
     uploaded.push(media);
@@ -556,6 +609,7 @@ export function isGifLikeMedia(media) {
       value === 'gif' ||
       value === 'image/gif' ||
       value === 'animation' ||
+      value.startsWith('data:image/gif;') ||
       value.includes('/animations/') ||
       value.split(/[?#]/)[0].endsWith('.gif')
     );
@@ -567,7 +621,7 @@ export function getMediaUrl(media) {
     if (isDriveUrl(media)) {
       const fileId = extractDriveFileId(media);
       if (fileId) {
-        return isVideoUrl(media) ? getDriveVideoPreviewUrl(fileId) : getDriveDirectImageUrl(fileId);
+        return detectMediaKind(media) === 'video' ? getDriveVideoPreviewUrl(fileId) : getDriveDirectImageUrl(fileId);
       }
     }
     return media;
@@ -582,11 +636,12 @@ export function getMediaUrl(media) {
     mediaType === 'video' ||
     mediaType === 'animation' ||
     mimeType.startsWith('video/') ||
-    mimeType === 'image/gif';
+    mimeType === 'image/gif' ||
+    (!mediaType && detectMediaKind(media.url || media.src) === 'video');
 
   if (provider === 'drive' || isDriveUrl(media.url || media.src)) {
     if (fileId) {
-      if (isPlayableMedia) {
+      if (isPlayableMedia && mimeType !== 'image/gif') {
         return getDriveVideoPreviewUrl(fileId);
       }
       return getDriveDirectImageUrl(fileId);
@@ -640,12 +695,21 @@ export function renderMediaTag(media, className = '', alt = '') {
   // Telegram and Google Drive refresh/error recovery attributes
   let dataAttrs = '';
   if (typeof media === 'object' && media) {
-    if (media.provider) dataAttrs += ` data-provider="${String(media.provider).replace(/"/g, '&quot;')}"`;
-    if (media.fileId) dataAttrs += ` data-file-id="${String(media.fileId).replace(/"/g, '&quot;')}"`;
-    if (media.mediaType || kind) dataAttrs += ` data-media-type="${String(media.mediaType || kind).replace(/"/g, '&quot;')}"`;
+    const isTg = media.provider === 'telegram' || isTelegramFileUrl(media.url || media.src);
+    const isDrv = media.provider === 'drive' || isDriveUrl(media.url || media.src);
+    const provider = media.provider || (isTg ? 'telegram' : (isDrv ? 'drive' : ''));
+    const fileId = media.fileId || (isTg ? extractTelegramFileId(media.url || media.src) : (isDrv ? extractDriveFileId(media.url || media.src) : ''));
+    const mediaType = media.mediaType || (kind === 'video' || kind === 'animation' ? kind : 'photo');
+
+    if (provider) dataAttrs += ` data-provider="${String(provider).replace(/"/g, '&quot;')}"`;
+    if (fileId) dataAttrs += ` data-file-id="${String(fileId).replace(/"/g, '&quot;')}"`;
+    if (mediaType) dataAttrs += ` data-media-type="${String(mediaType).replace(/"/g, '&quot;')}"`;
   } else if (typeof media === 'string') {
     if (isTelegramFileUrl(media)) {
+      const tgFileId = extractTelegramFileId(media);
       dataAttrs += ` data-provider="telegram"`;
+      if (tgFileId) dataAttrs += ` data-file-id="${tgFileId.replace(/"/g, '&quot;')}"`;
+      dataAttrs += ` data-media-type="${(kind === 'video' || kind === 'animation' ? kind : 'photo').replace(/"/g, '&quot;')}"`;
     } else if (isDriveUrl(media)) {
       const dId = extractDriveFileId(media);
       if (dId) dataAttrs += ` data-provider="drive" data-file-id="${dId}"`;
@@ -675,6 +739,7 @@ export function renderMediaTag(media, className = '', alt = '') {
       <div class="media-video-preview" data-no-card-open="true">
         <video class="${className} media-preview-video media-video" src="${safeUrl}" loop muted playsinline preload="metadata"${dataAttrs} ${errorHandler} ${previewVideoEvents}></video>
         <button class="media-video-toggle" type="button" aria-label="Play video" onclick="window.togglePreviewVideo?.(event)">▶</button>
+        <button class="media-video-sound" type="button" aria-label="Sound" onclick="window.togglePreviewVideoSound?.(event)">🔇</button>
       </div>
     `;
   }
@@ -684,6 +749,7 @@ export function renderMediaTag(media, className = '', alt = '') {
       <div class="media-video-preview" data-no-card-open="true">
         <video class="${className} media-preview-video media-video" src="${safeUrl}" preload="metadata" playsinline muted${dataAttrs} ${errorHandler} ${previewVideoEvents}></video>
         <button class="media-video-toggle" type="button" aria-label="Play video" onclick="window.togglePreviewVideo?.(event)">▶</button>
+        <button class="media-video-sound" type="button" aria-label="Sound" onclick="window.togglePreviewVideoSound?.(event)">🔇</button>
       </div>
     `;
   }
@@ -698,7 +764,7 @@ export function detectMediaKind(fileOrUrl, mimeType = '') {
 
   const mime = (mimeType || fileOrUrl?.type || '').toLowerCase();
 
-  if (name.includes('/animations/')) {
+  if (name.includes('/animations/') || name.startsWith('tg://animation') || name.startsWith('telegram:animation')) {
     return 'animation';
   }
 
@@ -710,7 +776,7 @@ export function detectMediaKind(fileOrUrl, mimeType = '') {
     return 'image';
   }
 
-  if (mime.startsWith('video/')) {
+  if (mime.startsWith('video/') || name.startsWith('tg://video') || name.startsWith('telegram:video') || /[?&](?:type|kind)=video/i.test(name)) {
     return 'video';
   }
 
@@ -721,43 +787,51 @@ export function detectMediaKind(fileOrUrl, mimeType = '') {
   return 'image';
 }
 
-export async function refreshTelegramMediaUrl(media, token) {
-  if (!media || typeof media !== 'object') return '';
-  if (media.provider !== 'telegram') return media.url || '';
-  if (!media.fileId) return media.url || '';
-  if (!token) return media.url || '';
+export async function refreshTelegramMediaUrl(media, token, signal) {
+  if (!media) return '';
+  const mediaObj = typeof media === 'string' ? { url: media, provider: 'telegram' } : media;
+  const isTg = mediaObj.provider === 'telegram' || isTelegramFileUrl(mediaObj.url || mediaObj.src);
+  if (!isTg) return mediaObj.url || '';
+  const fileId = mediaObj.fileId || extractTelegramFileId(mediaObj.url || mediaObj.src || (typeof media === 'string' ? media : ''));
+  if (!fileId) return mediaObj.url || '';
+  if (!token) return mediaObj.url || '';
 
   try {
     const res = await fetch(
-      `https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(media.fileId)}`
+      `https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`, { signal }
     );
 
     const data = await res.json();
 
     if (!data.ok || !data.result?.file_path) {
-      console.warn('[Telegram getFile failed]', media.fileId, data);
-      return media.url || '';
+      console.warn('[Telegram getFile failed]', fileId, data);
+      return mediaObj.url || '';
     }
 
     const freshUrl = `https://api.telegram.org/file/bot${token}/${data.result.file_path}`;
 
-    media.url = freshUrl;
-    media.src = freshUrl;
+    if (typeof media === 'object' && media) {
+      media.fileId = fileId;
+      media.provider = 'telegram';
+      media.url = freshUrl;
+      media.src = freshUrl;
 
-    if (media.mediaType === 'video' || String(media.mimeType || '').startsWith('video/')) {
-      media.videoUrl = freshUrl;
-      delete media.imageUrl;
-    } else {
-      media.imageUrl = freshUrl;
-      delete media.videoUrl;
+      if (media.mediaType === 'video' || String(media.mimeType || '').startsWith('video/')) {
+        media.videoUrl = freshUrl;
+        delete media.imageUrl;
+      } else {
+        media.imageUrl = freshUrl;
+        delete media.videoUrl;
+      }
+
+      media.refreshedAt = new Date().toISOString();
     }
-
-    media.refreshedAt = new Date().toISOString();
 
     return freshUrl;
   } catch (err) {
-    console.warn('[Telegram refresh error]', media.fileId, err);
-    return media.url || '';
+    if (signal?.aborted) return '';
+    console.warn('[Telegram refresh error]', fileId, err);
+    return (typeof media === 'object' ? media?.url : media) || '';
   }
 }
 

@@ -1,5 +1,7 @@
 // js/clipboard-import.js
 import { formatReleaseDate, mergeTags, parseReleaseDateParts } from './product-meta.js';
+import { isMotionVisible } from './animations.js';
+import { addImportedMedia } from './media-manager.js';
 
 const FIGURE_TRACKER_APP = 'FigureTracker';
 
@@ -36,7 +38,7 @@ async function ensureTargetForm(target) {
   const fieldId = target === 'wish' ? 'wName' : 'fName';
   const overlayId = target === 'wish' ? 'wishFormOverlay' : 'formOverlay';
   const overlay = document.getElementById(overlayId);
-  const isOpen = !overlay || overlay.style.display !== 'none';
+  const isOpen = !overlay || isMotionVisible(overlay);
   if (document.getElementById(fieldId) && isOpen) return true;
 
   const opener = target === 'wish' ? window.openWishForm : window.openForm;
@@ -161,7 +163,7 @@ export function fillMainFormFromImportedItem(item) {
     setValueIfExists('fStore', item.store),
     setValueIfExists('fPrice', item.price),
     setValueIfExists('fMaker', item.maker || item.brand),
-    setValueIfExists('fImg', imageList.join(', ')),
+    addImportedMedia('figureMedia', imageList),
     setValueIfExists('fDateMonth', item.month),
     setValueIfExists('fDateYear', item.year),
     setValueIfExists('fShopUrl', item.shopUrl || item.url),
@@ -187,7 +189,7 @@ export function fillWishFormFromImportedItem(item) {
     setValueIfExists('wStore', item.store),
     setValueIfExists('wPrice', item.price),
     setValueIfExists('wMaker', item.maker || item.brand),
-    setValueIfExists('wImg', imageList.join(', ')),
+    addImportedMedia('wishMedia', imageList),
     setValueIfExists('wDate', item.releaseDate || [item.month, item.year].filter(Boolean).join(' ')),
     setValueIfExists('wShopUrl', item.shopUrl || item.url),
     setValueIfExists('wJan', item.jan),

@@ -1,0 +1,84 @@
+.glass-optics-definitions {
+  position: absolute;
+  pointer-events: none;
+}
+
+[data-glass-optics-mounted] {
+  isolation: isolate;
+}
+
+:is(.lang-switch, .workspace-more summary, .spatial-icon)[data-glass-optics-mounted] {
+  position: relative;
+}
+
+.glass-optics-layer,
+.glass-optics-sample,
+.glass-optics-photo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glass-optics-layer {
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  --optics-energy: 0;
+  --optics-texture-opacity: .49;
+  --optics-rim: rgba(255, 255, 255, .58);
+  --optics-rim-shadow: rgba(15, 23, 42, .18);
+}
+
+body[data-glass="frosted"] .glass-optics-layer {
+  --optics-texture-opacity: .31;
+}
+
+body[data-theme="dark"] .glass-optics-layer {
+  --optics-texture-opacity: .33;
+  --optics-rim: rgba(226, 248, 241, .38);
+  --optics-rim-shadow: rgba(0, 0, 0, .48);
+}
+
+body[data-theme="dark"][data-glass="frosted"] .glass-optics-layer {
+  --optics-texture-opacity: .24;
+}
+
+#liquidNavIndicator .glass-optics-layer {
+  --optics-rim: rgba(230, 255, 247, .73);
+}
+
+[data-glass-lens="rail"] .glass-optics-layer {
+  border-radius: 16px;
+}
+
+.glass-optics-sample {
+  overflow: hidden;
+  opacity: var(--optics-texture-opacity);
+  filter: var(--optics-filter);
+}
+
+body[data-glass="frosted"] .glass-optics-sample {
+  filter: var(--optics-filter) blur(.45px);
+}
+
+.glass-optics-photo {
+  background: #303633 no-repeat;
+}
+
+.glass-optics-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px var(--optics-rim), inset 0 -2px 3px var(--optics-rim-shadow);
+  background: radial-gradient(
+    ellipse at calc(32% + 18% * var(--optics-energy)) 0%,
+    var(--optics-rim) 0%, transparent 68%
+  );
+  opacity: calc(.29 + .33 * var(--optics-energy));
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .glass-optics-layer { display: none; }
+}

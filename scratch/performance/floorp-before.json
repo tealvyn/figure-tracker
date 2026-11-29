@@ -1,0 +1,1699 @@
+{
+  "engine": "floorp",
+  "version": "160.0.1",
+  "fixture": {
+    "theme": "dark",
+    "glass": "frosted",
+    "optics": "enhanced",
+    "motion": "full",
+    "viewport": [
+      1440,
+      900
+    ],
+    "hasVideo": true
+  },
+  "checkpoints": [
+    {
+      "cycles": 0,
+      "idleBefore": {
+        "raf": 0,
+        "rafSources": {},
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 0,
+        "playing": 0,
+        "domElements": 1310,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 2,
+        "listenerRecords": 114,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 3,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 0,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 11
+          },
+          "js/glass-glare.js": {
+            "lights": 0,
+            "detached": 0,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 114,
+        "connectedHandlers": 114,
+        "detachedHandlers": 0,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 8,
+          "updateReleaseTickerState": 3,
+          "(anonymous)": 7
+        },
+        "nativeHeap": null
+      },
+      "during": {
+        "samples": [
+          12.559999999999945,
+          183.26000000000022,
+          183.37999999999965,
+          216.74000000000024,
+          16.679999999999836,
+          400.10000000000036,
+          16.679999999999836,
+          166.7199999999998,
+          16.66000000000031,
+          16.679999999999836,
+          16.679999999999836,
+          16.66000000000031,
+          433.46000000000004,
+          16.67999999999938,
+          383.4400000000005,
+          16.68000000000029
+        ],
+        "frameCalls": {
+          "runFrame": 12,
+          "updateReleaseTickerState": 1,
+          "(anonymous)": 115,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "peaks": {
+          "raf": 24,
+          "timers": 1,
+          "animations": 16,
+          "flip": 2,
+          "svg": 4,
+          "opticTiles": 8,
+          "videos": 7,
+          "playing": 0,
+          "domElements": 2045,
+          "history": 10,
+          "listenerRecords": 135,
+          "observerRecords": 7
+        },
+        "summary": {
+          "count": 16,
+          "fps": 7.571957256301287,
+          "p50": 16.679999999999836,
+          "p95": 433.46000000000004,
+          "p99": 433.46000000000004,
+          "over25": 7,
+          "over50": 7
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nTotal resident memory (approximate) -- 1,115.27 MB\nMain Process\n672.30 MB\n(pid 27376)\n127.0.0.1\n220.23 MB\n(pid 25988)\nextension\n43.92 MB\n(pid 28768)\nprealloc\n11.25 MB\n(pid 25052)\nprealloc\n11.13 MB\n(pid 29780)\nRDD\n5.15 MB\n(pid 6724)\nSocket\n3.46 MB\n(pid 28592)\nUtility\n3.34 MB\n(pid 29848, sandboxingKind 0)"
+        }
+      },
+      "idle": {
+        "raf": 23,
+        "rafSources": {
+          "(anonymous)": 23
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 10,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 61343
+          },
+          "js/glass-glare.js": {
+            "lights": 3,
+            "detached": 2,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 34,
+          "updateReleaseTickerState": 6,
+          "(anonymous)": 61317,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "nativeHeap": null,
+        "timings": {
+          "count": 108,
+          "fps": 54.43767893866693,
+          "p50": 16.68000000000029,
+          "p95": 16.68000000000029,
+          "p99": 16.68000000000029,
+          "over25": 1,
+          "over50": 1
+        },
+        "frameCallsInSample": {
+          "runFrame": 0,
+          "updateReleaseTickerState": 1,
+          "(anonymous)": 2409,
+          "update": 0,
+          "initGalleryAutoSlider": 0
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nTotal resident memory (approximate) -- 753.73 MB\nMain Process\n422.16 MB\n(pid 27376)\n127.0.0.1\n143.68 MB\n(pid 25988)\nextension\n24.76 MB\n(pid 28768)\nRDD\n5.16 MB\n(pid 6724)\nSocket\n3.52 MB\n(pid 28592)\nUtility\n3.43 MB\n(pid 29848, sandboxingKind 0)"
+        }
+      }
+    },
+    {
+      "cycles": 10,
+      "idleBefore": {
+        "raf": 125,
+        "rafSources": {
+          "(anonymous)": 125
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 62224
+          },
+          "js/glass-glare.js": {
+            "lights": 3,
+            "detached": 2,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 35,
+          "updateReleaseTickerState": 16,
+          "(anonymous)": 62088,
+          "update": 12,
+          "initGalleryAutoSlider": 12
+        },
+        "nativeHeap": null
+      },
+      "during": {
+        "samples": [
+          116.69999999999709,
+          166.72000000000116,
+          200.05999999999767,
+          116.70000000000437,
+          83.36000000000058,
+          383.43999999999505,
+          216.72000000000116,
+          150.04000000000087,
+          266.76000000000204,
+          166.6999999999971,
+          350.1200000000026,
+          233.40000000000146,
+          166.72000000000116,
+          433.4599999999991,
+          216.72000000000116,
+          150.0399999999936
+        ],
+        "frameCalls": {
+          "runFrame": 17,
+          "updateReleaseTickerState": 2,
+          "(anonymous)": 2359,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "peaks": {
+          "raf": 156,
+          "timers": 1,
+          "animations": 4,
+          "flip": 2,
+          "svg": 4,
+          "opticTiles": 8,
+          "videos": 7,
+          "playing": 0,
+          "domElements": 2045,
+          "history": 51,
+          "listenerRecords": 122,
+          "observerRecords": 7
+        },
+        "summary": {
+          "count": 16,
+          "fps": 4.681565749664981,
+          "p50": 166.72000000000116,
+          "p95": 433.4599999999991,
+          "p99": 433.4599999999991,
+          "over25": 16,
+          "over50": 16
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nTotal resident memory (approximate) -- 1,595.59 MB\n127.0.0.1\n798.35 MB\n(pid 25988)\nMain Process\n601.39 MB\n(pid 27376)\nextension\n29.09 MB\n(pid 28768)\nRDD\n6.87 MB\n(pid 6724)\nSocket\n3.53 MB\n(pid 28592)\nUtility\n3.43 MB\n(pid 29848, sandboxingKind 0)"
+        }
+      },
+      "idle": {
+        "raf": 157,
+        "rafSources": {
+          "(anonymous)": 157
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 136212
+          },
+          "js/glass-glare.js": {
+            "lights": 5,
+            "detached": 4,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 61,
+          "updateReleaseTickerState": 20,
+          "(anonymous)": 136054,
+          "update": 14,
+          "initGalleryAutoSlider": 14
+        },
+        "nativeHeap": null,
+        "timings": {
+          "count": 19,
+          "fps": 9.74069251197079,
+          "p50": 100.0399999999936,
+          "p95": 116.70000000001164,
+          "p99": 116.70000000001164,
+          "over25": 19,
+          "over50": 19
+        },
+        "frameCallsInSample": {
+          "runFrame": 0,
+          "updateReleaseTickerState": 0,
+          "(anonymous)": 3120,
+          "update": 0,
+          "initGalleryAutoSlider": 0
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nTotal resident memory (approximate) -- 743.45 MB\nMain Process\n413.79 MB\n(pid 27376)\n127.0.0.1\n137.60 MB\n(pid 25988)\nextension\n24.74 MB\n(pid 28768)\nRDD\n6.67 MB\n(pid 6724)\nSocket\n3.54 MB\n(pid 28592)\nUtility\n3.44 MB\n(pid 29848, sandboxingKind 0)"
+        }
+      }
+    },
+    {
+      "cycles": 50,
+      "idleBefore": {
+        "raf": 565,
+        "rafSources": {
+          "(anonymous)": 565
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 139579
+          },
+          "js/glass-glare.js": {
+            "lights": 5,
+            "detached": 4,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 65,
+          "updateReleaseTickerState": 60,
+          "(anonymous)": 138981,
+          "update": 54,
+          "initGalleryAutoSlider": 54
+        },
+        "nativeHeap": null
+      },
+      "during": {
+        "samples": [
+          466.79999999998836,
+          483.4800000000105,
+          466.79999999998836,
+          435.18000000000757,
+          415.6399999999994,
+          400.11999999999534,
+          400.1200000000099,
+          416.77999999999884,
+          450.11999999999534,
+          483.4799999999959,
+          516.820000000007,
+          483.5599999999977,
+          466.77999999999884,
+          466.8000000000029,
+          416.77999999999884,
+          450.1399999999994,
+          400.11999999999534,
+          416.77999999999884,
+          400.1200000000099,
+          416.79999999998836,
+          400.1200000000099,
+          400.09999999999127,
+          400.1200000000099,
+          400.11999999999534,
+          400.11999999999534,
+          416.8000000000029,
+          1000.3000000000029,
+          500.1399999999994,
+          433.4600000000064,
+          450.1399999999994,
+          450.11999999999534,
+          400.11999999999534,
+          416.8000000000029,
+          400.11999999999534,
+          416.77999999999884,
+          400.1200000000099,
+          416.8000000000029,
+          416.77999999999884,
+          416.79999999998836,
+          416.7800000000134,
+          450.1399999999994,
+          433.4600000000064,
+          416.77999999999884,
+          400.11999999999534,
+          416.79999999998836,
+          400.11999999999534,
+          383.4400000000023
+        ],
+        "frameCalls": {
+          "runFrame": 48,
+          "updateReleaseTickerState": 3,
+          "(anonymous)": 27991,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "peaks": {
+          "raf": 597,
+          "timers": 1,
+          "animations": 4,
+          "flip": 2,
+          "svg": 4,
+          "opticTiles": 8,
+          "videos": 7,
+          "playing": 0,
+          "domElements": 2045,
+          "history": 51,
+          "listenerRecords": 122,
+          "observerRecords": 7
+        },
+        "summary": {
+          "count": 47,
+          "fps": 2.269794540129969,
+          "p50": 416.79999999998836,
+          "p95": 500.1399999999994,
+          "p99": 1000.3000000000029,
+          "over25": 47,
+          "over50": 47
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nTotal resident memory (approximate) -- 3,156.08 MB\n127.0.0.1\n2,132.86 MB\n(pid 25988)\nMain Process\n816.22 MB\n(pid 27376)\nextension\n30.02 MB\n(pid 28768)\nRDD\n15.12 MB\n(pid 6724)\nSocket\n3.50 MB\n(pid 28592)\nUtility\n3.40 MB\n(pid 29848, sandboxingKind 0)"
+        }
+      },
+      "idle": {
+        "raf": 597,
+        "rafSources": {
+          "(anonymous)": 597
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 240371
+          },
+          "js/glass-glare.js": {
+            "lights": 7,
+            "detached": 6,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 116,
+          "updateReleaseTickerState": 64,
+          "(anonymous)": 239751,
+          "update": 56,
+          "initGalleryAutoSlider": 56
+        },
+        "nativeHeap": null,
+        "timings": {
+          "count": 5,
+          "fps": 2.1422083597538957,
+          "p50": 383.46000000002095,
+          "p95": 783.5799999999872,
+          "p99": 783.5799999999872,
+          "over25": 5,
+          "over50": 5
+        },
+        "frameCallsInSample": {
+          "runFrame": 0,
+          "updateReleaseTickerState": 0,
+          "(anonymous)": 3582,
+          "update": 0,
+          "initGalleryAutoSlider": 0
+        },
+        "memory": {
+          "heapBytes": 19964887,
+          "method": "Floorp about:memory explicit/js-main-runtime (runtime allocations, not CDP heap)",
+          "raw": "webIsolated=http://127.0.0.1 (pid 25988)↓\nExplicit Allocations\n66.32 MB (100.0%) -- explicit\n├──27.61 MB (41.63%) ── heap-unclassified\n├──15.72 MB (23.70%) -- window-objects/top(http://127.0.0.1:50558/, id=37)\n│  ├──13.37 MB (20.16%) -- active/window(http://127.0.0.1:50558/)\n│  │  ├───8.53 MB (12.86%) -- js-realm(http://127.0.0.1:50558/)\n│  │  │   ├──7.45 MB (11.24%) -- classes\n│  │  │   │  ├──4.44 MB (06.69%) -- class(Object)/objects\n│  │  │   │  │  ├──3.45 MB (05.20%) -- gc-buffers\n│  │  │   │  │  │  ├──3.09 MB (04.66%) ── elements/normal\n│  │  │   │  │  │  └──0.36 MB (00.54%) ── slots\n│  │  │   │  │  └──0.99 MB (01.50%) ── gc-heap\n│  │  │   │  ├──1.17 MB (01.76%) -- class(Function)/objects\n│  │  │   │  │  ├──1.15 MB (01.73%) ── gc-heap\n│  │  │   │  │  └──0.02 MB (00.03%) ── gc-buffers/slots\n│  │  │   │  ├──1.04 MB (01.56%) -- class(Array)/objects\n│  │  │   │  │  ├──1.02 MB (01.54%) ── gc-heap\n│  │  │   │  │  └──0.01 MB (00.02%) ++ gc-buffers\n│  │  │   │  └──0.80 MB (01.21%) ++ (9 tiny)\n│  │  │   ├──1.07 MB (01.62%) ++ scripts\n│  │  │   └──0.00 MB (00.01%) ── sundries/malloc-heap\n│  │  ├───2.69 MB (04.06%) -- layout\n│  │  │   ├──1.90 MB (02.86%) ++ (12 tiny)\n│  │  │   └──0.79 MB (01.20%) ++ style-structs\n│  │  ├───2.12 MB (03.19%) -- dom\n│  │  │   ├──1.23 MB (01.85%) ── element-nodes\n│  │  │   └──0.89 MB (01.34%) ++ (6 tiny)\n│  │  └───0.03 MB (00.05%) ── property-tables\n│  └───2.35 MB (03.54%) -- js-zone(0x20c1d013000)\n│      ├──1.61 MB (02.43%) ++ (12 tiny)\n│      └──0.74 MB (01.11%) ++ strings\n├───8.23 MB (12.40%) -- js-non-window\n│   ├──5.07 MB (07.64%) -- runtime\n│   │  ├──3.38 MB (05.10%) ── script-data\n│   │  ├──0.92 MB (01.39%) ++ (12 tiny)\n│   │  └──0.76 MB (01.15%) ── shared-immutable-strings-cache\n│   ├──2.92 MB (04.41%) -- zones\n│   │  ├──1.82 MB (02.75%) -- zone(0x20c1cd92000)\n│   │  │  ├──0.99 MB (01.49%) ++ (12 tiny)\n│   │  │  └──0.84 MB (01.26%) ++ realm([System Principal], shared JSM global)\n│   │  ├──0.90 MB (01.36%) -- zone(0x20c1cd90000)\n│   │  │  ├──0.78 MB (01.18%) -- strings/string(<non-notable strings>)\n│   │  │  │  ├──0.67 MB (01.02%) -- gc-heap\n│   │  │  │  │  ├──0.67 MB (01.01%) ── latin1\n│   │  │  │  │  └──0.01 MB (00.01%) ── two-byte\n│   │  │  │  └──0.11 MB (00.17%) ++ malloc-heap\n│   │  │  └──0.12 MB (00.18%) ++ (3 tiny)\n│   │  └──0.20 MB (00.30%) ++ zone(0x20c1cd71000)\n│   └──0.24 MB (00.35%) ++ (2 tiny)\n├───7.31 MB (11.02%) -- gfx\n│   ├──7.08 MB (10.67%) ── font-tables\n│   └──0.23 MB (00.35%) ++ (9 tiny)\n├───2.29 MB (03.45%) ++ (16 tiny)\n├───2.25 MB (03.39%) -- threads\n│   ├──1.29 MB (01.94%) ++ stacks\n│   └──0.96 MB (01.45%) -- overhead\n│      ├──0.91 MB (01.38%) ── kernel\n│      └──0.05 MB (00.07%) ++ (2 tiny)\n├───1.96 MB (02.96%) -- images\n│   ├──1.95 MB (02.94%) -- content\n│   │  ├──1.87 MB (02.82%) -- raster/used/progress=18f\n│   │  │  ├──1.19 MB (01.79%) -- image(512x512, http://127.0.0.1:50558/icons/maskable-512.png)\n│   │  │  │  ├──1.07 MB (01.61%) -- locked\n│   │  │  │  │  ├──1.06 MB (01.60%) -- factor2/types=100\n│   │  │  │  │  │  ├──1.00 MB (01.51%) -- surface(512x512, svgContext:[ ])\n│   │  │  │  │  │  │  ├──1.00 MB (01.51%) ── decoded-nonheap\n│   │  │  │  │  │  │  └──0.00 MB (00.00%) ── decoded-heap\n│   │  │  │  │  │  └──0.06 MB (00.09%) ++ surface(128x128, svgContext:[ ])\n│   │  │  │  │  └──0.01 MB (00.01%) ++ cannot_substitute/types=100/surface(38x38, svgContext:[ ])\n│   │  │  │  └──0.12 MB (00.18%) ── source\n│   │  │  └──0.69 MB (01.03%) ++ (5 tiny)\n│   │  └──0.08 MB (00.11%) ++ vector/us"
+        }
+      }
+    },
+    {
+      "cycles": 100,
+      "idleBefore": {
+        "raf": 1108,
+        "rafSources": {
+          "(anonymous)": 1108
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 247134
+          },
+          "js/glass-glare.js": {
+            "lights": 7,
+            "detached": 6,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 121,
+          "updateReleaseTickerState": 115,
+          "(anonymous)": 245964,
+          "update": 106,
+          "initGalleryAutoSlider": 106
+        },
+        "nativeHeap": null
+      },
+      "during": {
+        "samples": [
+          900.2799999999988,
+          850.2600000000093,
+          850.2399999999907,
+          850.2399999999907,
+          1000.3800000000047,
+          900.2600000000093,
+          916.9199999999837,
+          883.6000000000058,
+          816.9200000000128,
+          816.8999999999942,
+          816.9200000000128,
+          800.2399999999907,
+          783.5599999999977,
+          766.8999999999942,
+          766.8800000000047,
+          750.2200000000012,
+          750.2200000000012,
+          716.8800000000047,
+          733.5599999999977,
+          750.2200000000012,
+          733.539999999979,
+          750.2400000000198,
+          733.5400000000081,
+          733.5599999999977,
+          733.539999999979,
+          733.5599999999977,
+          733.5400000000081,
+          733.5599999999977,
+          733.5400000000081,
+          716.8800000000047,
+          733.5599999999977,
+          750.2200000000012,
+          716.8800000000047,
+          750.2200000000012,
+          716.8799999999756,
+          750.2200000000012,
+          750.2200000000012,
+          766.9000000000233,
+          733.539999999979,
+          733.5599999999977,
+          750.2200000000012,
+          750.2200000000012,
+          733.5400000000081,
+          733.5599999999977,
+          733.5400000000081,
+          750.2399999999907,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          766.8999999999942,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          750.2200000000012,
+          750.2200000000012,
+          783.5599999999977,
+          816.9199999999837,
+          783.5599999999977,
+          2217.320000000007,
+          1100.320000000007,
+          816.9199999999837,
+          750.2200000000012,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          733.5599999999977,
+          733.5400000000081,
+          750.2200000000012,
+          750.2200000000012,
+          783.5799999999872,
+          733.5400000000081,
+          733.5599999999977,
+          750.2200000000012,
+          733.539999999979,
+          733.5600000000268,
+          733.539999999979,
+          750.2200000000012,
+          733.5599999999977,
+          733.5400000000081,
+          750.2200000000012,
+          733.5599999999977,
+          733.5400000000081,
+          750.2399999999907,
+          733.539999999979,
+          733.5599999999977,
+          733.5400000000373,
+          733.5599999999977,
+          733.539999999979,
+          750.2200000000303,
+          750.2199999999721,
+          750.2200000000303,
+          750.2399999999907,
+          750.2199999999721,
+          750.2200000000303,
+          850.2399999999907,
+          766.9000000000233,
+          766.8999999999651,
+          750.2200000000303,
+          733.539999999979,
+          750.2199999999721,
+          733.5599999999977,
+          733.5400000000373,
+          716.8800000000047,
+          733.5599999999977,
+          733.539999999979,
+          716.8800000000047,
+          750.2399999999907,
+          733.5400000000373,
+          750.2199999999721,
+          766.9000000000233,
+          750.2199999999721,
+          750.2200000000303,
+          733.5599999999977,
+          733.539999999979,
+          733.5599999999977,
+          750.2200000000303,
+          733.539999999979,
+          750.2199999999721,
+          733.5599999999977,
+          750.2200000000303,
+          733.539999999979,
+          766.9000000000233,
+          766.8999999999651,
+          733.5400000000373,
+          750.2199999999721,
+          766.9000000000233,
+          750.2199999999721,
+          766.9000000000233,
+          766.9000000000233,
+          766.8800000000047,
+          750.2199999999721,
+          766.9000000000233,
+          766.8999999999651,
+          783.5599999999977,
+          766.9000000000233,
+          783.5599999999977,
+          766.8999999999651,
+          750.2200000000303,
+          766.8800000000047,
+          766.8999999999651,
+          766.9000000000233,
+          766.8800000000047,
+          766.9000000000233,
+          750.2199999999721,
+          766.9000000000233,
+          766.8999999999651,
+          766.8800000000047,
+          766.9000000000233,
+          766.8999999999651,
+          800.2200000000303,
+          766.8999999999651,
+          766.9000000000233,
+          766.8800000000047,
+          750.2399999999907,
+          766.8800000000047,
+          766.9000000000233,
+          766.8999999999651,
+          766.8800000000047,
+          766.9000000000233,
+          766.8999999999651,
+          766.8800000000047,
+          768.640000000014,
+          766.9000000000233,
+          766.8999999999651,
+          750.2200000000303,
+          766.8800000000047,
+          750.2199999999721,
+          766.9000000000233,
+          766.8999999999651,
+          766.8800000000047,
+          766.9000000000233,
+          750.2199999999721,
+          750.2200000000303,
+          783.7199999999721,
+          750.2200000000303,
+          750.2199999999721,
+          766.9000000000233,
+          816.8999999999651,
+          783.5600000000559,
+          816.9199999999837
+        ],
+        "frameCalls": {
+          "runFrame": 53,
+          "updateReleaseTickerState": 5,
+          "(anonymous)": 211879,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "peaks": {
+          "raf": 1141,
+          "timers": 1,
+          "animations": 4,
+          "flip": 2,
+          "svg": 4,
+          "opticTiles": 8,
+          "videos": 7,
+          "playing": 0,
+          "domElements": 2045,
+          "history": 51,
+          "listenerRecords": 122,
+          "observerRecords": 7
+        },
+        "summary": {
+          "count": 186,
+          "fps": 1.2996906317041501,
+          "p50": 750.2200000000012,
+          "p95": 850.2399999999907,
+          "p99": 1100.320000000007,
+          "over25": 186,
+          "over50": 186
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nMeasuring..."
+        }
+      },
+      "idle": {
+        "raf": 1142,
+        "rafSources": {
+          "(anonymous)": 1142
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 540040
+          },
+          "js/glass-glare.js": {
+            "lights": 9,
+            "detached": 8,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 174,
+          "updateReleaseTickerState": 121,
+          "(anonymous)": 538848,
+          "update": 108,
+          "initGalleryAutoSlider": 108
+        },
+        "nativeHeap": null,
+        "timings": {
+          "count": 5,
+          "fps": 1.0788184780028884,
+          "p50": 866.9199999999837,
+          "p95": 1066.9800000000396,
+          "p99": 1066.9800000000396,
+          "over25": 5,
+          "over50": 5
+        },
+        "frameCallsInSample": {
+          "runFrame": 0,
+          "updateReleaseTickerState": 1,
+          "(anonymous)": 6852,
+          "update": 0,
+          "initGalleryAutoSlider": 0
+        },
+        "memory": {
+          "heapBytes": null,
+          "method": "Floorp about:memory report did not expose site runtime",
+          "raw": "Show memory reportsverbose\nMeasureLoad…Load and diff…\nSave memory reportsanonymize\nMeasure and save…\nFree memory\nGCCCMinimize memory usage\nSave GC & CC logs\nSave conciseSave verboseLoad…\nMeasuring..."
+        }
+      }
+    },
+    {
+      "cycles": 200,
+      "idleBefore": {
+        "raf": 2163,
+        "rafSources": {
+          "(anonymous)": 2163
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 564767
+          },
+          "js/glass-glare.js": {
+            "lights": 9,
+            "detached": 8,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 184,
+          "updateReleaseTickerState": 222,
+          "(anonymous)": 562475,
+          "update": 208,
+          "initGalleryAutoSlider": 208
+        },
+        "nativeHeap": null
+      },
+      "during": {
+        "samples": [
+          1567.1599999999744,
+          1650.4800000000396,
+          1683.8800000000047,
+          1700.539999999979,
+          1583.7999999999884,
+          1583.7999999999884,
+          1567.140000000014,
+          1817.2000000000116,
+          1717.179999999993,
+          1550.460000000021,
+          1567.1199999999953,
+          1517.1199999999953,
+          1550.4599999999627,
+          1617.140000000014,
+          1634.0599999999977,
+          1617.179999999993,
+          1617.140000000014,
+          1633.820000000007,
+          1600.4799999999814,
+          1567.1199999999953,
+          1517.1200000000536,
+          2617.439999999944,
+          1517.1200000000536,
+          1700.5,
+          1517.1199999999953,
+          1500.4400000000023
+        ],
+        "frameCalls": {
+          "runFrame": 27,
+          "updateReleaseTickerState": 4,
+          "(anonymous)": 58868,
+          "update": 2,
+          "initGalleryAutoSlider": 2
+        },
+        "peaks": {
+          "raf": 2196,
+          "timers": 1,
+          "animations": 4,
+          "flip": 2,
+          "svg": 4,
+          "opticTiles": 8,
+          "videos": 7,
+          "playing": 0,
+          "domElements": 2045,
+          "history": 51,
+          "listenerRecords": 122,
+          "observerRecords": 7
+        },
+        "summary": {
+          "count": 26,
+          "fps": 0.6087136896431109,
+          "p50": 1583.7999999999884,
+          "p95": 1817.2000000000116,
+          "p99": 2617.439999999944,
+          "over25": 26,
+          "over50": 26
+        },
+        "memory": {
+          "heapBytes": 65431142,
+          "method": "Floorp about:memory explicit/js-main-runtime (runtime allocations, not CDP heap)",
+          "raw": "webIsolated=http://127.0.0.1 (pid 25988)↓\nExplicit Allocations\n2,808.05 MB (100.0%) -- explicit\n├──2,057.73 MB (73.28%) ── heap-unclassified\n├────585.07 MB (20.84%) -- dom\n│    ├──585.06 MB (20.84%) -- memory-file-data/large\n│    │  ├──407.00 MB (14.49%) ── file(length=266378, sha1=6d3c55cdc96fab30da4fff2787c47a2e065d1c72) [814]\n│    │  ├──101.75 MB (03.62%) ── file(length=119069, sha1=c8e6459408165c4227715a74ec9d65b861455e2f) [814]\n│    │  ├───50.88 MB (01.81%) ── file(length=45176, sha1=16925e76eb29dbe86bbd31491e5c497585f9908d) [814]\n│    │  └───25.44 MB (00.91%) ── file(length=21479, sha1=918dd273cc8421cfbe45c7ec7861a0cc9a25969a) [814]\n│    └────0.01 MB (00.00%) ── non-window-global?!/orphan-nodes\n├─────54.56 MB (01.94%) -- cycle-collector\n│     ├──54.56 MB (01.94%) ── purple-buffer\n│     └───0.00 MB (00.00%) ── collector-object\n├─────41.28 MB (01.47%) ++ (19 tiny)\n├─────40.67 MB (01.45%) -- js-non-window\n│     ├──29.13 MB (01.04%) ++ gc-heap\n│     └──11.54 MB (00.41%) ++ (3 tiny)\n└─────28.73 MB (01.02%) ++ window-objects/top(http://127.0.0.1:50558/, id=37)\n\nOther Measurements\n134,217,727.94 MB (100.0%) -- address-space\n├──132,107,829.08 MB (98.43%) ── free(segments=963)\n├────2,104,419.03 MB (01.57%) -- reserved\n│    ├──2,097,080.25 MB (01.56%) ── mapped(segments=11)\n│    └──────7,338.78 MB (00.01%) ++ (2 tiny)\n└────────5,479.83 MB (00.00%) ++ commit\n\n993.58 MB (100.0%) -- decommitted\n├──992.53 MB (99.89%) -- heap\n│  ├──992.01 MB (99.84%) ── decommitted\n│  └────0.52 MB (00.05%) ++ unused-pages\n└────1.05 MB (00.11%) ── js-non-window/gc-heap/decommitted-pages\n\n4,516 (100.0%) -- event-counts\n└──4,516 (100.0%) -- window-objects/top(http://127.0.0.1:50558/, id=37)/active/window(http://127.0.0.1:50558/)/dom\n   ├──3,906 (86.49%) ── event-targets\n   └────610 (13.51%) ── event-listeners\n\n7 (100.0%) -- extensions\n├──1 (14.29%) ── Extension(id=addons-search-detection@mozilla.com, name=\"Add-ons Search Detection\", baseURL=moz-extension://f99db4e6-d50e-4428-929d-a17c399e8fb9/)\n├──1 (14.29%) ── Extension(id=default-theme@mozilla.org, name=\"System theme — auto\", baseURL=moz-extension://0211c59b-67cf-4c29-80bc-db205ff315d1/)\n├──1 (14.29%) ── Extension(id=formautofill@mozilla.org, name=\"Form Autofill\", baseURL=moz-extension://02178423-a4f6-4ae7-9afc-75d10ebfbd81/)\n├──1 (14.29%) ── Extension(id=ipp-activator@mozilla.com, name=\"IPP Activator\", baseURL=moz-extension://7ff06862-023a-4b27-892d-cf84898e2b54/)\n├──1 (14.29%) ── Extension(id=newtab@mozilla.org, name=\"New Tab\", baseURL=moz-extension://eb583c84-1fdd-4f72-9081-d5fc3645a4f6/)\n├──1 (14.29%) ── Extension(id=pictureinpicture@mozilla.org, name=\"Picture-In-Picture\", baseURL=moz-extension://d84318ca-0637-43d6-81a4-139e5aec3657/)\n└──1 (14.29%) ── Extension(id=webcompat@mozilla.org, name=\"Web Compatibility Interventions\", baseURL=moz-extension://9a310967-e580-48bf-b3e8-4eafebbc122d/)\n\n5,889.88 MB (100.0%) -- heap\n├──4,897.35 MB (83.15%) -- committed\n│  ├──2,746.68 MB (46.63%) ── allocated\n│  ├──2,032.55 MB (34.51%) ── unused-pages/dirty\n│  ├─────80.43 MB (01.37%) ++ bin-unused\n│  └─────37.68 MB (00.64%) ++ (2 tiny)\n└────992.53 MB (16.85%) -- decommitted\n     ├──992.01 MB (16.84%) ── unmapped\n     └────0.52 MB (00.01%) ++ unused-pages\n\n3.47 MB (100.0%) -- images\n└──3.47 MB (100.0%) -- content\n   ├──3.39 MB (97.70%) -- raster/used\n   │  ├──2.96 MB (85.17%) ── decoded-nonheap\n   │  ├──0.43 MB (12.46%) ── source\n   │  └──0.00 MB (00.07%) ── decoded-heap\n   └──0.08 MB (02.30%) -- vector/used\n      ├──0.06 MB ("
+        }
+      },
+      "idle": {
+        "raf": 2196,
+        "rafSources": {
+          "(anonymous)": 2196
+        },
+        "timers": 1,
+        "animations": 0,
+        "flip": 0,
+        "svg": 3,
+        "opticTiles": 6,
+        "videos": 7,
+        "playing": 0,
+        "domElements": 1912,
+        "blobs": {
+          "created": 0,
+          "released": 0,
+          "live": 0
+        },
+        "history": 50,
+        "listenerRecords": 120,
+        "observerRecords": 6,
+        "internal": {
+          "js/animations.js": {
+            "jobs": 0,
+            "effects": 0
+          },
+          "js/app-background.js": {
+            "fading": false,
+            "ready": false,
+            "textures": 1
+          },
+          "js/glass-optics.js": {
+            "surfaces": 6,
+            "maps": 4,
+            "photoMoving": false
+          },
+          "js/shared-transitions.js": {
+            "running": false,
+            "parked": false
+          },
+          "js/ui.js": {
+            "mediaLookup": 1,
+            "visibleGallery": 0,
+            "renderQueue": 0,
+            "previewScans": 772913
+          },
+          "js/glass-glare.js": {
+            "lights": 11,
+            "detached": 10,
+            "scales": 0,
+            "pressed": 0,
+            "pending": 0
+          }
+        },
+        "handlers": 120,
+        "connectedHandlers": 114,
+        "detachedHandlers": 6,
+        "handlersByType": {
+          "input": 9,
+          "keydown": 15,
+          "click": 25,
+          "DOMContentLoaded": 1,
+          "load": 1,
+          "fct:language-change": 3,
+          "change": 19,
+          "resize": 7,
+          "scroll": 3,
+          "visibilitychange": 5,
+          "popstate": 1,
+          "pointerdown": 3,
+          "mousedown": 1,
+          "touchstart": 2,
+          "toggle": 1,
+          "focus": 1,
+          "touchend": 1,
+          "touchcancel": 1,
+          "dblclick": 1,
+          "pointermove": 2,
+          "pointerup": 2,
+          "pointercancel": 2,
+          "lostpointercapture": 1,
+          "blur": 2,
+          "pointerover": 1,
+          "pointerout": 1,
+          "transitionrun": 1,
+          "transitionend": 1,
+          "transitioncancel": 1
+        },
+        "observers": 6,
+        "observersByType": {
+          "MutationObserver": 3,
+          "ResizeObserver": 3
+        },
+        "activeTimers": [
+          {
+            "recurring": true,
+            "delay": 30000
+          }
+        ],
+        "frameCalls": {
+          "runFrame": 219,
+          "updateReleaseTickerState": 227,
+          "(anonymous)": 770599,
+          "update": 210,
+          "initGalleryAutoSlider": 210
+        },
+        "nativeHeap": null,
+        "timings": {
+          "count": 1,
+          "fps": 0.6664711684572774,
+          "p50": 1500.4399999999441,
+          "p95": 1500.4399999999441,
+          "p99": 1500.4399999999441,
+          "over25": 1,
+          "over50": 1
+        },
+        "frameCallsInSample": {
+          "runFrame": 0,
+          "updateReleaseTickerState": 1,
+          "(anonymous)": 4392,
+          "update": 0,
+          "initGalleryAutoSlider": 0
+        },
+        "memory": {
+          "heapBytes": 23079158,
+          "method": "Floorp about:memory explicit/js-main-runtime (runtime allocations, not CDP heap)",
+          "raw": "webIsolated=http://127.0.0.1 (pid 25988)↓\nExplicit Allocations\n105.28 MB (100.0%) -- explicit\n├───33.98 MB (32.27%) ── heap-unclassified\n├───22.96 MB (21.81%) -- media\n│   ├──22.96 MB (21.81%) ── resources\n│   └───0.00 MB (00.00%) ++ (2 tiny)\n├───18.26 MB (17.35%) -- window-objects/top(http://127.0.0.1:50558/, id=37)\n│   ├──15.62 MB (14.83%) -- active/window(http://127.0.0.1:50558/)\n│   │  ├──10.59 MB (10.06%) -- js-realm(http://127.0.0.1:50558/)\n│   │  │  ├───9.42 MB (08.95%) -- classes\n│   │  │  │   ├──4.44 MB (04.22%) -- class(Object)/objects\n│   │  │  │   │  ├──3.45 MB (03.28%) -- gc-buffers\n│   │  │  │   │  │  ├──3.09 MB (02.93%) ── elements/normal\n│   │  │  │   │  │  └──0.36 MB (00.34%) ── slots\n│   │  │  │   │  └──0.99 MB (00.94%) ── gc-heap\n│   │  │  │   ├──2.13 MB (02.03%) ++ (15 tiny)\n│   │  │  │   ├──1.58 MB (01.50%) -- class(Function)/objects\n│   │  │  │   │  ├──1.55 MB (01.48%) ── gc-heap\n│   │  │  │   │  └──0.02 MB (00.02%) ── gc-buffers/slots\n│   │  │  │   └──1.27 MB (01.21%) -- class(Array)/objects\n│   │  │  │      ├──1.19 MB (01.13%) ── gc-heap\n│   │  │  │      └──0.08 MB (00.08%) ++ gc-buffers\n│   │  │  ├───1.07 MB (01.02%) ++ scripts\n│   │  │  └───0.09 MB (00.09%) ++ (4 tiny)\n│   │  ├───2.74 MB (02.61%) ++ layout\n│   │  ├───2.25 MB (02.13%) -- dom\n│   │  │   ├──1.23 MB (01.16%) ── element-nodes\n│   │  │   └──1.02 MB (00.97%) ++ (6 tiny)\n│   │  └───0.04 MB (00.03%) ── property-tables\n│   └───2.64 MB (02.51%) ++ js-zone(0x20c1d013000)\n├────9.08 MB (08.63%) -- js-non-window\n│    ├──5.79 MB (05.50%) -- runtime\n│    │  ├──3.38 MB (03.22%) ── script-data\n│    │  └──2.40 MB (02.28%) ++ (13 tiny)\n│    ├──3.01 MB (02.86%) -- zones\n│    │  ├──1.91 MB (01.81%) ++ zone(0x20c1cd92000)\n│    │  └──1.10 MB (01.05%) ++ (2 tiny)\n│    └──0.28 MB (00.27%) ++ (2 tiny)\n├────7.32 MB (06.95%) -- gfx\n│    ├──7.08 MB (06.72%) ── font-tables\n│    └──0.24 MB (00.23%) ++ (9 tiny)\n├────5.22 MB (04.96%) -- cycle-collector\n│    ├──5.22 MB (04.96%) ── purple-buffer\n│    └──0.00 MB (00.00%) ── collector-object\n├────3.76 MB (03.57%) ++ (16 tiny)\n├────2.78 MB (02.64%) -- threads\n│    ├──1.55 MB (01.48%) ++ stacks\n│    └──1.23 MB (01.17%) -- overhead\n│       ├──1.17 MB (01.11%) ── kernel\n│       └──0.06 MB (00.05%) ++ (2 tiny)\n└────1.91 MB (01.81%) -- images\n     ├──1.90 MB (01.80%) -- content\n     │  ├──1.83 MB (01.74%) -- raster/used/progress=18f\n     │  │  ├──1.15 MB (01.09%) ++ image(512x512, http://127.0.0.1:50558/icons/maskable-512.png)\n     │  │  └──0.69 MB (00.65%) ++ (5 tiny)\n     │  └──0.07 MB (00.06%) ++ vector/used/progress=18f/image(15x15, chrome://global/skin/icons/resizer.svg)\n     └──0.01 MB (00.01%) ── cache/overhead\n\nOther Measurements\n134,217,727.94 MB (100.0%) -- address-space\n├──132,112,608.41 MB (98.43%) ── free(segments=737)\n├────2,104,326.93 MB (01.57%) -- reserved\n│    ├──2,097,080.25 MB (01.56%) ── mapped(segments=11)\n│    └──────7,246.68 MB (00.01%) ++ (2 tiny)\n└──────────792.60 MB (00.00%) ++ commit\n\n974.47 MB (100.0%) -- decommitted\n├──965.91 MB (99.12%) -- heap\n│  ├──965.26 MB (99.05%) ── decommitted\n│  └────0.66 MB (00.07%) ++ unused-pages\n└────8.56 MB (00.88%) ── js-non-window/gc-heap/decommitted-pages\n\n1,564 (100.0%) -- event-counts\n└──1,564 (100.0%) -- window-objects/top(http://127.0.0.1:50558/, id=37)/active/window(http://127.0.0.1:50558/)/dom\n   ├────954 (61.00%) ── event-targets\n   └────610 (39.00%) ── event-listeners\n\n7 (100.0%) -- extensions\n├──1 (14.29%) ── Extension(id=addons-search-detection@mozilla.com, name=\"Ad"
+        }
+      }
+    }
+  ]
+}

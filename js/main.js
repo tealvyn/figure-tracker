@@ -5,7 +5,16 @@ import * as API from './api.js';
 import { applyI18n, initLanguageControls } from './i18n.js';
 import { bindStaticControls } from './events.js';
 import { bindImportFileInput } from './data-portability.js';
-import { getImageUrl, uploadMediaBatch } from './media-storage.js';
+import { mediaManager } from './media-manager.js';
+import { initEventThemes } from './event-themes.js';
+import { initCommandPalette, openCommandPalette, closeCommandPalette, toggleCommandPalette } from './command-palette.js';
+import { initGlassGlare } from './glass-glare.js';
+import { initAppBackground } from './app-background.js';
+import { initMotion } from './animations.js';
+import { initLiquidNavigation } from './liquid-glass.js';
+import { initSpatialNavigation } from './spatial-navigation.js';
+import { initGlassOptics } from './glass-optics.js';
+import { initSharedTransitions } from './shared-transitions.js';
 
 // Keep inline handlers from index.html working.
 Object.assign(window, UI);
@@ -13,9 +22,47 @@ Object.assign(window, API);
 window.debugTampermonkeyImport = UI.debugTampermonkeyImport;
 
 // Explicit exports for inline handlers
+window.saveForm = UI.saveForm;
+window.saveItem = UI.saveItem;
+window.openForm = UI.openForm;
+window.closeForm = UI.closeForm;
+window.saveWish = UI.saveWish;
+window.openWishForm = UI.openWishForm;
+window.closeWishForm = UI.closeWishForm;
+window.closeModal = UI.closeModal;
+window.editCurrentModalItem = UI.editCurrentModalItem;
+window.deleteCurrentModalItem = UI.deleteCurrentModalItem;
+window.markItemReceived = UI.markItemReceived;
+window.moveItemPrompt = UI.moveItemPrompt;
+window.changeModalImg = UI.changeModalImg;
+window.openLightboxFromDetail = UI.openLightboxFromDetail;
+window.syncWithGoogleDrive = UI.syncWithGoogleDrive;
+window.grabFromTampermonkey = UI.grabFromTampermonkey;
+window.changeCalendarYear = UI.changeCalendarYear;
+window.lightboxNav = UI.lightboxNav;
+window.closeLightbox = UI.closeLightbox;
+window.goHome = UI.goHome;
+window.saveSettings = UI.saveSettings;
+window.renderAll = UI.renderAll;
+
 window.togglePreviewVideo = UI.togglePreviewVideo;
+window.togglePreviewVideoSound = UI.togglePreviewVideoSound;
+window.toggleAppVideoPlay = UI.toggleAppVideoPlay;
+window.toggleAppVideoMute = UI.toggleAppVideoMute;
+window.ensurePreviewVideoControls = UI.ensurePreviewVideoControls;
+window.hydrateTelegramMedia = UI.hydrateTelegramMedia;
+window.isCardOpenBlocked = UI.isCardOpenBlocked;
 window.syncPreviewVideoToggle = UI.syncPreviewVideoToggle;
 window.stopMediaEvent = UI.stopMediaEvent;
+window.applyGlassStyle = UI.applyGlassStyle;
+window.toggleGlassStyle = UI.toggleGlassStyle;
+window.setGlassStyle = UI.applyGlassStyle;
+window.applyUiDensity = UI.applyUiDensity;
+window.applyUiTheme = UI.applyUiTheme;
+
+window.openCommandPalette = openCommandPalette;
+window.closeCommandPalette = closeCommandPalette;
+window.toggleCommandPalette = toggleCommandPalette;
 
 window.state = state;
 window.appState = appState;
@@ -28,10 +75,24 @@ API.configureApiCallbacks({
 
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
-  UI.applyUiDensity();
+  initMotion();
+  initSharedTransitions();
+  initAppBackground();
+  initGlassOptics();
+  const savedGlass = localStorage.getItem('glass_style') || state.settings?.glassStyle || 'frosted';
+  UI.applyGlassStyle(savedGlass);
+  const density = state.settings?.density || 'compact';
+  const theme = state.settings?.theme || 'dark';
+  document.body.setAttribute('data-density', density);
+  UI.applyUiDensity(density);
+  UI.applyUiTheme(theme);
+  initSpatialNavigation();
+  initLiquidNavigation();
   bindStaticControls();
-  bindFigureMediaUpload();
-  bindWishMediaUpload();
+  UI.initInteractiveGestures();
+  mediaManager('figureMedia');
+  mediaManager('wishMedia');
+  initEventThemes();
   bindImportFileInput(document.getElementById('importFile'), {
     state,
     appState,
@@ -43,11 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   initLanguageControls();
   UI.bindItemDraftAutosave();
-  UI.render();
+  const initialTab = localStorage.getItem('activeTab') || localStorage.getItem('currentTab') || 'collection';
+  UI.switchTab(initialTab, { animate: false });
   UI.initPreviewVideoControlsObserver();
   UI.checkReleaseReminders();
   UI.initParticles();
-  updateBanner(true);
+  initCommandPalette();
+  initGlassGlare();
+  bindCommandPaletteTriggers();
+  UI.updateBanner(true);
   requestAnimationFrame(() => {
     API.fetchRates?.().catch(error => console.warn('[startup fetchRates]', error));
   });
@@ -57,157 +122,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 30000);
 });
 
-function appendImageUrl(existingValue, url) {
-  const existingLinks = (existingValue || '').trim();
-  if (!url) return existingLinks;
-  if (!existingLinks) return url;
-  return existingLinks.endsWith(',') ? `${existingLinks} ${url}` : `${existingLinks}, ${url}`;
-}
-
-// Media upload binding: network/storage logic lives in media-storage.js.
-async function handleFigureMediaUpload(event) {
-  const files = Array.from(event.target.files || []);
-  if (!files.length) return;
-
-  const imgInput = document.getElementById('fImg');
-  if (!imgInput) {
-    event.target.value = '';
-    return;
-  }
-
-  const originalValue = imgInput.value;
-  const originalPlaceholder = imgInput.placeholder;
-  let currentValue = originalValue;
-  let uploadedCount = 0;
-
-  try {
-    imgInput.value = state.settings?.tgBotToken && state.settings?.tgChatId
-      ? 'Отправка файлов в Telegram...'
-      : 'Добавление файлов на Google Диск...';
-    imgInput.disabled = true;
-
-    const mediaList = await uploadMediaBatch(files, state.settings, {
-      onProgress(message) {
-        imgInput.value = message;
-      },
-      onFileUploaded(media, index, total) {
-        const finalImgUrl = getImageUrl(media);
-        currentValue = appendImageUrl(currentValue, finalImgUrl);
-        imgInput.value = currentValue;
-        appState.pendingUploadedMedia = appState.pendingUploadedMedia || [];
-        appState.pendingUploadedMedia.push(media);
-        uploadedCount = index + 1;
-        UI.toast(`${uploadedCount}/${total}: файл добавлен`);
+function bindCommandPaletteTriggers() {
+  const globalSearchInput = document.getElementById('globalSearchInput');
+  if (globalSearchInput) {
+    globalSearchInput.addEventListener('click', (e) => {
+      if (e.altKey || (e.ctrlKey && e.code === 'Space') || e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        openCommandPalette();
       }
     });
 
-    imgInput.value = currentValue;
-    imgInput.dispatchEvent(new Event('input', { bubbles: true }));
-    imgInput.dispatchEvent(new Event('change', { bubbles: true }));
-    UI.toast(mediaList.length > 1 ? 'Файлы добавлены в галерею!' : 'Файл добавлен в галерею!');
-  } catch (error) {
-    imgInput.value = uploadedCount > 0 ? currentValue : originalValue;
-    alert('Ошибка загрузки файла: ' + (error?.message || 'Не удалось загрузить файл'));
-  } finally {
-    imgInput.placeholder = originalPlaceholder;
-    imgInput.disabled = false;
-    event.target.value = '';
+    const searchKbd = globalSearchInput.parentElement?.querySelector('kbd');
+    if (searchKbd) {
+      searchKbd.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCommandPalette();
+      });
+    }
   }
-}
-
-async function handleWishMediaUpload(event) {
-  const files = Array.from(event.target.files || []);
-  if (!files.length) return;
-
-  const imgInput = document.getElementById('wImg');
-  if (!imgInput) {
-    event.target.value = '';
-    return;
-  }
-
-  const originalValue = imgInput.value;
-  const originalPlaceholder = imgInput.placeholder;
-  let currentValue = originalValue;
-  let uploadedCount = 0;
-
-  try {
-    imgInput.value = state.settings?.tgBotToken && state.settings?.tgChatId
-      ? 'Uploading wishlist media to Telegram...'
-      : 'Uploading wishlist media...';
-    imgInput.disabled = true;
-
-    const mediaList = await uploadMediaBatch(files, state.settings, {
-      onProgress(message) {
-        imgInput.value = message;
-      },
-      onFileUploaded(media, index, total) {
-        const finalUrl = getImageUrl(media);
-        currentValue = appendImageUrl(currentValue, finalUrl);
-        imgInput.value = currentValue;
-        appState.pendingWishUploadedMedia = appState.pendingWishUploadedMedia || [];
-        appState.pendingWishUploadedMedia.push(media);
-        uploadedCount = index + 1;
-        UI.toast(`${uploadedCount}/${total}: wishlist media added`);
-      }
-    });
-
-    imgInput.value = currentValue;
-    imgInput.dispatchEvent(new Event('input', { bubbles: true }));
-    imgInput.dispatchEvent(new Event('change', { bubbles: true }));
-    UI.toast(mediaList.length > 1 ? 'Wishlist media added' : 'Wishlist media added');
-  } catch (error) {
-    imgInput.value = uploadedCount > 0 ? currentValue : originalValue;
-    alert('Wishlist media upload failed: ' + (error?.message || 'upload failed'));
-  } finally {
-    imgInput.placeholder = originalPlaceholder;
-    imgInput.disabled = false;
-    event.target.value = '';
-  }
-}
-
-//import { refreshAllTelegramMedia } from './media-storage.js';
-
-// async function refreshTelegramOnStartup() {
-//   const token =
-//     state?.settings?.telegramBotToken ||
-//     state?.settings?.tgBotToken ||
-//     state?.settings?.botToken ||
-//     '';
-
-//   if (!token) {
-//     console.warn('[Telegram] token not found, media refresh skipped');
-//     return;
-//   }
-
-//   const result = await refreshAllTelegramMedia(state, token);
-
-//   if (result.refreshed > 0) {
-//     console.log('[Telegram] media refreshed:', result);
-
-//     if (typeof saveState === 'function') {
-//       saveState();
-//     }
-
-//     if (typeof render === 'function') {
-//       render();
-//     }
-//   }
-// }
-
-function bindFigureMediaUpload() {
-  const input = document.getElementById('fImgFile');
-  if (!input || input.dataset.mediaUploadBound === '1') return;
-  input.dataset.mediaUploadBound = '1';
-  input.multiple = true;
-  input.addEventListener('change', handleFigureMediaUpload);
-}
-
-function bindWishMediaUpload() {
-  const input = document.getElementById('wImgFile');
-  if (!input || input.dataset.mediaUploadBound === '1') return;
-  input.dataset.mediaUploadBound = '1';
-  input.multiple = true;
-  input.addEventListener('change', handleWishMediaUpload);
 }
 
 if ('serviceWorker' in navigator) {

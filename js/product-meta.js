@@ -162,7 +162,8 @@ export function normalizeProductMeta(item = {}) {
     imageUrls.filter(url => typeof url === 'string' && !isTelegramFileUrl(url)),
     images.filter(url => typeof url === 'string' && !isTelegramFileUrl(url))
   );
-  const imageUrl = nonTelegramText(next.imageUrl) ||
+  const coverUrl = nonTelegramText(next.imageUrl);
+  const imageUrl = next.mediaOrdered ? coverUrl : coverUrl ||
     nonTelegramText(next.img) ||
     nonTelegramText(next.image) ||
     nonTelegramText(next.thumbnail) ||

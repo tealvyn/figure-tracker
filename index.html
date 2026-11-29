@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="shortcut icon" href="icons/favicon.ico">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -15,876 +15,548 @@
   <meta name="apple-mobile-web-app-title" content="Figure Tracker">
   <link rel="manifest" href="manifest.json?v=20260630">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=20260630">
-  <link rel="stylesheet" href="styles.css?v=global-search-header-20260630">
+  <link rel="stylesheet" href="styles.css?v=spatial-2">
+  <link rel="stylesheet" href="animations.css?v=spatial-2">
+  <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
+  <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
+  <link rel="stylesheet" href="gestures.css?v=spatial-2">
+  <link rel="stylesheet" href="spatial.css?v=2">
+  <link rel="stylesheet" href="media-manager.css">
+  <link rel="stylesheet" href="event-themes.css?v=event-artwork">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            mint: {
+              50: "#f0fdf8",
+              100: "#ccfbef",
+              200: "#99f6e0",
+              300: "#5eead4",
+              400: "#2dd4bf",
+              500: "#10b981",
+              600: "#059669",
+              700: "#047857"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .search-suggestions:not(.visible) { display: none !important; }
+    .search-suggestion { padding: 8px 12px; cursor: pointer; font-size: 12px; transition: background-color calc(150ms * var(--motion-factor, 1)); }
+    .search-suggestion:hover { background: rgba(16, 185, 129, 0.1); }
+  </style>
 </head>
 
-<body>
-  <canvas id="particles"></canvas>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-logo" onclick="goHome()" style="cursor:pointer;" title="На главную" data-i18n-title="top.home">
-        Figure<span>.</span>Tracker</div>
-      <div class="global-search">
-        <input id="globalSearchInput" class="global-search-input" type="search" placeholder="Поиск по всему трекеру..."
-          data-i18n-placeholder="globalSearch.placeholder" autocomplete="off" />
-        <div id="globalSearchCounts" class="global-search-counts"></div>
-        <div id="globalSearchResults" class="global-search-results" hidden></div>
-      </div>
-      <div class="topbar-right">
-        <div class="lang-switch" aria-label="Language">
-          <button class="lang-option" type="button" data-lang-option="ru">RU</button>
-          <button class="lang-option" type="button" data-lang-option="en">EN</button>
-        </div>
-        <span class="rates-badge loading" id="ratesBadge" title="Нажми чтобы обновить"
-          data-i18n-title="top.rates.title" data-i18n="top.rates.loading"
-          onclick="fetchRates(true)">Загружаю курсы...</span>
-        <!--<button class="btn btn-sm" id="importBtn" data-i18n="top.import">Импорт</button>-->
-        <!--<button class="btn btn-sm" id="exportBtn" data-i18n="top.export">Экспорт JSON</button>-->
-        <!--<button class="btn btn-sm" id="backupBtn" data-i18n="top.drive">Google Drive</button>-->
-        <button class="btn btn-primary btn-sm" id="addItemBtn" data-i18n="top.addOrder">+ Добавить заказ</button>
-        <input type="file" id="importFile" accept="application/json" style="display:none" />
-      </div>
-    </header>
-    <div class="nav-tabs" id="mainTabs">
-      <div class="nav-tab active" data-tab="collection" data-i18n="nav.collection">📦 Коллекция</div>
-      <div class="nav-tab" data-tab="wishlist" data-i18n="nav.wishlist">⭐ Вишлист</div>
-      <div class="nav-tab" data-tab="gallery" data-i18n="nav.gallery">🖼 Галерея</div>
-      <div class="nav-tab" data-tab="calendar" data-i18n="nav.calendar">📅 Календарь</div>
-      <div class="nav-tab" data-tab="analytics" data-i18n="nav.analytics">📊 Аналитика</div>
-      <div class="nav-tab" data-tab="shelf" data-i18n="nav.shelf">🗂️ Полка</div>
-      <div class="nav-tab" data-tab="settings" style="margin-left:auto;" data-i18n="nav.settings">⚙️ Настройки</div>
-    </div>
-    <div id="releaseBanner"
-      style="display: none; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 35px; max-height: 35px; padding: 8px 20px; font-size: 13px; flex-shrink: 0; flex-wrap: wrap; gap: 6px; box-sizing: border-box; border-bottom: 1px solid transparent; transition: all 0.3s ease;">
-    </div>
-    <div class="main">
-      <nav class="sidebar">
-        <div class="sidebar-head">
-          <input class="sidebar-search" id="searchInput" placeholder="Поиск по названию, заказу, магазину..." data-i18n-placeholder="filters.search" />
-          <div class="search-suggestions" id="searchSuggestions"></div>
-          <button class="btn-sm filter-toggle" id="filterToggle" type="button" aria-expanded="false" data-i18n="filters.toggle">☰ Фильтры</button>
-          <div class="sidebar-filter-body" id="sidebarFilterBody">
-          <div style="display:flex;gap:8px;">
-            <select id="filterStore"
-              style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;flex:1;">
-              <option value="" data-i18n="common.allStores">Все магазины</option>
-            </select>
-            <select id="filterRegion"
-              style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;flex:1;">
-              <option value="" data-i18n="common.allRegions">Все регионы</option>
-            </select>
-          </div>
-          <select id="sortSelect"
-            style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;width:100%;">
-            <option value="newest" data-i18n="sort.newest">Сначала новые</option>
-            <option value="oldest" data-i18n="sort.oldest">Сначала старые</option>
-            <option value="release-asc" data-i18n="sort.releaseAsc">📅 Релиз: скоро</option>
-            <option value="release-desc" data-i18n="sort.releaseDesc">📅 Релиз: позже</option>
-            <option value="price-desc" data-i18n="sort.priceDesc">Дороже всего</option>
-            <option value="price-asc" data-i18n="sort.priceAsc">Дешевле всего</option>
-            <option value="name" data-i18n="sort.name">По названию</option>
-          </select>
-          <div class="sidebar-filters" id="statusFilters">
-            <div class="chip active" data-filter="" data-i18n="common.all">Все</div>
-            <div class="chip" data-filter="Не оплачено" data-i18n="status.unpaid">Не оплачено</div>
-            <div class="chip" data-filter="Депозит оплачен" data-i18n="status.deposit">Депозит</div>
-            <div class="chip" data-filter="Полностью оплачено" data-i18n="status.paid">Оплачено</div>
-          </div>
-          <label
-            style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;padding:5px 8px;width: 40%;">
-            <input type="checkbox" id="showHiddenToggle" onchange="render();closeFilters()"
-              style="accent-color:var(--green);width:14px;height:14px;">
-            <span data-i18n="common.hidden">Скрытые</span>
-          </label>
-          </div>
-        </div>
+<body class="m-0 p-0 overflow-hidden w-screen h-screen select-none text-slate-800 antialiased font-sans bg-transparent">
+  <div class="app-background" aria-hidden="true">
+    <div id="bg-cover" class="background-frame"></div>
+    <div id="bg-layer" class="background-frame"></div>
+  </div>
+  <canvas id="particles" style="display:none;"></canvas>
 
-        <div class="order-list" id="orderList"></div>
+  <div class="spatial-shell">
+    <aside id="appSidebar" class="nav-dock" data-material="liquid">
+      <div id="liquidNavIndicator" data-glass-lens="nav" aria-hidden="true"></div>
+      <nav id="mainTabs" aria-label="Разделы" data-i18n-aria-label="spatial.navigation">
+        <button type="button" class="nav-tab active" data-tab="collection" aria-label="Коллекция" data-i18n-aria-label="nav.collection" aria-current="page"><i data-lucide="boxes" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.collection">Коллекция</span></button>
+        <button type="button" class="nav-tab" data-tab="wishlist" aria-label="Вишлист" data-i18n-aria-label="nav.wishlist"><i data-lucide="heart" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.wishlist">Вишлист</span><span class="tab-badge" id="wishlistCount" hidden></span></button>
+        <button type="button" class="nav-tab" data-tab="gallery" aria-label="Галерея" data-i18n-aria-label="nav.gallery"><i data-lucide="images" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.gallery">Галерея</span></button>
+        <div id="dockExtra" class="dock-extra">
+        <button type="button" class="nav-tab" data-tab="calendar" aria-label="Календарь" data-i18n-aria-label="nav.calendar"><i data-lucide="calendar-days" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.calendar">Календарь</span></button>
+        <button type="button" class="nav-tab" data-tab="analytics" aria-label="Аналитика" data-i18n-aria-label="nav.analytics"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.analytics">Аналитика</span></button>
+        <button type="button" class="nav-tab" data-tab="shelf" aria-label="Полка" data-i18n-aria-label="nav.shelf"><i data-lucide="layers-3" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.shelf">Полка</span></button>
+        <button type="button" class="nav-tab" data-tab="cancelled" aria-label="Архив" data-i18n-aria-label="nav.cancelled"><i data-lucide="archive" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.cancelled">Архив</span><span class="tab-badge" id="cancelledCount" hidden></span></button>
+        <button type="button" class="nav-tab" data-tab="settings" aria-label="Настройки" data-i18n-aria-label="nav.settings"><i data-lucide="settings-2" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.settings">Настройки</span></button>
+        </div>
+        <button type="button" id="dockMore" class="dock-more" aria-controls="dockExtra" aria-expanded="false"><i data-lucide="ellipsis" aria-hidden="true"></i><span data-i18n="spatial.more">Ещё</span></button>
       </nav>
+      <button type="button" id="dockExpand" class="dock-expand" aria-pressed="false" aria-label="Раскрыть навигацию" data-i18n-aria-label="spatial.expandDock"><i data-lucide="panel-left-open" aria-hidden="true"></i></button>
+    </aside>
 
-      <main class="detail" id="detailPane">
-        <div class="detail-empty">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="2" y="3" width="20" height="18" rx="3" />
-            <path d="M8 3v18M16 9h2M16 13h2M16 17h2" />
-          </svg>
-          <div data-i18n="common.emptyOrders">Выбери посылку слева или добавь первую фигурку</div>
+    <main class="spatial-workspace">
+      <header class="workspace-header">
+        <button type="button" class="spatial-brand" onclick="goHome()" aria-label="На главную" data-i18n-aria-label="top.home">
+          <span class="brand-symbol"><i data-lucide="box" aria-hidden="true"></i></span>
+          <span>Figure<span class="brand-accent">.</span>Tracker</span>
+        </button>
+        <span class="collection-top-title" aria-hidden="true" data-i18n="nav.collection">Коллекция</span>
+        <div class="global-search" data-material="liquid">
+          <i data-lucide="search" aria-hidden="true"></i>
+          <input id="globalSearchInput" type="search" placeholder="Поиск по всей коллекции..." data-i18n-placeholder="globalSearch.placeholder" data-i18n-aria-label="globalSearch.placeholder" autocomplete="off">
+          <kbd onclick="if(window.openCommandPalette)openCommandPalette()" title="Палитра команд">Alt K</kbd>
+          <div id="globalSearchCounts" aria-live="polite"></div>
         </div>
-      </main>
-      <div id="wishlistPane" style="display:none;grid-column:1/-1;overflow-y:auto;padding:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <div style="font-size:24px;font-weight:800;" data-i18n="wishlist.title">⭐ Вишлист</div>
-          <button class="btn btn-primary btn-sm" onclick="openWishForm()" data-i18n="wishlist.add">+ Добавить желание</button>
+        <div class="workspace-tools">
+          <button type="button" id="filterToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-label="Фильтры" data-i18n-aria-label="spatial.filters" data-i18n-title="spatial.filters" aria-controls="workspaceFilters" aria-expanded="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
+          <div class="workspace-more">
+            <details id="headerDataMenu">
+              <summary data-material="liquid" data-glass-lens="compact" title="Данные и синхронизация" data-i18n-title="top.dataActions" aria-label="Данные и синхронизация" data-i18n-aria-label="top.dataActions" aria-controls="headerDataActions"><i data-lucide="ellipsis" aria-hidden="true"></i></summary>
+            </details>
+            <div class="workspace-more-menu" id="headerDataActions" data-material="liquid" hidden>
+              <button type="button" class="btn" id="importBtn" data-i18n="top.import">Импорт</button>
+              <button type="button" class="btn" id="exportBtn" data-i18n="top.export">Экспорт JSON</button>
+              <button type="button" class="btn" id="backupBtn" data-i18n="top.drive">Google Drive</button>
+              <button type="button" class="btn background-menu-action" id="changeBackgroundBtn" onclick="apply(pick())">
+                <i data-lucide="image" aria-hidden="true"></i><span data-i18n="top.changeBackground">Сменить фон</span>
+              </button>
+          <span class="rates-badge cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-100/80 text-emerald-800 text-xs font-semibold border border-emerald-200/80 hover:bg-emerald-200/80 transition flex items-center gap-1.5 shadow-sm" id="ratesBadge" title="Нажми чтобы обновить" data-i18n-title="top.rates.title" data-i18n="top.rates.loading" onclick="fetchRates(true)">Загружаю курсы...</span>
+
+          <div class="lang-switch flex items-center bg-white/70 border border-white/80 rounded-xl p-0.5 shadow-sm text-xs font-bold text-slate-600" data-glass-lens="switch" aria-label="Language">
+            <button class="lang-option px-2 py-1 rounded-lg transition active bg-white text-emerald-900" type="button" data-lang-option="ru">RU</button>
+            <button class="lang-option px-2 py-1 rounded-lg transition text-slate-600 hover:bg-white/50" type="button" data-lang-option="en">EN</button>
+          </div>
+
+            </div>
+          </div>
+          <button type="button" id="addItemBtn" class="spatial-add"><i data-lucide="plus" aria-hidden="true"></i><span id="workspaceAddLabel" data-i18n="spatial.addOrder">Добавить заказ</span></button>
+          <input type="file" id="importFile" accept="application/json" hidden>
         </div>
-        <div class="wish-filters">
-          <input class="wish-search-input" id="wishSearch" placeholder="Поиск по вишлисту..." data-i18n-placeholder="wishlist.search" />
-          <select id="wishPriorityFilter" class="wish-filter-select">
+      </header>
+
+      <!-- Баннер релизов -->
+      <div id="releaseBanner" style="display:none;" class="flex items-center justify-between p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-medium backdrop-blur-md flex-shrink-0"></div>
+
+      <!-- Вкладка 1: Главная панель Коллекции (Активна по умолчанию) -->
+      <section id="view-collection" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4">
+        <div class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" id="detailPane">
+        </div>
+        <div id="orderDetailPane" class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" hidden></div>
+      </section>
+
+      <section id="view-cancelled" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="cancelledPane" class="flex-1 min-h-0 overflow-y-auto">
+          <div class="cancelled-page-head"><div><h1 class="view-heading" data-i18n="nav.cancelled">Архив</h1><p id="cancelledSummary"></p></div><input id="cancelledSearch" type="search" placeholder="Поиск отменённых заказов..." data-i18n-placeholder="cancelled.search"></div>
+          <div id="cancelledOrdersGrid" class="cancelled-orders-grid"></div>
+        </div>
+      </section>
+
+      <!-- Вкладка 2: Вишлист -->
+      <section id="view-wishlist" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="wishlistPane" class="flex-1 min-h-0 overflow-y-auto">
+        <h1 class="view-heading" data-i18n="nav.wishlist">Вишлист</h1>
+        <div class="wish-filters liquid-glass-card rounded-2xl p-3 mb-4 flex gap-3 items-center flex-wrap">
+          <input class="wish-search-input flex-1 min-w-[200px] bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" id="wishSearch" placeholder="Поиск по вишлисту..." data-i18n-placeholder="wishlist.search" />
+          <select id="wishPriorityFilter" class="wish-filter-select bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-800">
             <option value="" data-i18n="wishlist.allPriorities">Все приоритеты</option>
             <option value="high" data-i18n="wishlist.priorityHigh">🔥 Высокий</option>
             <option value="mid" data-i18n="wishlist.priorityMid">⭐ Средний</option>
             <option value="low" data-i18n="wishlist.priorityLow">💭 Низкий</option>
           </select>
         </div>
-        <div class="wish-stats" id="wishStats"></div>
-        <div class="wish-grid" id="wishGrid"></div>
-      </div>
-    </div>
-  </div>
-  <div id="galleryPane" style="display:none;grid-column:1/-1;overflow-y:auto;padding:20px;">
-    <div class="wish-filters" style="margin-bottom:16px;">
-      <input class="wish-search-input" id="gallerySearch" placeholder="Поиск по галерее..." data-i18n-placeholder="gallery.search" />
-
-      <select id="gallerySort" class="wish-filter-select">
-        <option value="newest" data-i18n="sort.newest">Сначала новые</option>
-        <option value="name" data-i18n="sort.name">По названию</option>
-        <option value="price-desc" data-i18n="sort.priceDesc">Дороже всего</option>
-        <option value="price-asc" data-i18n="sort.priceAsc">Дешевле всего</option>
-      </select>
-      <select id="galleryMaker" class="wish-filter-select">
-        <option value="" data-i18n="gallery.allMakers">Все производители</option>
-      </select>
-      <label
-        style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;">
-        <input type="checkbox" id="galleryShowHidden" onchange="renderGallery()"
-          style="accent-color:var(--green);width:14px;height:14px;">
-        <span data-i18n="gallery.hidden">🙈 Скрытые</span>
-      </label>
-      <input type="range" id="colCount" min="2" max="6" value="4" step="1"
-        oninput="document.getElementById('galleryGrid').style.columns=this.value;document.getElementById('colLabel').textContent=this.value"
-        style="width:70px;accent-color:var(--green);">
-      <span id="colLabel" style="font-size:12px;color:var(--muted);">4</span>
-    </div>
-    <div class="gallery-stats" id="galleryStats"></div>
-    <div class="gallery-grid" id="galleryGrid"></div>
-  </div>
-  <!-- ПАНЕЛЬ КАЛЕНДАРЯ -->
-  <div id="calendarPane" style="display:none;grid-column:1/-1;overflow-y:auto;padding:20px;">
-    <div class="calendar-header"
-      style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-      <button class="btn" onclick="changeCalendarYear(-1)" data-i18n="calendar.prevYear">← Прошлый год</button>
-      <div id="calendarYearDisplay" style="font-size:28px;font-weight:900;letter-spacing:-1px;">2026</div>
-      <button class="btn" onclick="changeCalendarYear(1)" data-i18n="calendar.nextYear">Следующий год →</button>
-    </div>
-    <div class="calendar-grid" id="calendarGrid"></div>
-  </div>
-
-  <div id="analyticsPane" style="display:none; grid-column:1/-1; grid-row:3; overflow-y:auto; padding:20px;">
-    <div style="font-size:24px; font-weight:800; margin-bottom:12px;" data-i18n="analytics.title">📊 Аналитика коллекции</div>
-    <div class="analytics-summary" id="analyticsSummary"></div>
-    <div class="analytics-forecast" id="analyticsForecast"></div>
-    <div class="analytics-grid">
-      <div class="chart-card donut">
-        <div class="chart-title" data-i18n="analytics.storeSpend">Траты по магазинам</div>
-        <canvas id="storeChart"></canvas>
-      </div>
-      <div class="chart-card donut">
-        <div class="chart-title" data-i18n="analytics.makerSpend">Траты по производителям</div>
-        <canvas id="makerChart"></canvas>
-      </div>
-
-      <div class="chart-card" style="grid-column:1/-1;">
-        <div class="chart-title" data-i18n="analytics.monthSpend">📅 Расходы по месяцам</div>
-        <div style="position:relative;height:260px;">
-          <canvas id="monthChart"></canvas>
+        <div class="wish-stats text-xs font-semibold text-slate-500 mb-4" id="wishStats"></div>
+        <div class="wish-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" id="wishGrid"></div>
         </div>
-        <div>
-          <div class="chart-title" style="color:#67e8f9;" data-i18n="analytics.unpaidLegend">■ Не оплачено</div>
-          <div class="chart-title" style="color:#4ade80;" data-i18n="analytics.paidLegend">■ Оплачено/получено</div>
-        </div>
+      </section>
 
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Полка -->
-  <div id="shelfPane"
-    style="position:fixed;top:100px;left:0;right:0;bottom:0;overflow-y:auto;padding:20px;z-index:1;display:none;">
-    <div
-      style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-      <h2 style="font-size:20px;font-weight:800;" data-i18n="shelf.title">🗂️ Полка — полученные фигурки</h2>
-      <div id="shelfStats" style="font-size:13px;color:var(--muted);"></div>
-    </div>
-    <div class="shelf-hero" id="shelfHero"></div>
-    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
-      <input id="shelfSearch" class="wish-search-input" placeholder="🔍 Поиск..." data-i18n-placeholder="shelf.search" style="flex:1;min-width:160px;">
-      <select id="shelfSort" class="wish-filter-select">
-        <option value="newest" data-i18n="sort.newest">Сначала новые</option>
-        <option value="name" data-i18n="sort.name">По названию</option>
-        <option value="price-desc" data-i18n="sort.priceDesc">Дороже всего</option>
-        <option value="price-asc" data-i18n="sort.priceAsc">Дешевле всего</option>
-      </select>
-    </div>
-    <div id="shelfGrid" class="gallery-grid"></div>
-  </div>
-
-  <!-- Настройки -->
-  <div id="settingsPane"
-    style="position:fixed;top:100px;left:0;right:0;bottom:0;overflow-y:auto;padding:20px;z-index:1;display:none;">
-    <div style="max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
-
-      <h2 style="font-size:20px;font-weight:800;margin-bottom:4px;" data-i18n="settings.title">⚙️ Настройки</h2>
-
-      <!-- Дефолты формы -->
-      <details class="breakdown" style="position:unset;" open>
-        <summary class="breakdown-title" data-i18n="settings.defaults">Значения по умолчанию</summary>
-        <div class="form-grid" style="margin-top:10px;">
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.countryProfile">Профиль страны</div>
-            <select id="sCountryProfile" onchange="saveSettings({ applyProfileDefaults: true })">
-              <option value="fi" data-i18n="settings.profileFi">Finland / EU</option>
-              <option value="ua" data-i18n="settings.profileUa">Ukraine</option>
-              <option value="custom" data-i18n="settings.profileCustom">Custom</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.region">Регион</div>
-            <select id="sRegion" onchange="saveSettings()">
-              <option value="Япония">Япония</option>
-              <option value="Китай">Китай</option>
-              <option value="США">США</option>
-              <option value="ЕС">ЕС</option>
-              <option value="Другое">Другое</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.mainCurrency">Основная валюта</div>
-            <select id="sCurrency" onchange="saveSettings()">
-              <option value="JPY">JPY</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="UAH">UAH</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.displayCurrency">Валюта отображения</div>
-            <select id="sDisplayCurrency" onchange="saveSettings()">
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
-              <option value="JPY">JPY</option>
-              <option value="UAH">UAH</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.store">Магазин</div>
-            <input id="sStore" placeholder="AmiAmi" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.shippingMethod">Метод доставки</div>
-            <select id="sShipMethod" onchange="saveSettings()">
-              <option value="small_packet">Small Packet</option>
-              <option value="ems">EMS</option>
-              <option value="surface">Surface Parcel</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.density">Плотность интерфейса</div>
-            <select id="sDensity" onchange="saveSettings()">
-              <option value="compact" data-i18n="settings.densityCompact">Compact</option>
-              <option value="comfortable" data-i18n="settings.densityComfortable">Comfortable</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.theme">Тема</div>
-            <select id="sTheme" onchange="saveSettings()">
-              <option value="cyberpunk" data-i18n="settings.themeCyberpunk">Cyberpunk</option>
-              <option value="clean" data-i18n="settings.themeClean">Clean dark</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label">Сервис отслеживания посылок</div>
-            <select id="sTrackingService" onchange="saveSettings()">
-              <option value="auto">Автовыбор (JJ/LX/RR → ParcelsApp, остальные → 17track)</option>
-              <option value="17track">17track</option>
-              <option value="parcelsapp">ParcelsApp</option>
-              <option value="postalninja">PostalNinja</option>
-            </select>
-          </div>
-        </div>
-      </details>
-
-      <details class="breakdown">
-        <summary class="breakdown-title" data-i18n="settings.taxCustoms">Налоги и таможня</summary>
-        <div class="form-grid" style="margin-top:10px;">
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.taxCalculationMode">Расчёт</div>
-            <select id="sTaxCalculationMode" onchange="saveSettings()">
-              <option value="off" data-i18n="settings.taxModeOff">Off</option>
-              <option value="manual" data-i18n="settings.taxModeManual">On</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.taxFreeLimit">Лимит без налога</div>
-            <input id="sTaxFreeLimit" type="number" step="0.01" min="0" value="150" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.taxFreeLimitCurrency">Валюта лимита</div>
-            <select id="sTaxFreeLimitCurrency" onchange="saveSettings()">
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
-              <option value="JPY">JPY</option>
-              <option value="UAH">UAH</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.importDutyRate">Пошлина %</div>
-            <input id="sImportDutyRate" type="number" step="0.1" min="0" value="0" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.vatRate">НДС %</div>
-            <input id="sVatRate" type="number" step="0.1" min="0" value="0" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label">База НДС</div>
-            <select id="sVatBase" onchange="saveSettings()">
-              <option value="over_limit">От суммы сверх лимита (UA)</option>
-              <option value="full">От полной стоимости (EU / Финляндия)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.customsFee">Комиссия таможни/перевозчика</div>
-            <input id="sCustomsFee" type="number" step="0.01" min="0" value="0" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.brokerFee">Комиссия посредника</div>
-            <input id="sBrokerFee" type="number" step="0.01" min="0" value="0" oninput="saveSettings()" />
-          </div>
-          <div class="form-group">
-            <div class="form-label" data-i18n="settings.domesticShipping">Внутренняя доставка</div>
-            <input id="sDomesticShipping" type="number" step="0.01" min="0" value="0" oninput="saveSettings()" />
-          </div>
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;" data-i18n="settings.taxDisclaimer">Расчёт примерный, правила и курс могут отличаться.</div>
-      </details>
-
-      <!-- Данные -->
-      <div class="breakdown">
-        <div class="breakdown-title" data-i18n="settings.dataSync">Данные и Синхронизация</div>
-
-        <div class="form-group" style="margin-top:10px; margin-bottom:16px;">
-          <div class="form-label" data-i18n="settings.googleScript">Ссылка на ваш Google Script (API Диска)</div>
-          <input id="sScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveSettings()"
-            style="border-color:var(--accent);" />
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;" data-i18n="settings.googleScriptHelp">Сюда нужно вставить Web App URL вашего
-            развернутого скрипта, чтобы сохранять бэкапы и фото на свой личный Google Диск.</div>
-        </div>
-
-        <div class="form-group" style="margin-top:10px; margin-bottom:16px;">
-          <div class="form-label">Куда загружать новые фото?</div>
-          <select id="sUploadProvider" onchange="saveSettings()" style="border-color:var(--accent);">
-            <option value="telegram">Telegram</option>
-            <option value="drive">Google Диск</option>
+      <!-- Вкладка 3: Галерея -->
+      <section id="view-gallery" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="galleryPane" class="flex-1 min-h-0 overflow-y-auto">
+        <h1 class="view-heading" data-i18n="nav.gallery">Галерея</h1>
+        <div class="wish-filters flex gap-3 items-center mb-4 flex-wrap">
+          <input class="wish-search-input flex-1 min-w-[160px] bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" id="gallerySearch" placeholder="Поиск по галерее..." data-i18n-placeholder="gallery.search" />
+          <select id="gallerySort" class="wish-filter-select bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-800">
+            <option value="newest" data-i18n="sort.newest">Сначала новые</option>
+            <option value="name" data-i18n="sort.name">По названию</option>
+            <option value="price-desc" data-i18n="sort.priceDesc">Сначала дорогие</option>
+            <option value="price-asc" data-i18n="sort.priceAsc">Сначала дешёвые</option>
           </select>
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;">Выберите, куда будут загружаться фото фигурок.</div>
-        </div>
-        <!-- Настройки Telegram -->
-        <div class="breakdown" style="margin-top: 15px;">
-          <div class="breakdown-title" data-i18n="settings.telegram">Интеграция с Telegram (Хранилище фото)</div>
-
-          <div class="form-group" style="margin-top:10px; margin-bottom:12px;">
-            <div class="form-label" data-i18n="settings.tgToken">Telegram Bot Token</div>
-            <input id="sTgBotToken" placeholder="123456789:ABCdefGhI..." oninput="saveSettings()"
-              style="border-color:var(--accent);" />
-          </div>
-
-          <div class="form-group" style="margin-bottom:16px;">
-            <div class="form-label" data-i18n="settings.tgChat">ID чата / канала (или @username)</div>
-            <input id="sTgChatId" placeholder="@my_figures_channel" oninput="saveSettings()"
-              style="border-color:var(--accent);" />
-            <div style="font-size:11px;color:var(--muted);margin-top:6px;" data-i18n="settings.tgChatHelp">
-              Создайте приватный или публичный канал, добавьте туда вашего бота как администратора и укажите здесь ID
-              или юзернейм канала.
-            </div>
+          <select id="galleryMaker" class="wish-filter-select bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-800">
+            <option value="" data-i18n="gallery.allMakers">Все производители</option>
+          </select>
+          <label class="gallery-toggle flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="galleryShowHidden" class="rounded text-emerald-600" />
+            <span data-i18n="filters.showHidden">Показать скрытые</span>
+          </label>
+          <div class="gallery-zoom flex items-center gap-2 ml-auto text-xs text-slate-600">
+            <label for="colCount"><span data-i18n="gallery.columns">Колонок:</span> <span id="colLabel" class="font-bold">4</span></label>
+            <input type="range" id="colCount" min="2" max="6" value="4" class="accent-emerald-600" />
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;" data-i18n="settings.exportBackup">Экспорт резервной копии</div>
-              <div style="font-size:11px;color:var(--muted);" data-i18n="settings.exportBackupHelp">Скачать все данные в JSON</div>
-            </div>
-            <button class="btn btn-sm" onclick="exportData()">📤 <span data-i18n="top.export">Экспорт JSON</span></button>
-          </div>
-          <div
-            style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;" data-i18n="settings.importBackup">Импорт резервной копии</div>
-              <div style="font-size:11px;color:var(--muted);" data-i18n="settings.importBackupHelp">Загрузить данные из JSON</div>
-            </div>
-            <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">📥 <span data-i18n="top.import">Импорт</span></button>
-          </div>
-          <div
-            style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;">Google Drive</div>
-              <div style="font-size:11px;color:var(--muted);" data-i18n="settings.driveHelp">Сохранить / загрузить бекап</div>
-            </div>
-            <div style="display:flex;">
-              <button id="backupBtnSettings" class="btn btn-sm" onclick="backupToDrive(false)">☁️ <span data-i18n="common.save">Сохранить</span></button>
-            </div>
-          </div>
-          <div
-            style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;" data-i18n="settings.loadDrive">Загрузить</div>
-              <div style="font-size:11px;color:var(--muted);" data-i18n="settings.loadDriveHelp">Заменить локальные данные данными из Drive</div>
-            </div>
-            <button id="loadDriveBtn" class="btn btn-sm" onclick="loadFromDrive()">☁️ <span data-i18n="settings.loadDrive">Загрузить</span></button>
-          </div>
-          <div
-            style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;" data-i18n="settings.stats">Статистика</div>
-              <div style="font-size:11px;color:var(--muted);" id="settingsStats">—</div>
-            </div>
-          </div>
-          <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-              <div>
-                <div style="font-size:13px;font-weight:600;" data-i18n="settings.localCopies">Локальные копии</div>
-                <div style="font-size:11px;color:var(--muted);" data-i18n="settings.localCopiesHelp">Автокопии перед импортом и очисткой, плюс ручное сохранение</div>
+        <div class="wish-stats text-xs font-semibold text-slate-500 mb-4" id="galleryStats"></div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+      </section>
+
+      <!-- Вкладка 4: Календарь -->
+      <section id="view-calendar" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="calendarPane" class="flex-1 min-h-0 overflow-y-auto">
+        <h1 class="view-heading" data-i18n="nav.calendar">Календарь</h1>
+        <div class="calendar-header flex justify-between items-center mb-5">
+          <button class="btn px-3 py-1.5 rounded-xl bg-white/70 border border-white/80 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" onclick="changeCalendarYear(-1)" data-i18n="calendar.prevYear">← Прошлый год</button>
+          <div id="calendarYearDisplay" class="text-2xl font-black text-slate-900 tracking-tight">2026</div>
+          <button class="btn px-3 py-1.5 rounded-xl bg-white/70 border border-white/80 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" onclick="changeCalendarYear(1)" data-i18n="calendar.nextYear">Следующий год →</button>
+        </div>
+        <div class="calendar-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="calendarGrid"></div>
+        </div>
+      </section>
+
+      <!-- Вкладка 5: Аналитика -->
+      <section id="view-analytics" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="analyticsPane" class="flex-1 min-h-0 overflow-y-auto">
+        <h1 class="view-heading" data-i18n="nav.analytics">Аналитика</h1>
+        <div class="analytics-summary mb-4" id="analyticsSummary"></div>
+        <div class="analytics-forecast mb-4" id="analyticsForecast"></div>
+        <div class="analytics-grid grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <div class="chart-card donut p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.storeSpend">Траты по магазинам</div><canvas id="storeChart"></canvas></div>
+          <div class="chart-card donut p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.makerSpend">Траты по производителям</div><canvas id="makerChart"></canvas></div>
+        </div>
+        <div class="chart-card p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.monthlySpend">Расходы по месяцам</div><canvas id="monthChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Вкладка 6: Полка -->
+      <section id="view-shelf" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="shelfPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+          <h1 class="view-heading" data-i18n="nav.shelf">Полка</h1>
+          <div id="shelfStats" class="text-xs font-semibold text-slate-500"></div>
+        </div>
+        <div class="shelf-hero mb-4" id="shelfHero"></div>
+        <div class="flex gap-3 mb-4 flex-wrap">
+          <input id="shelfSearch" class="wish-search-input flex-1 min-w-[160px] bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" placeholder="🔍 Поиск..." data-i18n-placeholder="shelf.search" />
+          <select id="shelfSort" class="wish-filter-select bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-800">
+            <option value="release-desc" data-i18n="shelf.sort.releaseDesc">По дате релиза (сначала новые)</option>
+            <option value="release-asc" data-i18n="shelf.sort.releaseAsc">По дате релиза (сначала старые)</option>
+            <option value="name" data-i18n="shelf.sort.name">По имени</option>
+            <option value="price-desc" data-i18n="shelf.sort.priceDesc">По цене (убыв.)</option>
+          </select>
+        </div>
+        <div id="shelfGrid" class="shelf-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- Вкладка 7: Настройки -->
+      <section id="view-settings" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
+        <div id="settingsPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div class="max-w-3xl mx-auto w-full flex flex-col gap-4">
+          <h1 class="view-heading" data-i18n="nav.settings">Настройки</h1>
+          <details class="breakdown liquid-glass-card rounded-2xl p-4 shadow-sm mb-4" open>
+            <summary class="breakdown-title font-bold text-sm text-slate-700 cursor-pointer" data-i18n="settings.defaults">Значения по умолчанию</summary>
+            <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.countryProfile">Профиль страны</div><select id="sCountryProfile" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()">
+                <option value="custom" data-i18n="settings.profileCustom">Свой профиль</option>
+                <option value="eu" data-i18n="settings.profileEu">Евросоюз (EUR, VAT/пошлина)</option>
+                <option value="us" data-i18n="settings.profileUs">США ($800 беспошлинно)</option>
+                <option value="jp" data-i18n="settings.profileJp">Япония (JPY)</option>
+                <option value="uk" data-i18n="settings.profileUk">Великобритания (GBP)</option>
+              </select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="form.region">Регион</div><select id="sRegion" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="JP">JP — Япония</option><option value="CN">CN — Китай</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.mainCurrency">Основная валюта</div><select id="sCurrency" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="CNY">CNY ¥</option><option value="GBP">GBP £</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.displayCurrency">Валюта отображения</div><select id="sDisplayCurrency" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="GBP">GBP £</option><option value="CNY">CNY ¥</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="form.store">Магазин</div><input id="sStore" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="AmiAmi" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="form.shipMethod">Способ доставки</div><input id="sShipMethod" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Air Small Packet" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.density">Плотность интерфейса</div><select id="sDensity" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="comfortable" data-i18n="settings.densityComfortable">Комфортная</option><option value="compact" data-i18n="settings.densityCompact">Компактная</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.theme">Тема оформления</div><select id="sTheme" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="dark" data-i18n="settings.themeDark">Тёмная</option><option value="light" data-i18n="settings.themeLight">Светлая</option><option value="auto" data-i18n="settings.themeAuto">Системная</option></select></div>
+              <div class="form-group">
+                <div class="form-label text-xs font-semibold text-slate-600 mb-1">Стиль стекла</div>
+                <select id="sGlassStyle" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="applyGlassStyle(this.value); saveSettings();">
+                  <option value="frosted">Матовое (глубокий блюр)</option>
+                  <option value="clear">Прозрачное (кристальное)</option>
+                </select>
               </div>
-              <button class="btn btn-sm" onclick="createLocalBackup('manual')" data-i18n="settings.saveCopy">Сохранить копию</button>
+              <div class="form-group">
+                <label class="text-xs font-semibold flex items-center gap-2">
+                  <input id="sDockPinned" type="checkbox">
+                  <span data-i18n="spatial.pinDock">Закрепить широкий Dock</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label for="sMotionQuality" class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.motionQuality">Качество анимаций</label>
+                <select id="sMotionQuality" class="w-full p-2 rounded-xl text-xs">
+                  <option value="off" data-i18n="settings.motionOff">Выключены</option>
+                  <option value="simple" data-i18n="settings.motionSimple">Упрощённые</option>
+                  <option value="full" data-i18n="settings.motionFull" selected>Полные</option>
+                </select>
+                <p id="motionReducedNote" class="text-xs" data-i18n="settings.motionReduced" hidden>Движение отключено системной настройкой.</p>
+              </div>
+              <div class="form-group">
+                <label class="text-xs font-semibold flex items-center gap-2">
+                  <input id="sGestureHaptics" type="checkbox">
+                  <span data-i18n="settings.gestureHaptics">Тактильный отклик жестов</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label for="sGlassOptics" class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.glassOptics">Оптика стекла</label>
+                <select id="sGlassOptics" class="w-full p-2 rounded-xl text-xs">
+                  <option value="standard" data-i18n="settings.opticsStandard">Стандартная</option>
+                  <option value="enhanced" data-i18n="settings.opticsEnhanced">Улучшенная</option>
+                  <option value="auto" data-i18n="settings.opticsAuto" selected>Автоматическая</option>
+                </select>
+                <p id="glassOpticsFallback" class="text-xs" data-i18n="settings.opticsFallback" hidden>В этой среде используется стандартная оптика.</p>
+              </div>
+              <div id="eventThemeSettings" class="form-group full md:col-span-2"></div>
+              <div class="form-group full md:col-span-2"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.trackingService">Сервис отслеживания треков</div><select id="sTrackingService" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()">
+                <option value="auto">Auto-detect</option>
+                <option value="17track">17TRACK (17track.net)</option>
+                <option value="parcelsapp">Parcels (parcelsapp.com)</option>
+                <option value="japanpost">Japan Post (post.japanpost.jp)</option>
+                <option value="dhl">DHL Express (dhl.com)</option>
+                <option value="fedex">FedEx (fedex.com)</option>
+                <option value="postnl">PostNL (postnl.post)</option>
+              </select></div>
             </div>
-            <div id="localBackupsList" class="local-backups-list"></div>
-          </div>
-          <div
-            style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:13px;font-weight:600;color:var(--red);" data-i18n="settings.clearAll">Очистить все данные</div>
-              <div style="font-size:11px;color:var(--muted);" data-i18n="settings.clearAllHelp">Удалить всю коллекцию и вишлист</div>
+          </details>
+          <details class="breakdown liquid-glass-card rounded-2xl p-4 shadow-sm mb-4" open>
+            <summary class="breakdown-title font-bold text-sm text-slate-700 cursor-pointer" data-i18n="settings.customsTaxes">Пошлины и налоги</summary>
+            <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.taxCalculationMode">Формула расчета</div><select id="sTaxCalculationMode" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()">
+                <option value="off" data-i18n="settings.taxModeOff">Отключено</option>
+                <option value="vat_flat" data-i18n="settings.taxFormulaVatDuty">НДС + пошлина (ЕС / Международный)</option>
+                <option value="manual" data-i18n="settings.taxModeManual">Порог / Индивидуально</option>
+                <option value="none" data-i18n="settings.taxFormulaNone">Без пошлин (Duty-free)</option>
+              </select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.dutyFreeLimit">Беспошлинный лимит</div><div class="flex gap-2"><input id="sTaxFreeLimit" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="200" onchange="saveSettings()" /><select id="sTaxFreeLimitCurrency" class="p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="EUR">EUR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="GBP">GBP</option></select></div></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.dutyRate">Ставка пошлины (%)</div><input id="sImportDutyRate" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="15" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.vatRate">Ставка НДС (%)</div><input id="sVatRate" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="0" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.vatBase">База для расчета НДС</div><select id="sVatBase" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="items_excess" data-i18n="settings.vatBaseExcess">Только превышение товаров</option><option value="cif_excess" data-i18n="settings.vatBaseCifExcess">Превышение + доставка</option><option value="cif_total" data-i18n="settings.vatBaseCifTotal">Полная стоимость CIF (товары + доставка)</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.customsFee">Сбор за таможенное оформление</div><input id="sCustomsFee" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="0" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.brokerFee">Комиссия брокера/почты</div><input id="sBrokerFee" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="0" onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.domesticShipping">Доставка по стране</div><input id="sDomesticShipping" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" type="number" step="any" placeholder="0" onchange="saveSettings()" /></div>
             </div>
-            <button class="btn btn-sm btn-danger" onclick="clearAllData()">🗑️ <span data-i18n="settings.clearAll">Очистить</span></button>
-          </div>
-        </div>
-        <!-- О приложении -->
-        <div class="breakdown">
-          <div class="breakdown-title" data-i18n="settings.about">О приложении</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.7;">
-            <div>📦 Figure Collection Tracker</div>
-            <div data-i18n="settings.localData">Данные хранятся локально в браузере (localStorage)</div>
-            <div style="margin-top:6px;font-size:11px;" data-i18n="settings.backupReminder">Делай бекапы регулярно!</div>
-            <a class="settings-github-link" href="https://github.com/tealvyn/figure-tracker" target="_blank"
-              rel="noopener noreferrer" data-i18n="settings.github">GitHub проекта ↗</a>
-          </div>
-        </div>
-        <div class="breakdown">
-          <div class="breakdown-title">Tampermonkey / Автозаполнение</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.7;">
-            <div>Скрипт добавляет кнопку 📋 В трекер на страницах магазинов и копирует данные фигурки в JSON для импорта.</div>
-            <div class="settings-tampermonkey-actions">
-              <button class="btn btn-sm" onclick="installTampermonkeyScript()">Установить скрипт</button>
-              <button class="btn btn-sm" onclick="downloadTampermonkeyScript()">Скачать .user.js</button>
-              <button class="btn btn-sm" onclick="copyTampermonkeyScript()">Скопировать код</button>
+          </details>
+          <details class="breakdown liquid-glass-card rounded-2xl p-4 shadow-sm mb-4" open>
+            <summary class="breakdown-title font-bold text-sm text-slate-700 cursor-pointer" data-i18n="settings.cloudSync">Облачная синхронизация и интеграции</summary>
+            <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <div class="form-group full md:col-span-2"><div class="form-label text-xs font-semibold text-slate-600 mb-1">Google Apps Script Web App URL</div><input id="sScriptUrl" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" /></div>
+              <div class="form-group full md:col-span-2"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.uploadProvider">Куда загружать картинки фигурок</div><select id="sUploadProvider" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" onchange="saveSettings()"><option value="catbox">Catbox.moe (рекомендуется — вечное хранение)</option><option value="telegram">Telegram (через бота)</option><option value="drive">Google Drive (через Google Apps Script)</option></select></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1">Telegram Bot Token</div><input id="sTgBotToken" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="123456:ABC-DEF..." onchange="saveSettings()" /></div>
+              <div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1">Telegram Chat ID</div><input id="sTgChatId" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="12345678" onchange="saveSettings()" /></div>
             </div>
-            <div style="margin-top:6px;font-size:11px;">На телефоне лучше использовать установку по ссылке или скачать .user.js, потому что клавиатура может обрезать большой код.</div>
-          </div>
+            <div class="flex gap-3 mt-4">
+              <button class="btn px-3 py-2 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" id="backupBtnSettings" onclick="syncWithGoogleDrive('save')">💾 Сохранить в Google Drive</button>
+              <button class="btn px-3 py-2 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" id="loadDriveBtn" onclick="syncWithGoogleDrive('load')">📥 Загрузить из Google Drive</button>
+            </div>
+          </details>
+          <details class="breakdown liquid-glass-card rounded-2xl p-4 shadow-sm mb-4" open>
+            <summary class="breakdown-title font-bold text-sm text-slate-700 cursor-pointer" data-i18n="settings.systemStats">Системная статистика</summary>
+            <div id="settingsStats" class="text-xs text-slate-600 mt-2 space-y-1"></div>
+            <div class="local-backups-container mt-4">
+              <div class="font-bold text-xs text-slate-700 mb-2" data-i18n="settings.backupsHistory">История резервных копий</div>
+              <div class="local-backups-list p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/60 max-h-40 overflow-y-auto" id="localBackupsList"></div>
+            </div>
+          </details>
         </div>
+        </div>
+      </section>
 
-      </div>
-
-    </div>
+    </main>
   </div>
 
-  <!-- ЛАЙТБОКС (ГАЛЕРЕЯ НА ВЕСЬ ЭКРАН) -->
-  <div class="lightbox-overlay" id="lightboxOverlay" style="display:none;" onclick="if(event.target===this)closeLightbox()">
-    <!-- Стрелка влево -->
-    <button class="icon-action-btn lightbox-arrow lightbox-nav lightbox-prev left" title="Назад" data-i18n-title="calendar.prevYear"
-      onclick="event.stopPropagation();lightboxNav(-1)">‹</button>
+  <!-- ==========================================================================
+       МОДАЛЬНЫЕ ОКНА И ОВЕРЛЕИ (Строго в корне body, скрыты по умолчанию)
+       ========================================================================== -->
 
-    <img id="lightboxImg" alt="" onclick="event.stopPropagation()">
-
-    <button class="icon-action-btn lightbox-arrow lightbox-nav lightbox-next right" title="Вперёд" data-i18n-title="calendar.nextYear"
-      onclick="event.stopPropagation();lightboxNav(1)">›</button>
-
-    <div id="lightboxCounter" class="lightbox-counter"></div>
-
-    <button class="icon-action-btn muted lightbox-close" title="Закрыть" data-i18n-title="common.close"
-      onclick="event.stopPropagation();closeLightbox()">✕</button>
-  </div>
-  <div class="form-overlay" id="formOverlay" style="display:none" onclick="if(event.target===this)closeForm()">
-    <div class="form-panel">
-      <div class="form-title">
-        <span id="formTitle" data-i18n="form.addFigure">Добавить фигурку</span>
-      </div>
-      <div class="form-grid">
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.name">Название фигурки *</div>
-          <input id="fName" placeholder="Hatsune Miku Rabbit Hole" />
+  <!-- Лайтбокс картинок -->
+  <section id="workspaceFilters" data-material="liquid" aria-labelledby="workspaceFiltersTitle" hidden>
+    <header class="filter-heading">
+      <h2 id="workspaceFiltersTitle" data-i18n="spatial.filters">Фильтры</h2>
+      <button type="button" class="spatial-icon" onclick="closeFilters()" aria-label="Закрыть" data-i18n-aria-label="common.close"><i data-lucide="x" aria-hidden="true"></i></button>
+    </header>
+    <div class="sidebar-widget">
+        <!-- Быстрый поиск -->
+        <div class="relative">
+          <input id="searchInput" class="w-full bg-white/70 border border-white/80 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm" placeholder="Быстрый поиск..." data-i18n-placeholder="filters.search" autocomplete="off" />
+          <div class="search-suggestions absolute left-0 right-0 top-full mt-1 bg-white/95 backdrop-blur-xl border border-white/80 rounded-xl shadow-xl z-20 max-h-48 overflow-y-auto" id="searchSuggestions" hidden></div>
         </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.orderNumber">Номер заказа *</div>
-          <input id="fOrder" placeholder="А23456789" list="orderSuggestions" />
-          <datalist id="orderSuggestions"></datalist>
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.orderName">Название посылки</div>
-          <input id="fOrderName" placeholder="Сентябрь 2026: Miku + AMG" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="settings.store">Магазин</div>
-          <input id="fStore" placeholder="AmiAmi" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.tracking">Трек-номер (для всей посылки)</div>
-          <input id="fTracking" placeholder="JJFI00000000000000000" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.orderDate">Дата заказа</div>
-          <input id="fOrderDate" type="date"
-            style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.shipDate">Дата отправки</div>
-          <input id="fShipDate" type="date"
-            style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.region">Регион отправки</div>
-          <select id="fRegion">
-            <option value="Япония">Япония</option>
-            <option value="Китай">Китай</option>
-            <option value="США">США</option>
-            <option value="ЕС">ЕС</option>
-            <option value="Другое">Другое</option>
+        
+        <!-- Выбор магазина -->
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-1" data-i18n="filters.store">Магазин</label>
+          <select id="filterStore" class="w-full bg-white/80 border border-white/80 rounded-xl p-1.5 text-xs text-slate-800">
+            <option value="" data-i18n="filters.allStores">Все магазины</option>
           </select>
         </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.maker">Производитель</div>
-          <input id="fMaker" placeholder="Good Smile Company" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.scale">Тип / Масштаб</div>
-          <select id="fScale"
-            style="background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;width:100%;">
-            <option value="" data-i18n="form.scaleEmpty">— не указано —</option>
-            <option value="small" data-i18n="form.scaleSmall">Мелкий (Нендо, Prize, PUP, 1/64)</option>
-            <option value="standard" data-i18n="form.scaleStandard">Стандарт (Scale 1/7, 1/6)</option>
-            <option value="large" data-i18n="form.scaleLarge">Большой (Scale 1/4, диорама)</option>
+
+        <!-- Выбор региона -->
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 mb-1" data-i18n="filters.region">Регион</label>
+          <select id="filterRegion" class="w-full bg-white/80 border border-white/80 rounded-xl p-1.5 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm cursor-pointer">
+            <option value="" data-i18n="filters.region">Все регионы</option>
           </select>
         </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.releaseDate">Дата выхода</div>
-          <div class="release-date-row" style="display:flex;gap:8px;">
-            <select id="fDateMonth"
-              style="flex:1;background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;">
-              <option value="" data-i18n="form.monthPlaceholder">— месяц —</option>
-              <option>Январь</option>
-              <option>Февраль</option>
-              <option>Март</option>
-              <option>Апрель</option>
-              <option>Май</option>
-              <option>Июнь</option>
-              <option>Июль</option>
-              <option>Август</option>
-              <option>Сентябрь</option>
-              <option>Октябрь</option>
-              <option>Ноябрь</option>
-              <option>Декабрь</option>
-            </select>
-            <input id="fDateYear" type="number" placeholder="2026" min="2020" max="2035"
-              style="width:90px;background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;" />
-          </div>
-        </div>
-         <details class="product-meta-fields product-meta-details full">
-          <summary data-i18n="productMeta.summary">Данные товара</summary>
-          <div class="product-meta-grid">
-            <div class="form-group">
-              <div class="form-label">JAN / EAN</div>
-              <input id="fJan" placeholder="4580590..." />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.sku">SKU / код товара</div>
-              <input id="fSku" placeholder="FIGURE-123456" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.preorderStart">Дата начала предзаказа</div>
-              <input id="fPreorderStart" placeholder="2026-10-01" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.preorderEnd">Дата окончания предзаказа</div>
-              <input id="fPreorderEnd" placeholder="2026-11-15" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.releaseStatus">Статус релиза</div>
-              <select id="fReleaseStatus">
-                <option value="unknown">unknown</option>
-                <option value="preorder">preorder</option>
-                <option value="released">released</option>
-                <option value="delayed">delayed</option>
-                <option value="cancelled">cancelled</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.source">Источник импорта</div>
-              <input id="fSource" placeholder="AmiAmi / GoodSmile / OrzGK" />
-            </div>
-            <div class="form-group full">
-              <div class="form-label" data-i18n="productMeta.sourceUrl">Ссылка-источник</div>
-              <input id="fSourceUrl" placeholder="https://..." type="url" />
-            </div>
-          </div>
-        </details>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.image">Ссылка на картинку / Загрузить на Диск</div>
-          <div class="input-with-button upload-input-group" style="display:flex; gap:8px;">
-            <input id="fImg" placeholder="https://..." style="flex:1;" />
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('fImgFile').click()">
-              <span data-i18n="common.upload">Загрузить</span></button>
-            <input type="file" id="fImgFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple style="display:none;" />
-          </div>
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.productUrl">Ссылка на страницу товара</div>
-          <div class="input-with-button fill-input-group" style="display:flex; gap:8px;">
-            <input id="fShopUrl" placeholder="https://www.amiami.com/..." type="url" style="flex:1;" />
-            <button type="button" class="btn btn-sm" id="btnAutofillMain" onclick="grabFromTampermonkey('main')">
-              <span data-i18n="common.autofill">Заполнить</span></button>
-          </div>
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.price">Цена товара</div>
-          <div class="price-row price-currency-row">
-            <div class="form-group">
-              <input id="fPrice" type="number" step="0.01" placeholder="11430" oninput="updateEurPreview()" />
-            </div>
-            <div class="form-group">
-              <select id="fCurrency" onchange="updateEurPreview()">
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-                <option value="JPY" selected>JPY</option>
-                <option value="UAH">UAH</option>
-              </select>
-            </div>
-          </div>
-          <div class="eur-preview" id="eurPreview"></div>
-        </div>
-        <div class="form-group">
-          <div class="form-label" id="fShippingLabel">Доставка EUR (весь заказ)</div>
-          <div class="shipping-row" style="display:flex;gap:8px;align-items:center;">
-            <input id="fShipping" type="number" step="0.01" placeholder="авто" data-i18n-placeholder="form.shippingHint"
-              style="flex:2;min-width:0;background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;" />
-            <select id="fShipMethod"
-              style="flex:2;min-width:0;background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;">
-              <option value="small_packet">Small Packet</option>
-              <option value="ems">EMS (быстро)</option>
-              <option value="surface">Surface Parcel</option>
-            </select>
-            <button type="button" class="btn btn-sm" onclick="estimateShipping()"
-              title="Рассчитать по типу фигурки" data-i18n-title="common.calculate">🧮</button>
-          </div>
-          <div class="eur-preview" style="color:var(--muted)" data-i18n="form.shippingHint">Общая на весь заказ</div>
-        </div>
-        <div class="form-group">
-          <div class="form-label" id="fDepositLabel">Предоплата EUR (весь заказ)</div>
-          <input id="fDeposit" type="number" step="0.01" placeholder="0.00" />
-        </div>
-        <div class="form-group full">
 
-          <div class="form-label" data-i18n="form.tags">Теги / серии (через запятую)</div>
-          <input id="fTags" placeholder="Hololive, Nendo, Prize...">
-          <div id="tagSuggestions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+        <!-- Сортировка -->
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1" data-i18n="filters.sort">
+            Сортировка
+          </label>
+          <select id="sortSelect" class="w-full bg-white/80 border border-white/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm cursor-pointer">
+            <option value="release-desc">📅 По дате релиза (сначала новые)</option>
+            <option value="release-asc">📅 По дате релиза (сначала старые)</option>
+            <option value="date-desc">🛒 По дате заказа (сначала новые)</option>
+            <option value="date-asc">🛒 По дате заказа (сначала старые)</option>
+            <option value="price-desc">💎 По цене (сначала дорогие)</option>
+            <option value="price-asc">🪙 По цене (сначала дешевые)</option>
+            <option value="name">🔤 По названию (А-Я / A-Z)</option>
+          </select>
         </div>
-      </div>
-      <div class="form-group full">
-        <div class="form-label" data-i18n="form.paymentStatus">Статус оплаты</div>
-        <select id="fStatus">
-          <option>Не оплачено</option>
-          <option>Депозит оплачен</option>
-          <option>Полностью оплачено</option>
-          <option>В пути</option>
-          <option>Получено</option>
-        </select>
-      </div>
+
+        <!-- Показать скрытые -->
+        <div class="flex items-center gap-2 pt-1 pb-1">
+          <input type="checkbox" id="showHiddenToggle" class="w-4 h-4 rounded text-emerald-600 accent-emerald-600 cursor-pointer">
+          <label for="showHiddenToggle" class="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            Показать скрытые
+          </label>
+        </div>
+
+        <div id="statusFilters" style="display:none;"></div>
+
+        <!-- Интерактивное облако тегов -->
+        <div id="sidebarTagsContainer" class="mt-2 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Быстрые теги</label>
+            <button type="button" id="clearTagsBtn" class="text-[10px] text-emerald-700 hover:underline hidden cursor-pointer">Сброс</button>
+          </div>
+          <div id="sidebarTagCloud" class="flex flex-wrap gap-1 overflow-y-auto pr-1"></div>
+        </div>
     </div>
-    <div class="form-actions form-icon-actions icon-action-group vertical">
-       <button class="icon-action-btn danger" type="button" onclick="closeForm()" title="Отмена" data-tip="Отмена" data-i18n-title="common.cancel" data-i18n-tip="common.cancel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-      <button class="icon-action-btn success" type="button" onclick="saveItem()" title="Сохранить" data-tip="Сохранить" data-i18n-title="common.save" data-i18n-tip="common.save">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </button>
-    </div>
+  </section>
+  <div id="orderList" hidden></div>
+  <div id="globalSearchResults" class="global-search-results" hidden></div>
+  <div class="lightbox-overlay modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4" id="lightboxOverlay" style="display:none;" onclick="if(event.target===this)closeLightbox()">
+    <button class="icon-action-btn lightbox-close cursor-pointer" title="Закрыть" onclick="event.stopPropagation();closeLightbox()">✕</button>
+    <button class="icon-action-btn lightbox-arrow lightbox-nav lightbox-prev left cursor-pointer" title="Назад" data-i18n-title="calendar.prevYear" onclick="event.stopPropagation();lightboxNav(-1)">‹</button>
+    <img id="lightboxImg" class="lightbox-media max-h-[90vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl" alt="" onclick="event.stopPropagation()">
+    <button class="icon-action-btn lightbox-arrow lightbox-nav lightbox-next right cursor-pointer" title="Вперед" data-i18n-title="calendar.nextYear" onclick="event.stopPropagation();lightboxNav(1)">›</button>
+    <div id="lightboxCounter" class="lightbox-counter absolute bottom-6 px-4 py-1.5 rounded-full bg-black/60 text-white text-xs font-semibold backdrop-blur-md"></div>
   </div>
-  <div class="modal-overlay" id="modalOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
-    <div class="modal-wrap">
-      <div class="modal-box">
-        <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;">
-          <button id="modalImgPrev" class="icon-action-btn modal-image-nav prev" style="display:none;">‹</button>
-          <img class="modal-img" id="modalImg" src="" alt="" />
-          <button id="modalImgNext" class="icon-action-btn modal-image-nav next" style="display:none;">›</button>
-          <span id="modalImgCounter"
-            style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:20px;"></span>
-        </div>
-        <div class="modal-body">
-          <div class="modal-name" id="modalName"></div>
-          <div id="modalRows"></div>
-        </div>
+
+  <!-- Форма добавления/редактирования заказа и фигурки -->
+  <div class="form-overlay modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto" id="formOverlay" style="display:none;" onclick="if(event.target===this)closeForm()">
+    <div class="form-panel bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl p-6 border border-white/80 max-w-3xl w-full my-auto overflow-y-auto max-h-[90vh]" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="formTitle" onclick="event.stopPropagation()">
+      <div class="form-title text-xl font-black text-slate-900 mb-4 pb-2 border-b border-slate-200/60"><span id="formTitle" data-i18n="form.addFigure">Добавить фигурку</span></div>
+      <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.figureName">Название фигурки *</div><input id="fName" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Hatsune Miku NT 1/8" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.orderNumber">Номер заказа *</div><input id="fOrder" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026-0042" /><div class="order-suggestions hidden" id="orderSuggestions"></div></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.orderTitle">Название заказа</div><input id="fOrderName" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Мику + брелок" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.store">Магазин</div><input id="fStore" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="AmiAmi" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.tracking">Трек-номер</div><input id="fTracking" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="EJ123456789JP" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.orderDate">Дата заказа</div><input id="fOrderDate" type="date" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.shipDate">Дата отправки</div><input id="fShipDate" type="date" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.region">Регион</div><select id="fRegion" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="JP">JP — Япония</option><option value="CN">CN — Китай</option></select></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.maker">Производитель</div><input id="fMaker" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Good Smile Company" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.scale">Масштаб</div><input id="fScale" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="1/7" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.releaseMonth">Месяц релиза</div><select id="fDateMonth" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="">-- Не указан --</option><option value="Январь">01 — Январь</option><option value="Февраль">02 — Февраль</option><option value="Март">03 — Март</option><option value="Апрель">04 — Апрель</option><option value="Май">05 — Май</option><option value="Июнь">06 — Июнь</option><option value="Июль">07 — Июль</option><option value="Август">08 — Август</option><option value="Сентябрь">09 — Сентябрь</option><option value="Октябрь">10 — Октябрь</option><option value="Ноябрь">11 — Ноябрь</option><option value="Декабрь">12 — Декабрь</option></select></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.releaseYear">Год релиза</div><input id="fDateYear" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026" /></div>
+        <details class="product-meta-fields full md:col-span-2 p-3 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm"><summary data-i18n="productMeta.summary" class="font-bold text-xs text-slate-700 cursor-pointer">Данные товара</summary><div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1">JAN / EAN</div><input id="fJan" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="4580590..." /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.sku">SKU / код товара</div><input id="fSku" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="FIGURE-123456" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.preorderStart">Дата начала предзаказа</div><input id="fPreorderStart" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026-10-01" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.preorderEnd">Дата окончания предзаказа</div><input id="fPreorderEnd" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026-11-15" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.releaseStatus">Статус релиза</div><select id="fReleaseStatus" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="unknown">unknown</option><option value="preorder">preorder</option><option value="released">released</option><option value="delayed">delayed</option><option value="cancelled">cancelled</option></select></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.source">Источник импорта</div><input id="fSource" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="AmiAmi / GoodSmile / OrzGK" /></div><div class="form-group full md:col-span-2"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.sourceUrl">Ссылка-источник</div><input id="fSourceUrl" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="https://..." type="url" /></div></div></details>
+        <div id="figureMedia" class="media-manager form-group full md:col-span-2" data-no-swipe></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.productUrl">Ссылка на страницу товара</div><div class="flex gap-2"><input id="fShopUrl" class="flex-1 p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="https://www.amiami.com/eng/detail/?gcode=..." type="url" /><button type="button" class="btn px-3 py-2 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" id="btnAutofillMain" onclick="grabFromTampermonkey('main')"><span data-i18n="common.autofill">Заполнить</span></button></div></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.price">Цена *</div><input id="fPrice" type="number" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="18000" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.currency">Валюта</div><div class="flex items-center gap-2"><select id="fCurrency" class="flex-1 p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="CNY">CNY ¥</option><option value="GBP">GBP £</option></select><span class="eur-preview text-xs text-slate-500 font-semibold" id="eurPreview"></span></div></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" id="fShippingLabel" data-i18n="form.shipping">Доставка</div><input id="fShipping" type="number" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="3500" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.shipMethod">Способ доставки</div><input id="fShipMethod" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Air Small Packet" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" id="fDepositLabel" data-i18n="form.deposit">Депозит</div><input id="fDeposit" type="number" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="0" /></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.tags">Теги / серии (через запятую)</div><input id="fTags" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Vocaloid, Miku, Scale..." /><div class="tag-suggestions flex flex-wrap gap-1.5 mt-2" id="tagSuggestions"></div></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.status">Статус</div><select id="fStatus" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="Не оплачено" data-i18n="status.unpaid">Не оплачено</option><option value="Депозит оплачен" data-i18n="status.deposit">Депозит оплачен</option><option value="Полностью оплачено" data-i18n="status.paid">Полностью оплачено</option><option value="В пути" data-i18n="status.shipping">В пути</option><option value="Получено" data-i18n="status.received">Получено</option><option value="Отменено" data-i18n="status.cancelled">Отменено</option></select></div>
       </div>
-      <div class="modal-actions icon-action-group vertical">
-        <button class="icon-action-btn muted modal-action-btn" id="modalClose" onclick="closeModal()" data-tip="Закрыть" data-i18n-tip="common.close">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-        <button class="icon-action-btn success modal-action-btn" id="modalMove" data-tip="Заказал! → в коллекцию" data-i18n-tip="modal.moveToCollection" style="display:none">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
-        </button>
-        <button id="modalReceive" class="icon-action-btn success modal-action-btn" data-tip="Получено!" data-i18n-tip="common.received" style="display:none;">
-          <!-- галочка -->
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </button>
-        <button class="icon-action-btn modal-action-btn" id="modalEdit" data-tip="Редактировать" data-i18n-tip="common.edit">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-          </svg>
-        </button>
-        <button class="icon-action-btn danger modal-action-btn" id="modalDelete" data-tip="Удалить" data-i18n-tip="common.delete">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-            <path d="M10 11v6M14 11v6" />
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-          </svg>
-        </button>
+      <div class="flex justify-end gap-3 mt-6 pt-3 border-t border-slate-200/60">
+        <button class="btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition cursor-pointer" type="button" onclick="closeForm()" data-i18n="common.cancel">Отмена</button>
+        <button class="btn btn-primary px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-xs font-bold text-white shadow-md transition cursor-pointer" type="button" onclick="saveForm()" data-i18n="common.save">Сохранить</button>
       </div>
     </div>
   </div>
-  <div class="form-overlay" id="wishFormOverlay" style="display:none" onclick="if(event.target===this)closeWishForm()">
-    <div class="form-panel">
-      <div class="form-title">
-        <span id="wishFormTitle" data-i18n="wish.formTitle">Добавить в вишлист</span>
-      </div>
-      <div class="form-grid">
-        <div class="form-group full">
-          <div class="form-label" data-i18n="wish.name">Название *</div><input id="wName" placeholder="Hatsune Miku Sunset Ver." />
+
+  <!-- Модальное окно просмотра фигурки/заказа -->
+  <div class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto" id="modalOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalName" onclick="if(event.target===this)closeModal()">
+    <div class="modal-wrap relative flex items-start gap-3 max-w-5xl w-full my-auto p-4" onclick="event.stopPropagation()">
+      <!-- 1. Основное модальное окно -->
+      <div class="modal-box flex-1 min-w-0 liquid-glass rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[90vh]" tabindex="-1">
+        <button id="detailDragHandle" type="button" aria-label="Закрыть" data-i18n-aria-label="common.close" onclick="closeModal()"></button>
+        <div class="w-full flex flex-col items-center justify-center bg-white/40 rounded-2xl p-3 relative overflow-hidden min-h-[280px]">
+          <button id="modalImgPrev" class="icon-action-btn absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 text-slate-800 flex items-center justify-center shadow-md cursor-pointer hover:bg-white z-10" onclick="changeModalImg(-1)">‹</button>
+          <img id="modalImg" class="max-h-[60vh] w-full object-contain rounded-xl cursor-zoom-in modal-img" alt="" onclick="openLightboxFromDetail()" />
+          <button id="modalImgNext" class="icon-action-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 text-slate-800 flex items-center justify-center shadow-md cursor-pointer hover:bg-white z-10" onclick="changeModalImg(1)">›</button>
+          <div id="modalImgCounter" class="absolute bottom-2 px-2.5 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-semibold"></div>
         </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="settings.store">Магазин</div><input id="wStore" placeholder="AmiAmi" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.maker">Производитель</div><input id="wMaker" placeholder="GSC" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="wish.expectedPrice">Ожидаемая цена</div><input id="wPrice" type="number" placeholder="15000" />
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="settings.currency">Валюта</div><select id="wCurrency">
-            <option value="JPY" selected>JPY</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="UAH">UAH</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <div class="form-label" data-i18n="form.releaseDate">Дата выхода</div><input id="wDate" placeholder="2027" />
-        </div>
-        <details class="product-meta-fields full">
-          <summary data-i18n="productMeta.summary">Данные товара</summary>
-          <div class="product-meta-grid">
-            <div class="form-group">
-              <div class="form-label">JAN / EAN</div>
-              <input id="wJan" placeholder="4580590..." />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.sku">SKU / код товара</div>
-              <input id="wSku" placeholder="FIGURE-123456" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.preorderStart">Дата начала предзаказа</div>
-              <input id="wPreorderStart" placeholder="2026-10-01" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.preorderEnd">Дата окончания предзаказа</div>
-              <input id="wPreorderEnd" placeholder="2026-11-15" />
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.releaseStatus">Статус релиза</div>
-              <select id="wReleaseStatus">
-                <option value="unknown">unknown</option>
-                <option value="preorder">preorder</option>
-                <option value="released">released</option>
-                <option value="delayed">delayed</option>
-                <option value="cancelled">cancelled</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <div class="form-label" data-i18n="productMeta.source">Источник импорта</div>
-              <input id="wSource" placeholder="AmiAmi / GoodSmile / OrzGK" />
-            </div>
-            <div class="form-group full">
-              <div class="form-label" data-i18n="productMeta.sourceUrl">Ссылка-источник</div>
-              <input id="wSourceUrl" placeholder="https://..." type="url" />
-            </div>
+        <div class="modal-body w-full flex flex-col justify-between min-w-0">
+          <div>
+            <div id="modalName" class="modal-name text-xl font-black text-slate-900 mb-3"></div>
+            <div id="modalRows" class="modal-rows text-xs text-slate-600 max-h-[50vh] overflow-y-auto mb-4 pr-1"></div>
           </div>
-        </details>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="wish.image">Ссылка на картинку</div>
-          <div class="input-with-button upload-input-group" style="display:flex; gap:8px; align-items:flex-start;">
-            <textarea id="wImg"
-              placeholder="https://img.amiami.com/1.jpg, https://img.amiami.com/2.jpg"
-              style="flex:1;width:100%;min-height:60px;background:#0d1018;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('wImgFile').click()">
-              <span data-i18n="common.upload">Загрузить</span></button>
-          </div>
-          <input type="file" id="wImgFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple style="display:none;" />
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.productUrl">Ссылка на страницу товара</div>
-          <div style="display:flex; gap:8px;">
-            <input id="wShopUrl" placeholder="https://www.amiami.com/eng/detail/?gcode=..." type="url"
-              style="flex:1;" />
-            <button type="button" class="btn btn-sm" id="btnAutofillWish" onclick="grabFromTampermonkey('wish')">
-              <span data-i18n="common.autofill">Заполнить</span></button>
-          </div>
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="wish.notes">Заметки</div><textarea id="wNotes" placeholder="Хочу на день рождения..."></textarea>
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="wish.priority">Приоритет</div>
-          <select id="wPriority">
-            <option value="high" data-i18n="wish.priorityHighFull">🔥 Высокий — куплю точно</option>
-            <option value="mid" selected data-i18n="wish.priorityMidFull">⭐ Средний — хочу но не срочно</option>
-            <option value="low" data-i18n="wish.priorityLowFull">💭 Низкий — если найду дёшево</option>
-          </select>
-        </div>
-        <div class="form-group full">
-          <div class="form-label" data-i18n="form.tags">Теги / серии (через запятую)</div>
-          <input id="wTags" placeholder="Hololive, Nendo, Prize..." />
-          <div id="wishTagSuggestions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
         </div>
       </div>
-    </div>
-    <div class="form-actions form-icon-actions wish-icon-actions icon-action-group vertical">
-      <button class="icon-action-btn danger" type="button" onclick="closeWishForm()" title="Отмена" data-tip="Отмена" data-i18n-title="common.cancel" data-i18n-tip="common.cancel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-      <button class="icon-action-btn success" type="button" onclick="saveWish()" title="Сохранить" data-tip="Сохранить" data-i18n-title="common.save" data-i18n-tip="common.save">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </button>
-    </div>
 
-
+      <!-- 2. Плавающая стеклянная панель кнопок сбоку -->
+      <aside class="modal-side-actions flex flex-col gap-2.5 flex-shrink-0 pt-2" data-glass-lens="rail">
+        <button id="modalClose" class="btn icon-action-btn" title="Закрыть" data-i18n-title="common.close" onclick="closeModal()">✕</button>
+        <button id="modalEdit" class="btn icon-action-btn" title="Редактировать" data-i18n-title="common.edit" onclick="editCurrentModalItem()">✎</button>
+        <button id="modalReceive" class="btn icon-action-btn btn-success" title="Получено" data-i18n-title="status.received" onclick="markItemReceived()">✓</button>
+        <button id="modalMove" class="btn icon-action-btn" title="В другой заказ" data-i18n-title="item.moveOrder" onclick="moveItemPrompt()">⇄</button>
+        <button id="modalDelete" class="btn icon-action-btn btn-danger" title="Удалить" data-i18n-title="common.delete" onclick="deleteCurrentModalItem()">🗑</button>
+      </aside>
+    </div>
   </div>
-  <script type="module" src="js/main.js?v=video-media-fix-20260629"></script>
+
+  <!-- Форма добавления/редактирования желания (Вишлист) -->
+  <div class="form-overlay modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto" id="wishFormOverlay" style="display:none;" onclick="if(event.target===this)closeWishForm()">
+    <div class="form-panel bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl p-6 border border-white/80 max-w-3xl w-full my-auto overflow-y-auto max-h-[90vh]" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wishFormTitle" onclick="event.stopPropagation()">
+      <div class="form-title text-xl font-black text-slate-900 mb-4 pb-2 border-b border-slate-200/60"><span id="wishFormTitle" data-i18n="wish.formTitle">Добавить в вишлист</span></div>
+      <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.figureName">Название фигурки *</div><input id="wName" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Hatsune Miku NT 1/8" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.store">Магазин</div><input id="wStore" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="AmiAmi" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.maker">Производитель</div><input id="wMaker" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Good Smile Company" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.price">Примерная цена</div><input id="wPrice" type="number" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="18000" /></div>
+        <div class="form-group"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.currency">Валюта</div><select id="wCurrency" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="JPY">JPY ¥</option><option value="CNY">CNY ¥</option><option value="GBP">GBP £</option></select></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.releaseDate">Дата выхода</div><input id="wDate" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2027" /></div>
+        <details class="product-meta-fields full md:col-span-2 p-3 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm"><summary data-i18n="productMeta.summary" class="font-bold text-xs text-slate-700 cursor-pointer">Данные товара</summary><div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1">JAN / EAN</div><input id="wJan" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="4580590..." /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.sku">SKU / код товара</div><input id="wSku" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="FIGURE-123456" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.preorderStart">Дата начала предзаказа</div><input id="wPreorderStart" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026-10-01" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.preorderEnd">Дата окончания предзаказа</div><input id="wPreorderEnd" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="2026-11-15" /></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.releaseStatus">Статус релиза</div><select id="wReleaseStatus" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="unknown">unknown</option><option value="preorder">preorder</option><option value="released">released</option><option value="delayed">delayed</option><option value="cancelled">cancelled</option></select></div><div class="form-group"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.source">Источник импорта</div><input id="wSource" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="AmiAmi / GoodSmile / OrzGK" /></div><div class="form-group full md:col-span-2"><div class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="productMeta.sourceUrl">Ссылка-источник</div><input id="wSourceUrl" class="w-full p-2 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="https://..." type="url" /></div></div></details>
+        <div id="wishMedia" class="media-manager form-group full md:col-span-2" data-no-swipe></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.productUrl">Ссылка на страницу товара</div><div class="flex gap-2"><input id="wShopUrl" class="flex-1 p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="https://www.amiami.com/eng/detail/?gcode=..." type="url" /><button type="button" class="btn px-3 py-2 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" id="btnAutofillWish" onclick="grabFromTampermonkey('wish')"><span data-i18n="common.autofill">Заполнить</span></button></div></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="wish.notes">Заметки</div><textarea id="wNotes" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Хочу на день рождения..."></textarea></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="wish.priority">Приоритет</div><select id="wPriority" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition"><option value="high" data-i18n="wish.priorityHighFull">🔥 Высокий — куплю точно</option><option value="mid" selected data-i18n="wish.priorityMidFull">⭐ Средний — хочу но не срочно</option><option value="low" data-i18n="wish.priorityLowFull">💭 Низкий — если найду дёшево</option></select></div>
+        <div class="form-group full md:col-span-2"><div class="form-label text-xs font-bold text-slate-600 mb-1" data-i18n="form.tags">Теги / серии (через запятую)</div><input id="wTags" class="w-full p-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm transition" placeholder="Hololive, Nendo, Prize..." /><div id="wishTagSuggestions" class="wish-tag-suggestions flex flex-wrap gap-1.5 mt-2"></div></div>
+      </div>
+      <div class="flex justify-end gap-3 mt-6 pt-3 border-t border-slate-200/60">
+        <button class="btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition cursor-pointer" type="button" onclick="closeWishForm()" data-i18n="common.cancel">Отмена</button>
+        <button class="btn btn-primary px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-xs font-bold text-white shadow-md transition cursor-pointer" type="button" onclick="saveWish()" data-i18n="common.save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Палитра команд быстрого доступа (Command Palette / Alt+K) -->
+  <div id="commandPaletteOverlay" class="command-palette-overlay fixed inset-0 z-[1200] bg-black/60 backdrop-blur-md flex items-start justify-center pt-[12vh] p-4" style="display:none;" onclick="if(event.target===this)closeCommandPalette()">
+    <div class="command-palette-box max-w-xl w-full liquid-glass rounded-3xl p-4 shadow-2xl border border-white/80 flex flex-col gap-3 max-h-[80vh]" onclick="event.stopPropagation()">
+      
+      <!-- Поле ввода с иконкой и Esc -->
+      <div class="flex items-center gap-2.5 px-3.5 py-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-emerald-400/50 transition">
+        <span class="text-slate-500 font-bold text-sm select-none">⌘</span>
+        <input id="commandPaletteInput" type="text" class="flex-1 bg-transparent text-xs md:text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none" placeholder="Введите команду или название фигурки... (Alt+K)" autocomplete="off" />
+        <kbd class="px-2 py-0.5 rounded-lg bg-white/80 hover:bg-white text-[10px] font-bold text-slate-500 border border-slate-200 shadow-xs cursor-pointer select-none transition" onclick="closeCommandPalette()">ESC</kbd>
+      </div>
+
+      <!-- Список результатов -->
+      <div id="commandPaletteResults" class="flex-1 overflow-y-auto max-h-[55vh] flex flex-col gap-1 pr-1 custom-scroll" role="listbox">
+        <!-- Результаты рендерятся модулем js/command-palette.js -->
+      </div>
+
+      <!-- Футер с подсказками горячих клавиш -->
+      <div class="flex items-center justify-between pt-2 border-t border-white/40 text-[11px] font-semibold text-slate-500 px-1 select-none">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/60 border border-white/80 text-[10px]">↑</kbd><kbd class="px-1.5 py-0.5 rounded bg-white/60 border border-white/80 text-[10px]">↓</kbd> Навигация</span>
+          <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/60 border border-white/80 text-[10px]">↵</kbd> Выбрать</span>
+        </div>
+        <span class="text-[10px] text-slate-400">Alt + K для закрытия, Esc для выхода</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js?v=media-events-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</body>
 
+  <!-- ДИНАМИЧЕСКИЙ ФОН И ИНИЦИАЛИЗАЦИЯ ИКОНОК -->
+  <script>
+    (function () {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      else document.addEventListener('DOMContentLoaded', function () {
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      });
+    })();
+  </script>
+</body>
 </html>

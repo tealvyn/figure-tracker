@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="478" height="68" viewBox="0 0 478 68" fill="none" style="--ink:#653947">
+  <defs><linearGradient id="a" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0dc"/><stop offset=".44" stop-color="#ec98a8"/><stop offset="1" stop-color="#b74670"/></linearGradient><linearGradient id="b" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e4edbc"/><stop offset=".44" stop-color="#84a48a"/><stop offset="1" stop-color="#527567"/></linearGradient><linearGradient id="gold" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff3c7"/><stop offset=".44" stop-color="#eab36f"/><stop offset="1" stop-color="#977350"/></linearGradient><linearGradient id="light" x2=".39" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffdfa"/><stop offset=".44" stop-color="#eaf5ff"/><stop offset="1" stop-color="#94b5d7"/></linearGradient><radialGradient id="halo"><stop stop-color="#fff0dc" stop-opacity=".56"/><stop offset="1" stop-color="#b74670" stop-opacity="0"/></radialGradient><radialGradient id="shadow"><stop stop-color="#653947" stop-opacity=".51"/><stop offset="1" stop-color="#653947" stop-opacity="0"/></radialGradient></defs>
+  <path d="M0 4Q59.75 24 119.5 4 Q179.25 24 239 4 Q298.75 24 358.5 4 Q418.25 24 478 4" fill="none" stroke="#a2667c" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0 3Q59.75 22 119.5 3 Q179.25 22 239 3 Q298.75 22 358.5 3 Q418.25 22 478 3" fill="none" stroke="#ffdfab" stroke-width="0.8" opacity="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(36 24) rotate(-8) scale(0.56)">
+  <path d="M46 67C38 61 7 41 6 21 5 1 29-4 45 13 59-4 86 0 87 21 88 42 57 61 46 67Z" fill="url(#a)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 23q-1-13 13-16m5 36q8 8 18 14" fill="none" stroke="#fff4e6" stroke-width="2.5" opacity="0.78" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M71 11q10 4 10 16" fill="none" stroke="#fff2dc" stroke-width="1.2" opacity="0.44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(154 25) rotate(8) scale(0.52)">
+  <path d="M46 67C38 61 7 41 6 21 5 1 29-4 45 13 59-4 86 0 87 21 88 42 57 61 46 67Z" fill="url(#b)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 23q-1-13 13-16m5 36q8 8 18 14" fill="none" stroke="#fff4e6" stroke-width="2.5" opacity="0.78" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M71 11q10 4 10 16" fill="none" stroke="#fff2dc" stroke-width="1.2" opacity="0.44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(274 24) rotate(-9) scale(0.56)">
+  <path d="M46 67C38 61 7 41 6 21 5 1 29-4 45 13 59-4 86 0 87 21 88 42 57 61 46 67Z" fill="url(#a)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 23q-1-13 13-16m5 36q8 8 18 14" fill="none" stroke="#fff4e6" stroke-width="2.5" opacity="0.78" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M71 11q10 4 10 16" fill="none" stroke="#fff2dc" stroke-width="1.2" opacity="0.44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(394 25) rotate(8) scale(0.56)">
+  <path d="M46 67C38 61 7 41 6 21 5 1 29-4 45 13 59-4 86 0 87 21 88 42 57 61 46 67Z" fill="url(#gold)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 23q-1-13 13-16m5 36q8 8 18 14" fill="none" stroke="#fff4e6" stroke-width="2.5" opacity="0.78" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M71 11q10 4 10 16" fill="none" stroke="#fff2dc" stroke-width="1.2" opacity="0.44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M59 14v14m119-15v13m120-13v14m120-13v13" fill="none" stroke="#bc858e" stroke-width="1.3" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(109 25) rotate(0) scale(0.38)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(227 25) rotate(0) scale(0.38)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(347 25) rotate(0) scale(0.38)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(464 25) rotate(0) scale(0.38)">
+  <polygon points="16.0,0.0 19.2,12.8 32.0,16.0 19.2,19.2 16.0,32.0 12.8,19.2 0.0,16.0 12.8,12.8" fill="url(#gold)" stroke="var(--ink)" stroke-opacity=".46" stroke-width=".7"/>
+  <path d="M16 3v12l9 1" fill="none" stroke="#fff9dd" stroke-width="0.9" opacity="0.74" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

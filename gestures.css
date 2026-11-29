@@ -1,0 +1,58 @@
+#detailDragHandle { display: none; }
+
+#modalOverlay[data-detail-drag] {
+  --shared-overlay-background: rgb(0 0 0 / calc(.4 * var(--detail-dim)));
+}
+
+#modalOverlay[data-detail-drag] .modal-wrap {
+  transform: translateY(var(--detail-y)) scale(var(--detail-scale));
+  transition: none;
+}
+
+#lightboxOverlay {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+#lightboxOverlay #lightboxImg:is(img, .lightbox-animation) {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lightbox-gesture-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none !important;
+  color: white;
+  font-size: 2rem;
+}
+#lightboxOverlay .lightbox-gesture-preview img { pointer-events: none !important; }
+
+@media (max-width: 1024px) {
+  #modalOverlay .entity-detail-modal { position: relative; }
+  #modalOverlay .entity-detail-modal #detailDragHandle {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: start center;
+    width: 112px;
+    height: 28px;
+    padding-top: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+  }
+  #detailDragHandle::before {
+    content: '';
+    width: 32px;
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+  }
+}

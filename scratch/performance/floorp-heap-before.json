@@ -1,0 +1,72 @@
+{
+  "engine": "floorp",
+  "version": "160.0.1",
+  "fixture": {
+    "theme": "dark",
+    "glass": "frosted",
+    "optics": "enhanced",
+    "motion": "full",
+    "viewport": [
+      1440,
+      900
+    ],
+    "hasVideo": true
+  },
+  "checkpoints": [
+    {
+      "cycles": 0,
+      "memory": {
+        "heapBytes": 21747466,
+        "method": "Floorp about:memory explicit/js-main-runtime",
+        "raw": {
+          "text": "├────9.22 MB (08.61%) -- js-non-window\n└────5.75 MB (03.57%) ── js-non-window/gc-heap/decommitted-pages\n20.74 MB (100.0%) -- js-main-runtime\n31.00 MB (100.0%) -- js-main-runtime-gc-buffers\n8.25 MB (100.0%) -- js-main-runtime-gc-heap-committed\n3 (100.0%) -- js-main-runtime-realms\n        88.90 MB ── heap-allocated\n         1.56 MB ── js-main-runtime-temporary-peak\n               4 ── js-main-runtime-zone-count\n         0.90 MB ── system-heap-allocated",
+          "header": "webIsolated=http://127.0.0.1 (pid 18776)"
+        }
+      }
+    },
+    {
+      "cycles": 10,
+      "memory": {
+        "heapBytes": 21820867,
+        "method": "Floorp about:memory explicit/js-main-runtime",
+        "raw": {
+          "text": "├────9.60 MB (09.43%) -- js-non-window\n└────6.84 MB (03.37%) ── js-non-window/gc-heap/decommitted-pages\n20.81 MB (100.0%) -- js-main-runtime\n32.00 MB (100.0%) -- js-main-runtime-gc-buffers\n8.16 MB (100.0%) -- js-main-runtime-gc-heap-committed\n3 (100.0%) -- js-main-runtime-realms\n        83.51 MB ── heap-allocated\n         1.56 MB ── js-main-runtime-temporary-peak\n               4 ── js-main-runtime-zone-count\n         0.94 MB ── system-heap-allocated",
+          "header": "webIsolated=http://127.0.0.1 (pid 18776)"
+        }
+      }
+    },
+    {
+      "cycles": 50,
+      "memory": {
+        "heapBytes": 21611151,
+        "method": "Floorp about:memory explicit/js-main-runtime",
+        "raw": {
+          "text": "├────9.14 MB (06.23%) -- js-non-window\n└────8.86 MB (03.04%) ── js-non-window/gc-heap/decommitted-pages\n20.61 MB (100.0%) -- js-main-runtime\n32.00 MB (100.0%) -- js-main-runtime-gc-buffers\n8.14 MB (100.0%) -- js-main-runtime-gc-heap-committed\n3 (100.0%) -- js-main-runtime-realms\n       128.48 MB ── heap-allocated\n         1.56 MB ── js-main-runtime-temporary-peak\n               4 ── js-main-runtime-zone-count\n         0.95 MB ── system-heap-allocated",
+          "header": "webIsolated=http://127.0.0.1 (pid 18776)"
+        }
+      }
+    },
+    {
+      "cycles": 100,
+      "memory": {
+        "heapBytes": 23026729,
+        "method": "Floorp about:memory explicit/js-main-runtime",
+        "raw": {
+          "text": "├────9.94 MB (06.85%) -- js-non-window\n└────8.46 MB (01.85%) ── js-non-window/gc-heap/decommitted-pages\n21.96 MB (100.0%) -- js-main-runtime\n32.00 MB (100.0%) -- js-main-runtime-gc-buffers\n9.54 MB (100.0%) -- js-main-runtime-gc-heap-committed\n3 (100.0%) -- js-main-runtime-realms\n       124.93 MB ── heap-allocated\n         1.56 MB ── js-main-runtime-temporary-peak\n               4 ── js-main-runtime-zone-count\n         1.14 MB ── system-heap-allocated",
+          "header": "webIsolated=http://127.0.0.1 (pid 18776)"
+        }
+      }
+    },
+    {
+      "cycles": 200,
+      "memory": {
+        "heapBytes": 31708938,
+        "method": "Floorp about:memory explicit/js-main-runtime",
+        "raw": {
+          "text": "├───13.83 MB (02.27%) -- js-non-window\n└───13.10 MB (03.69%) ── js-non-window/gc-heap/decommitted-pages\n30.24 MB (100.0%) -- js-main-runtime\n31.00 MB (100.0%) -- js-main-runtime-gc-buffers\n16.90 MB (100.0%) -- js-main-runtime-gc-heap-committed\n3 (100.0%) -- js-main-runtime-realms\n       578.05 MB ── heap-allocated\n         1.56 MB ── js-main-runtime-temporary-peak\n               4 ── js-main-runtime-zone-count\n         1.58 MB ── system-heap-allocated",
+          "header": "webIsolated=http://127.0.0.1 (pid 18776)"
+        }
+      }
+    }
+  ]
+}
