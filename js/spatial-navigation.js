@@ -15,6 +15,58 @@ let section = 'collection';
 let orderOpen = false;
 let keyboard = false;
 let restingHeight = 0;
+let restingWidth = 0;
+let searchRow;
+let searchToggle;
+let activeScroller;
+let previousScroll = 0;
+let scrollTravel = 0;
+let headerLevel = 0;
+
+function setHeaderLevel(level) {
+  if (headerLevel === level) return;
+  headerLevel = level;
+  if (level) document.body.dataset.workspaceHeader = level === 2 ? 'compact' : 'quiet';
+  else delete document.body.dataset.workspaceHeader;
+  searchRow.inert = level === 2;
+  searchToggle.hidden = level !== 2;
+}
+
+function syncHeaderScroller(reset = false) {
+  const paneId = orderOpen ? 'orderDetailPane' : section === 'collection' ? 'detailPane' : `${section}Pane`;
+  const next = document.getElementById(paneId);
+  if (reset || activeScroller !== next) {
+    activeScroller = next;
+    previousScroll = next?.scrollTop || 0;
+    scrollTravel = 0;
+  }
+  if (reset) setHeaderLevel(0);
+}
+
+function onWorkspaceScroll(event) {
+  if (event.target !== activeScroller || !narrow.matches) return;
+  const max = Math.max(0, activeScroller.scrollHeight - activeScroller.clientHeight);
+  const top = Math.max(0, Math.min(max, activeScroller.scrollTop));
+  // During collapse the scrollport grows. Clamping the previous position prevents
+  // the resulting adjustment at the bottom from being read as a reverse gesture.
+  const delta = top - Math.min(previousScroll, max);
+  previousScroll = top;
+  if (orderOpen || keyboard || searchRow.contains(document.activeElement) || Math.abs(delta) < 1) return;
+  if (delta < 0 && top === 0) {
+    scrollTravel = 0;
+    setHeaderLevel(0);
+    return;
+  }
+  if (Math.sign(delta) !== Math.sign(scrollTravel)) scrollTravel = 0;
+  scrollTravel += delta;
+  if (delta > 0 && max > 80) {
+    if (scrollTravel >= 48) setHeaderLevel(2);
+    else if (scrollTravel >= 16 && headerLevel === 0) setHeaderLevel(1);
+  } else if (delta < 0) {
+    if (scrollTravel <= -38) setHeaderLevel(0);
+    else if (scrollTravel <= -14 && headerLevel === 2) setHeaderLevel(1);
+  }
+}
 
 function updateDock() {
   const expanded = pinned || temporary;
@@ -33,10 +85,12 @@ export function closeDockMore() {
 
 export function syncWorkspaceNavigation(tab, selectedOrder) {
   if (!dock) return;
+  const changedSection = section !== tab;
   section = tab;
   document.body.dataset.workspaceTab = tab;
   orderOpen = tab === 'collection' && Boolean(selectedOrder);
   document.body.toggleAttribute('data-order-workspace', orderOpen);
+  syncHeaderScroller(changedSection);
   const moreActive = !PRIMARY_TABS.includes(tab);
   more.classList.toggle('active', moreActive);
   if (moreActive) more.setAttribute('aria-current', 'page');
@@ -56,7 +110,23 @@ export function initSpatialNavigation() {
   more = document.getElementById('dockMore');
   extra = document.getElementById('dockExtra');
   expand = document.getElementById('dockExpand');
+  searchRow = document.getElementById('workspaceSearchRow');
+  searchToggle = document.getElementById('compactSearchToggle');
   narrow = window.matchMedia('(max-width: 1024px)');
+  const measureDock = () => {
+    const height = dock.getBoundingClientRect().height;
+    const value = `${height}px`;
+    if (narrow.matches && height && document.body.style.getPropertyValue('--bottom-nav-height') !== value) {
+      document.body.style.setProperty('--bottom-nav-height', value);
+    }
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(measureDock).observe(dock, { box: 'border-box' });
+  document.querySelector('.spatial-workspace').addEventListener('scroll', onWorkspaceScroll, { capture: true, passive: true });
+  searchToggle.addEventListener('click', () => {
+    setHeaderLevel(0);
+    scrollTravel = 0;
+    document.getElementById('globalSearchInput').focus({ preventScroll: true });
+  });
   const setting = document.getElementById('sDockPinned');
   try { pinned = localStorage.getItem(PIN_KEY) === 'true'; } catch {}
   setting.checked = pinned;
@@ -87,22 +157,38 @@ export function initSpatialNavigation() {
     extra.style.display = '';
     more.setAttribute('aria-expanded', 'false');
     restingHeight = innerHeight;
+    restingWidth = innerWidth;
+    syncHeaderScroller(true);
     syncWorkspaceNavigation(section, orderOpen);
+    measureDock();
     syncLiquidNavigation({ immediate: true });
   }
   function fitKeyboard() {
     const viewport = window.visualViewport;
-    const editing = document.activeElement?.matches('input:not([type="checkbox"]):not([type="range"]), textarea, [contenteditable="true"]');
-    if (!editing) restingHeight = innerHeight;
-    keyboard = narrow.matches && Boolean(editing && viewport && Math.max(restingHeight, innerHeight) - viewport.height > 120);
+    const editing = document.activeElement?.matches('input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, [contenteditable="true"]');
+    if (!editing || restingWidth !== innerWidth) {
+      restingHeight = innerHeight;
+      restingWidth = innerWidth;
+    }
+    const wasKeyboard = keyboard;
+    keyboard = narrow.matches && Boolean(editing && viewport && viewport.scale <= 1.05 &&
+      Math.max(restingHeight, innerHeight) - viewport.height > 120);
     document.body.toggleAttribute('data-workspace-keyboard', keyboard);
     if (keyboard) {
       document.body.style.setProperty('--keyboard-viewport', `${viewport.height}px`);
       closeDockMore();
+      const input = document.activeElement;
+      if (!wasKeyboard && input.closest('[data-workspace-scroll], .form-panel, .entity-detail-modal')) {
+        const bounds = input.getBoundingClientRect();
+        if (bounds.bottom > viewport.height || bounds.top < 0) {
+          input.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        }
+      }
     } else document.body.style.removeProperty('--keyboard-viewport');
     updateDock();
   }
   narrow.addEventListener('change', layoutChanged);
+  window.addEventListener('resize', fitKeyboard, { passive: true });
   window.visualViewport?.addEventListener('resize', fitKeyboard, { passive: true });
   document.addEventListener('focusin', fitKeyboard);
   document.addEventListener('focusout', () => queueMicrotask(fitKeyboard));

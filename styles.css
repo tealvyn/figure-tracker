@@ -183,7 +183,6 @@ body {
   min-height: 0;
   overflow-y: auto !important;
   color: var(--text) !important;
-  padding: 0 4px;
   scroll-behavior: var(--motion-scroll, smooth);
   -webkit-overflow-scrolling: touch;
 }
@@ -1468,7 +1467,7 @@ input:focus, select:focus, textarea:focus {
   box-shadow: inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.7), 0 6px 16px -2px rgba(0, 0, 0, 0.08) !important;
   border-radius: 1.25rem !important;
   padding: 16px !important;
-  color: #0f172a !important;
+  color: var(--text) !important;
 }
 
 .dashboard-row,
@@ -2083,126 +2082,96 @@ video.modal-img {
    ANALYTICS & CHARTS
    ========================================================================== */
 
+.analytics-summary,
+.analytics-forecast,
+.analytics-grid { display: grid; min-width: 0; }
+
 .analytics-summary {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
-  gap: 12px !important;
-  margin-bottom: 16px !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
-
 .analytics-kpi {
-  padding: 14px !important;
+  min-width: 0;
+  padding: clamp(10px, 2.7vw, 14px) !important;
   border-radius: 1rem !important;
+  overflow-wrap: anywhere;
 }
-
-.analytics-kpi span {
-  display: block !important;
-  margin-bottom: 4px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  color: #64748b !important;
-  text-transform: uppercase !important;
+.analytics-kpi > span,
+.analytics-kpi > small {
+  display: block;
+  font-size: 11px;
+  color: var(--dock-ink);
 }
-
-.analytics-kpi strong {
-  display: block !important;
-  font-size: 20px !important;
-  font-weight: 800 !important;
-  color: #0f172a !important;
-  margin-bottom: 4px !important;
+.analytics-kpi > span {
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
-
-.analytics-kpi small {
-  display: block !important;
-  font-size: 11px !important;
-  color: #64748b !important;
+.analytics-kpi > strong {
+  display: block;
+  font-size: clamp(16px, 4.3vw, 20px);
+  font-weight: 800;
+  color: var(--metric-accent);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .analytics-forecast {
-  display: grid !important;
-  grid-template-columns: auto repeat(6, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr));
+  gap: 8px;
   padding: 12px !important;
-  margin-bottom: 16px !important;
+  margin-bottom: 16px;
 }
-
-.analytics-forecast-title {
-  display: flex !important;
-  align-items: center !important;
-  padding: 0 8px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: #475569 !important;
-  white-space: nowrap !important;
+.analytics-forecast-title,
+.analytics-forecast .dashboard-empty {
+  grid-column: 1 / -1;
+  color: var(--text);
 }
-
+.analytics-forecast-title { font-size: 14px; font-weight: 750; }
 .analytics-forecast button {
-  min-width: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  gap: 2px !important;
-  padding: 8px 10px !important;
-  color: inherit !important;
-  text-align: left !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.15) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  border-radius: 0.75rem !important;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.5) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  cursor: pointer !important;
-  transition: var(--motion-controls-normal) !important;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 10px;
+  color: var(--text);
+  text-align: start;
+  background: var(--panel-3);
+  border: 1px solid var(--glass-border);
+  border-radius: .75rem;
+  cursor: pointer;
+  transition: var(--motion-controls-normal);
 }
-
 .analytics-forecast button:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.30) 100%) !important;
-  border-color: rgba(255, 255, 255, 0.8) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+  background: var(--panel-2);
+  border-color: var(--liquid-edge);
+  transform: translateY(-1px);
 }
-
-.analytics-forecast button span,
-.analytics-forecast button em {
-  overflow: hidden !important;
-  color: #64748b !important;
-  font-size: 10px !important;
-  font-style: normal !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  display: block !important;
+.analytics-forecast button :is(span, strong, em) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
 }
-
-.analytics-forecast button strong {
-  overflow: hidden !important;
-  color: #0f172a !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  display: block !important;
+.analytics-forecast button > span { color: var(--dock-ink); }
+.analytics-forecast button > em {
+  color: var(--metric-accent);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(11px, 3.2vw, 14px);
 }
-
 .analytics-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 16px !important;
-  margin-top: 16px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
-
-.chart-card {
-  min-height: 240px !important;
-  padding: 16px !important;
+.chart-card { min-width: 0; }
+@media (max-width: 640px) {
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
 }
-
-.chart-card canvas {
-  max-height: 200px !important;
-  width: 100% !important;
-}
-
-#storeChart, #makerChart, #monthChart {
-  max-height: 220px !important;
-  width: 100% !important;
+@media (max-width: 1024px) and (max-height: 500px) {
+  .chart-plot { height: clamp(64px, 22dvh, 110px); }
 }
 
 /* Shelf Progress Bar (Полочка vs Долги) */
@@ -2243,9 +2212,6 @@ video.modal-img {
 }
 
 @media (max-width: 640px) {
-  .analytics-grid {
-    grid-template-columns: 1fr !important;
-  }
   .gallery-grid {
     columns: 2 150px !important;
     column-gap: 10px !important;
@@ -2390,7 +2356,6 @@ video.modal-img {
   box-shadow: none !important;
   position: static !important;
   inset: auto !important;
-  padding: 0 !important;
   min-height: 0 !important;
   flex: 1 !important;
   overflow-y: auto !important;
@@ -2438,13 +2403,12 @@ video.modal-img {
   cursor: pointer;
 }
 .cancelled-order-item:hover { background: var(--panel-3); }
-.cancelled-order-item img,
-.cancelled-order-placeholder { width: 40px; height: 48px; object-fit: contain; flex: 0 0 40px; }
-.cancelled-order-placeholder { display: grid; place-items: center; }
-.cancelled-order-item > span:not(.cancelled-order-placeholder) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cancelled-order-photo { width: 40px; height: 48px; flex: 0 0 40px; border-radius: 8px; }
+.cancelled-order-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.cancelled-order-item > span:not(.cancelled-order-photo) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cancelled-order-item strong { display: block; font-size: 12px; }
 .cancelled-order-item small { display: block; color: var(--muted); font-size: 11px; }
-.cancelled-order-item b { font-size: 11px; white-space: nowrap; }
+.cancelled-order-item b { font-size: 11px; min-width: 0; max-width: 42%; overflow-wrap: anywhere; }
 .cancelled-order footer { color: var(--muted); font-size: 11px; }
 .cancelled-empty { grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--muted); }
 .entity-order-actions { display: flex; margin-bottom: 12px; }

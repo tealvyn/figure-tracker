@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
   <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
   <link rel="stylesheet" href="gestures.css?v=spatial-2">
-  <link rel="stylesheet" href="spatial.css?v=2">
+  <link rel="stylesheet" href="spatial.css?v=mobile-layout">
   <link rel="stylesheet" href="media-manager.css">
   <link rel="stylesheet" href="event-themes.css?v=event-artwork">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -86,13 +86,16 @@
           <span>Figure<span class="brand-accent">.</span>Tracker</span>
         </button>
         <span class="collection-top-title" aria-hidden="true" data-i18n="nav.collection">Коллекция</span>
+        <div id="workspaceSearchRow" class="workspace-search-row"><div class="workspace-search-clip">
         <div class="global-search" data-material="liquid">
           <i data-lucide="search" aria-hidden="true"></i>
           <input id="globalSearchInput" type="search" placeholder="Поиск по всей коллекции..." data-i18n-placeholder="globalSearch.placeholder" data-i18n-aria-label="globalSearch.placeholder" autocomplete="off">
           <kbd onclick="if(window.openCommandPalette)openCommandPalette()" title="Палитра команд">Alt K</kbd>
           <div id="globalSearchCounts" aria-live="polite"></div>
         </div>
+        </div></div>
         <div class="workspace-tools">
+          <button type="button" id="compactSearchToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-controls="workspaceSearchRow" aria-label="Поиск" data-i18n-aria-label="globalSearch.open" hidden><i data-lucide="search" aria-hidden="true"></i></button>
           <button type="button" id="filterToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-label="Фильтры" data-i18n-aria-label="spatial.filters" data-i18n-title="spatial.filters" aria-controls="workspaceFilters" aria-expanded="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
           <div class="workspace-more">
             <details id="headerDataMenu">
@@ -124,13 +127,13 @@
 
       <!-- Вкладка 1: Главная панель Коллекции (Активна по умолчанию) -->
       <section id="view-collection" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4">
-        <div class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" id="detailPane">
+        <div class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" id="detailPane" data-workspace-scroll>
         </div>
-        <div id="orderDetailPane" class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" hidden></div>
+        <div id="orderDetailPane" class="detail flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-4" data-workspace-scroll hidden></div>
       </section>
 
       <section id="view-cancelled" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="cancelledPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="cancelledPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
           <div class="cancelled-page-head"><div><h1 class="view-heading" data-i18n="nav.cancelled">Архив</h1><p id="cancelledSummary"></p></div><input id="cancelledSearch" type="search" placeholder="Поиск отменённых заказов..." data-i18n-placeholder="cancelled.search"></div>
           <div id="cancelledOrdersGrid" class="cancelled-orders-grid"></div>
         </div>
@@ -138,7 +141,7 @@
 
       <!-- Вкладка 2: Вишлист -->
       <section id="view-wishlist" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="wishlistPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="wishlistPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <h1 class="view-heading" data-i18n="nav.wishlist">Вишлист</h1>
         <div class="wish-filters liquid-glass-card rounded-2xl p-3 mb-4 flex gap-3 items-center flex-wrap">
           <input class="wish-search-input flex-1 min-w-[200px] bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" id="wishSearch" placeholder="Поиск по вишлисту..." data-i18n-placeholder="wishlist.search" />
@@ -156,7 +159,7 @@
 
       <!-- Вкладка 3: Галерея -->
       <section id="view-gallery" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="galleryPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="galleryPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <h1 class="view-heading" data-i18n="nav.gallery">Галерея</h1>
         <div class="wish-filters flex gap-3 items-center mb-4 flex-wrap">
           <input class="wish-search-input flex-1 min-w-[160px] bg-white/70 border border-white/80 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" id="gallerySearch" placeholder="Поиск по галерее..." data-i18n-placeholder="gallery.search" />
@@ -185,7 +188,7 @@
 
       <!-- Вкладка 4: Календарь -->
       <section id="view-calendar" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="calendarPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="calendarPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <h1 class="view-heading" data-i18n="nav.calendar">Календарь</h1>
         <div class="calendar-header flex justify-between items-center mb-5">
           <button class="btn px-3 py-1.5 rounded-xl bg-white/70 border border-white/80 text-xs font-bold text-slate-700 hover:bg-white shadow-sm cursor-pointer" onclick="changeCalendarYear(-1)" data-i18n="calendar.prevYear">← Прошлый год</button>
@@ -198,21 +201,21 @@
 
       <!-- Вкладка 5: Аналитика -->
       <section id="view-analytics" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="analyticsPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="analyticsPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <h1 class="view-heading" data-i18n="nav.analytics">Аналитика</h1>
         <div class="analytics-summary mb-4" id="analyticsSummary"></div>
         <div class="analytics-forecast mb-4" id="analyticsForecast"></div>
         <div class="analytics-grid grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-          <div class="chart-card donut p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.storeSpend">Траты по магазинам</div><canvas id="storeChart"></canvas></div>
-          <div class="chart-card donut p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.makerSpend">Траты по производителям</div><canvas id="makerChart"></canvas></div>
+          <div class="chart-card donut"><div class="chart-title" data-i18n="analytics.storeSpend">Траты по магазинам</div><div class="chart-plot"><canvas id="storeChart"></canvas></div></div>
+          <div class="chart-card donut"><div class="chart-title" data-i18n="analytics.makerSpend">Траты по производителям</div><div class="chart-plot"><canvas id="makerChart"></canvas></div></div>
         </div>
-        <div class="chart-card p-4 rounded-2xl bg-white/70 border border-white/80 shadow-sm"><div class="chart-title font-bold text-sm text-slate-700 mb-2" data-i18n="analytics.monthlySpend">Расходы по месяцам</div><canvas id="monthChart"></canvas></div>
+        <div class="chart-card"><div class="chart-title" data-i18n="analytics.monthlySpend">Расходы по месяцам</div><div class="chart-plot"><canvas id="monthChart"></canvas></div></div>
         </div>
       </section>
 
       <!-- Вкладка 6: Полка -->
       <section id="view-shelf" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="shelfPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="shelfPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
           <h1 class="view-heading" data-i18n="nav.shelf">Полка</h1>
           <div id="shelfStats" class="text-xs font-semibold text-slate-500"></div>
@@ -233,7 +236,7 @@
 
       <!-- Вкладка 7: Настройки -->
       <section id="view-settings" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
-        <div id="settingsPane" class="flex-1 min-h-0 overflow-y-auto">
+        <div id="settingsPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <div class="max-w-3xl mx-auto w-full flex flex-col gap-4">
           <h1 class="view-heading" data-i18n="nav.settings">Настройки</h1>
           <details class="breakdown liquid-glass-card rounded-2xl p-4 shadow-sm mb-4" open>

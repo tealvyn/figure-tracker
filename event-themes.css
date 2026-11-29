@@ -193,6 +193,11 @@ body[data-event-paused] .event-scene-art { animation-play-state: paused; }
   .event-scene-art[data-anchor^="petal-"] { display: none !important; }
 }
 
+@media (max-width: 1024px) and (max-height: 380px) and (orientation: landscape) {
+  .event-banner { flex-basis: 24px; margin-block: -7px -9px; }
+  .event-banner[data-arrangement="caption"] { flex-basis: 30px; }
+}
+
 .event-theme-panel {
   border: 1px solid var(--liquid-edge);
   background: var(--liquid-fill);

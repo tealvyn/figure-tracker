@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'figure-tracker-v45-event-artwork';
+const CACHE_VERSION = 'figure-tracker-v46-mobile-layout';
 const EVENT_ARTWORK = Object.entries({
   halloween: ['north', 'web', 'motion'],
   christmas: ['north', 'motion'],

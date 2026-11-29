@@ -15,6 +15,16 @@ const debounce = (fn, delay = 120) => {
 
 export function bindStaticControls() {
   UI.bindHistoryBackHandling();
+  window.addEventListener('resize', UI.updateGalleryColumns, { passive: true });
+  const markThumbnail = event => {
+    const image = event.target;
+    if (image.tagName === 'IMG' && image.parentElement?.hasAttribute('data-card-media')) {
+      if (event.type === 'load' && image.hasAttribute('data-thumbnail-error')) image.style.removeProperty('opacity');
+      image.toggleAttribute('data-thumbnail-error', event.type === 'error');
+    }
+  };
+  document.addEventListener('error', markThumbnail, true);
+  document.addEventListener('load', markThumbnail, true);
   document.getElementById('cancelledSearch')?.addEventListener('input', () => UI.scheduleRender('cancelled', UI.renderCancelledOrders));
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-cancel-order], [data-restore-order], [data-open-cancelled]');

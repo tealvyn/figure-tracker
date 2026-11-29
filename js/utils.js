@@ -55,20 +55,31 @@ export function toBaseEur(amount, currency = state.settings?.displayCurrency || 
   return rate ? value * rate : value;
 }
 
-export function eur(n) {
+function formatEur(n, wrap) {
   const currency = String(state.settings?.displayCurrency || state.settings?.regionalRules?.displayCurrency || 'EUR').toUpperCase();
   const amount = fromEur(n, currency);
   try {
-    return new Intl.NumberFormat(currency === 'UAH' ? 'uk-UA' : undefined, {
+    const formatter = new Intl.NumberFormat(currency === 'UAH' ? 'uk-UA' : undefined, {
       style: 'currency',
       currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
-    }).format(amount);
+    });
+    if (!wrap) return formatter.format(amount);
+    return formatter.formatToParts(amount).map(({ type, value }) => {
+      const text = H(value);
+      if (type === 'currency') return `<wbr>${text}<wbr>`;
+      if (type === 'group') return `${text}<wbr>`;
+      return text;
+    }).join('');
   } catch {
-    return `${amount.toFixed(2)} ${currency}`;
+    const text = `${amount.toFixed(2)} ${currency}`;
+    return wrap ? H(text) : text;
   }
 }
+
+export function eur(n) { return formatEur(n, false); }
+export function wrappedEur(n) { return formatEur(n, true); }
 
 export const SCALE_WEIGHTS = {
   small: { kg: 0.8 },

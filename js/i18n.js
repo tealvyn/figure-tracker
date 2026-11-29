@@ -390,6 +390,7 @@ export const translations = {
 
     // Global Search & Toasts
     'globalSearch.placeholder': 'Поиск по всему трекеру...',
+    'globalSearch.open': 'Открыть поиск',
     'globalSearch.counts': 'Найдено: {total} · Коллекция: {collection} · Вишлист: {wishlist}',
     'globalSearch.collection': '📦 Коллекция',
     'globalSearch.wishlist': '⭐ Вишлист',
@@ -907,6 +908,7 @@ export const translations = {
 
     // Global Search & Toasts
     'globalSearch.placeholder': 'Search the whole tracker...',
+    'globalSearch.open': 'Open search',
     'globalSearch.counts': 'Found: {total} · Collection: {collection} · Wishlist: {wishlist}',
     'globalSearch.collection': '📦 Collection',
     'globalSearch.wishlist': '⭐ Wishlist',

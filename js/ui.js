@@ -1,6 +1,6 @@
 // js/ui.js
 import { state, appState, persist, schedulePersist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, addSystemHistoryComment, getCountryProfile, getCountryProfileId, getDefaultCurrency, getDefaultRegion, getDefaultShipMethod, getDisplayCurrency, getProfileRegions, getProfileShippingMethods, getRegionalRules, getRegionalRuleProfile } from './state.js';
-import { H, eur, fromEur, toBaseEur, calcAmiAmiShipping, calcOrder, SCALE_WEIGHTS, calculateImportEstimate, uuid } from './utils.js';
+import { H, eur, wrappedEur, fromEur, toBaseEur, calcAmiAmiShipping, calcOrder, SCALE_WEIGHTS, calculateImportEstimate, uuid } from './utils.js';
 import * as API from './api.js';
 import { applyI18n, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
@@ -833,6 +833,7 @@ export function applyUiTheme(theme) {
               if (document.body.dataset) {
                 document.body.dataset.theme = nextSysTheme;
               }
+              refreshAnalyticsChartColors();
             }
           }
         };
@@ -848,12 +849,14 @@ export function applyUiTheme(theme) {
   }
 
   if (typeof document !== 'undefined' && document.body) {
+    const changed = document.body.dataset?.theme !== effectiveTheme;
     if (typeof document.body.setAttribute === 'function') {
       document.body.setAttribute('data-theme', effectiveTheme);
     }
     if (document.body.dataset) {
       document.body.dataset.theme = effectiveTheme;
     }
+    if (changed) refreshAnalyticsChartColors();
   }
 
   const select = typeof document !== 'undefined' ? document.getElementById('sTheme') : null;
@@ -1679,9 +1682,9 @@ export function renderCancelledOrders() {
       <div class="cancelled-order-items">${order.items.map(item => {
         const photo = mediaEntriesOf(item).find(entry => entry.kind === 'image')?.url || '';
         return `<button class="cancelled-order-item" type="button" data-open-cancelled="${H(item.id)}">
-          ${photo ? `<img src="${H(photo)}" alt="" loading="lazy">` : '<span class="cancelled-order-placeholder">📦</span>'}
+          <span class="cancelled-order-photo" data-card-media${photo ? '' : ' data-missing-cover'} aria-hidden="true">${photo ? `<img src="${H(photo)}" alt="" loading="lazy">` : ''}</span>
           <span><strong>${H(item.name || '—')}</strong><small>${H(item.releaseDate || '')}</small></span>
-          <b>${eur(toEur(item.priceOriginal || 0, item.currency || 'EUR'))}</b>
+          <b>${wrappedEur(toEur(item.priceOriginal || 0, item.currency || 'EUR'))}</b>
         </button>`;
       }).join('')}</div>
       <footer><span>${t('cancelled.date')}: ${H(date)}</span><button class="btn btn-sm" type="button" data-restore-order="${H(order.orderNumber)}">${t('orders.restore')}</button></footer>
@@ -1960,8 +1963,9 @@ export function renderDetail({ opening = false } = {}) {
     const item = normalizeProductMeta(rawItem);
     const priceEur = toEur(item.priceOriginal || 0, item.currency || 'EUR');
     const firstMedia = mediaEntriesOf(item)[0]?.media || item.imageUrl || item.img || item.videoUrl;
+    const cover = renderMediaTag(firstMedia, 'figure-img rounded-xl object-cover w-full aspect-square border border-white/70', item.name);
     return `<div class="figure-card order-figure-card animate-in liquid-glass-card rounded-2xl p-3.5 transition shadow-sm cursor-pointer" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="figure" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
-  <div class="order-figure-media">${renderMediaTag(firstMedia, 'figure-img rounded-xl object-cover w-full aspect-square border border-white/70', item.name) || '<span aria-hidden="true">◇</span>'}</div>
+  <div class="order-figure-media" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
   <div class="figure-body mt-2.5">
     <div class="figure-name text-slate-900 font-bold text-sm leading-snug">${H(item.name)}</div>
     ${item.store ? `<div class="figure-meta text-slate-500 text-xs mt-1">Магазин: ${H(item.store)}</div>` : ''}
@@ -2514,6 +2518,36 @@ function chartMotionOptions() {
   return {};
 }
 
+function analyticsChartColors() {
+  const style = getComputedStyle(document.body);
+  const color = token => style.getPropertyValue(token).trim();
+  return {
+    label: color('--dock-ink'),
+    grid: color('--line'),
+    paid: color('--green'),
+    unpaid: color('--metric-due')
+  };
+}
+
+function refreshAnalyticsChartColors() {
+  if (appState.currentTab !== 'analytics' || !appState.monthChartInstance || typeof getComputedStyle !== 'function') return;
+  const colors = analyticsChartColors();
+  for (const chart of [appState.storeChartInstance, appState.makerChartInstance]) {
+    if (!chart) continue;
+    chart.options.plugins.legend.labels.color = colors.label;
+    chart.update('none');
+  }
+  const monthly = appState.monthChartInstance;
+  for (const scale of [monthly.options.scales.x, monthly.options.scales.y]) {
+    scale.ticks.color = colors.label;
+    scale.grid.color = colors.grid;
+  }
+  monthly.data.datasets.forEach((dataset, index) => {
+    dataset.backgroundColor = index ? colors.unpaid : colors.paid;
+  });
+  monthly.update('none');
+}
+
 export function renderAnalytics() {
   const orders = getOrders();
   const activeItems = getActiveCollectionItems(state.items);
@@ -2534,22 +2568,23 @@ export function renderAnalytics() {
   const summaryEl = document.getElementById('analyticsSummary');
   if (summaryEl) {
     summaryEl.innerHTML = `
-      <div class="analytics-kpi"><span>Всего</span><strong>${formatDisplayMoneyFromEur(totals.total)}</strong><small>${orders.length} заказов · ${activeItems.length} фигурок</small></div>
-      <div class="analytics-kpi"><span>На полке</span><strong>${received.length}</strong><small>${formatDisplayMoneyFromEur(received.reduce((s, i) => s + getItemTotalEur(i), 0))}</small></div>
+      <div class="analytics-kpi"><span>Всего</span><strong>${wrappedEur(totals.total)}</strong><small>${orders.length} заказов · ${activeItems.length} фигурок</small></div>
+      <div class="analytics-kpi"><span>На полке</span><strong>${received.length}</strong><small>${wrappedEur(received.reduce((s, i) => s + getItemTotalEur(i), 0))}</small></div>
       <div class="analytics-kpi"><span>В пути</span><strong>${inTransit.length}</strong><small>${inTransit.length ? 'ждёт получения' : 'ничего не едет'}</small></div>
-      <div class="analytics-kpi"><span>Осталось</span><strong>${formatDisplayMoneyFromEur(totals.remaining)}</strong><small>${unpaid.length} позиций требуют денег</small></div>
-      <div class="analytics-kpi"><span>Топ магазин</span><strong>${H(topStore?.[0] || '—')}</strong><small>${topStore ? formatDisplayMoneyFromEur(topStore[1]) : 'нет данных'}</small></div>
-      ${importExtraTotal ? `<div class="analytics-kpi"><span>${t('analytics.importExtras')}</span><strong>${formatDisplayMoneyFromEur(importExtraTotal)}</strong><small>${t('analytics.importGrandTotal')}: ${formatDisplayMoneyFromEur(importGrandTotal)}</small></div>` : ''}
+      <div class="analytics-kpi"><span>Осталось</span><strong>${wrappedEur(totals.remaining)}</strong><small>${unpaid.length} позиций требуют денег</small></div>
+      <div class="analytics-kpi"><span>Топ магазин</span><strong>${H(topStore?.[0] || '—')}</strong><small>${topStore ? wrappedEur(topStore[1]) : 'нет данных'}</small></div>
+      ${importExtraTotal ? `<div class="analytics-kpi"><span>${t('analytics.importExtras')}</span><strong>${wrappedEur(importExtraTotal)}</strong><small>${t('analytics.importGrandTotal')}: ${wrappedEur(importGrandTotal)}</small></div>` : ''}
       <div class="analytics-kpi"><span>${t('analytics.baseCurrency', { currency: 'EUR' })}</span><strong>${displayCurrency}</strong><small>${t('analytics.displayCurrency', { currency: displayCurrency })}</small></div>`;
   }
 
   const forecastEl = document.getElementById('analyticsForecast');
   if (forecastEl) {
     const upcoming = activeItems.filter(i => i.status !== 'Получено' && i.releaseDate).sort((a, b) => releaseSortValue(a) - releaseSortValue(b)).slice(0, 6);
-    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${formatDisplayMoneyFromEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
+    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
   }
 
   if (typeof Chart === 'undefined') return;
+  const themeColors = analyticsChartColors();
   const storeData = {}; const makerData = {};
   activeItems.forEach(i => {
     const eur = toEur(i.priceOriginal || 0, i.currency || 'EUR');
@@ -2564,7 +2599,19 @@ export function renderAnalytics() {
     const ctx = document.getElementById(canvasId).getContext('2d');
     const labels = Object.keys(dataObj);
     const data = Object.values(dataObj).map(v => v.toFixed(2));
-    return new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: data, backgroundColor: colorScheme, borderWidth: 0, hoverOffset: 10 }] }, options: { ...chartMotionOptions(), responsive: true, maintainAspectRatio: false, layout: { padding: 0 }, plugins: { legend: { position: 'right', labels: { color: '#edf2f8', boxWidth: 12, padding: 15, font: { size: 11 } } } } } });
+    return new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data, backgroundColor: colorScheme, borderWidth: 0, hoverOffset: 10 }] },
+      options: {
+        ...chartMotionOptions(), responsive: true, maintainAspectRatio: false,
+        onResize(_chart, size) {
+          _chart.options.plugins.legend.position = size.width < 345 ? 'bottom' : 'right';
+        },
+        plugins: {
+          legend: { position: 'right', labels: { color: themeColors.label, boxWidth: 10, padding: 10, font: { size: 11 } } }
+        }
+      }
+    });
   };
   const colors = ['#4ade80', '#67e8f9', '#a78bfa', '#f87171', '#fbbf24', '#818cf8', '#34d399', '#f472b6'];
   appState.storeChartInstance = createChart('storeChart', appState.storeChartInstance, storeData, colors);
@@ -2591,7 +2638,28 @@ export function renderAnalytics() {
 
   if (appState.monthChartInstance) appState.monthChartInstance.destroy();
   const ctxM = document.getElementById('monthChart').getContext('2d');
-  appState.monthChartInstance = new Chart(ctxM, { type: 'bar', data: { labels: MONTH_NAMES, datasets: [{ label: 'Оплачено', data: monthsPaid.map(v => v.toFixed(2)), backgroundColor: '#4ade8088', borderColor: '#4ade80', borderWidth: 1, borderRadius: 6 }, { label: 'Не оплачено', data: monthsUnpaid.map(v => v.toFixed(2)), backgroundColor: '#67e8f988', borderColor: '#67e8f9', borderWidth: 1, borderRadius: 6 }] }, options: { ...chartMotionOptions(), responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: '#8899aa' }, grid: { color: '#ffffff11' } }, y: { stacked: true, ticks: { color: '#8899aa', callback: v => `${v} ${displayCurrency}` }, grid: { color: '#ffffff11' } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ${displayCurrency}` } } } } });
+  const scaleOptions = { stacked: true, grid: { color: themeColors.grid } };
+  appState.monthChartInstance = new Chart(ctxM, {
+    type: 'bar',
+    data: {
+      labels: MONTH_NAMES,
+      datasets: [
+        { label: 'Оплачено', data: monthsPaid.map(v => v.toFixed(2)), backgroundColor: themeColors.paid, borderRadius: 6 },
+        { label: 'Не оплачено', data: monthsUnpaid.map(v => v.toFixed(2)), backgroundColor: themeColors.unpaid, borderRadius: 6 }
+      ]
+    },
+    options: {
+      ...chartMotionOptions(), responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ...scaleOptions, ticks: { color: themeColors.label } },
+        y: { ...scaleOptions, ticks: { color: themeColors.label, callback: v => `${v} ${displayCurrency}` } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ${displayCurrency}` } }
+      }
+    }
+  });
 }
 
 export function payWholeOrder(orderNumber) {
@@ -2764,7 +2832,8 @@ export function updateGalleryColumns() {
   const grid = document.getElementById('galleryGrid');
   const input = document.getElementById('colCount');
   if (!grid?.clientWidth || !input) return;
-  const available = Math.max(1, Math.floor((grid.clientWidth + 10) / 155));
+  const minColumn = matchMedia('(max-width: 640px)').matches ? 128 : 145;
+  const available = Math.max(1, Math.floor((grid.clientWidth + 10) / (minColumn + 10)));
   const count = Math.min(Number(input.value) || 4, available);
   grid.style.setProperty('columns', String(count), 'important');
   const label = document.getElementById('colLabel');
@@ -2826,7 +2895,7 @@ grid.innerHTML = visibleItems.map(item => {
     const mediaTag = renderMediaTag(entry.media, 'gallery-media', item.name)
       .replace(/class="([^"]*gallery-media[^"]*)"/, `class="$1" data-media-url="${H(entry.url)}"`)
       .replace('<video ', entry.kind === 'animation' ? '<video data-gif-like="true" ' : '<video ');
-    return `<div class="gallery-slide ${mediaIdx === 0 ? 'is-active' : ''}" data-slide-index="${mediaIdx}" data-media-url="${H(entry.url)}">${mediaTag}</div>`;
+    return `<div class="gallery-slide ${mediaIdx === 0 ? 'is-active' : ''}" data-slide-index="${mediaIdx}" data-media-url="${H(entry.url)}" data-card-media>${mediaTag}</div>`;
   }).join('');
   const mediaHtml = imgs.length
     ? `<div class="gallery-card-media ${imgs.some(entry => entry.kind === 'video' || entry.kind === 'animation') ? 'has-video' : ''}">
@@ -2834,7 +2903,7 @@ grid.innerHTML = visibleItems.map(item => {
         <button class="icon-action-btn media-open-btn" type="button" title="${t('common.open')}" onclick="event.stopPropagation(); openGalleryCardLightbox(this, 'collection', '${H(item.id)}')">⛶</button>
         ${imgs.length > 1 ? `<span class="gallery-card-count">1/${imgs.length}</span>` : ''}
       </div>`
-    : `<div class="gallery-card-media gallery-card-placeholder"><div>📦</div></div>`;
+    : `<div class="gallery-card-media gallery-card-placeholder" data-card-media data-missing-cover aria-hidden="true"></div>`;
   const meta = [
     item.store,
     item.status,
@@ -2844,7 +2913,7 @@ grid.innerHTML = visibleItems.map(item => {
   return `<div class="gallery-card animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" ${imgs.length > 1 ? `data-gallery-slider="true" data-item-id="${H(item.id)}" data-current-index="0"` : ''} data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="gallery" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
       ${mediaHtml}
       <div class="gallery-card-body">
-        <div class="gallery-card-title">${H(item.name)}</div>
+        <div class="gallery-card-title" title="${H(item.name)}">${H(item.name)}</div>
         ${meta ? `<div class="gallery-card-meta">${meta}</div>` : ''}
         ${imgs.length > 1 ? `<div class="gallery-dots">${imgs.map((_, dotIdx) => `<span class="gallery-dot ${dotIdx === 0 ? 'active' : ''}"></span>`).join('')}</div>` : ''}
       </div>
@@ -4269,21 +4338,20 @@ export function renderShelf() {
   grid.innerHTML = items.map(item => {
     const media = mediaEntriesOf(item);
     const first = media[0];
-    const mediaTag = first ? renderMediaTag(first.media, 'gallery-media', item.name)
+    const mediaTag = first ? renderMediaTag(first.media, first.kind === 'image' ? 'gallery-media zoomable' : 'gallery-media', item.name)
       .replace(/class="([^"]*gallery-media[^"]*)"/, `class="$1" data-media-url="${H(first.url)}"`) : '';
-    const mediaHtml = !first
-      ? `<div class="gallery-placeholder">🖼️</div>`
+    const mediaHtml = !first ? ''
       : first.kind === 'image'
-        ? `<img class="zoomable gallery-media" data-media-url="${H(first.url)}" src="${H(first.url)}" loading="lazy" alt="${H(item.name)}" onerror="this.style.opacity=.1" onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,null,this)">`
+        ? mediaTag.replace('<img ', `<img onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,null,this)" `)
         : `<div class="gallery-video-wrap" data-no-card-open="true">
             ${mediaTag}
             <button class="icon-action-btn media-open-btn" type="button" title="${t('common.open')}" onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,this.closest('.gallery-video-wrap')?.querySelector('video'))">⛶</button>
           </div>`;
     return `
     <div class="gallery-card animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="shelf" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
-      <div class="gallery-img-wrap">
+      <div class="gallery-img-wrap" data-card-media${first ? '' : ' data-missing-cover'}>
         ${mediaHtml}
-        <div class="gallery-overlay"><div class="gallery-name">${H(item.name)}</div><div class="gallery-price">${eur(item.totalPaid)}</div></div>
+        <div class="gallery-overlay"><div class="gallery-name" title="${H(item.name)}">${H(item.name)}</div><div class="gallery-price">${wrappedEur(item.totalPaid)}</div></div>
       </div>
     </div>`;
   }).join('');
@@ -4465,9 +4533,9 @@ export function renderCalendar() {
     let classes = 'calendar-month';
     if (appState.currentCalendarYear === currentYear && m === currentMonth) classes += ' current';
     else if (appState.currentCalendarYear < currentYear || (appState.currentCalendarYear === currentYear && m < currentMonth)) classes += ' past';
-    html += `<div class="${classes}"><div class="month-name"><span>${MONTH_NAMES[m]}</span><span style="font-size:12px;color:var(--muted);font-weight:normal;">${itemsInMonth.length ? itemsInMonth.length + ' шт.' : ''}</span></div><div class="month-items">${itemsInMonth.length ? itemsInMonth.map(item => `<div class="calendar-item" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type === 'collection' ? 'collection' : 'wishlist'}','${H(item.id)}',this)">${item.imageUrl
+    html += `<div class="${classes}"><div class="month-name"><span>${MONTH_NAMES[m]}</span><span style="font-size:12px;color:var(--muted);font-weight:normal;">${itemsInMonth.length ? itemsInMonth.length + ' шт.' : ''}</span></div><div class="month-items">${itemsInMonth.length ? itemsInMonth.map(item => `<div class="calendar-item" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type === 'collection' ? 'collection' : 'wishlist'}','${H(item.id)}',this)"><div class="figure-img" data-card-media${item.imageUrl ? '' : ' data-missing-cover aria-hidden="true"'}>${item.imageUrl
       ? renderClickableMedia(item.imageUrl, 'figure-img', item.name, item.id)
-      : `<div class="figure-img" style="display:flex;align-items:center;justify-content:center;font-size:36px;">📦</div>`}<div class="calendar-item-info"><div class="calendar-item-name">${H(item.name)}</div><div class="calendar-item-type">${item._type === 'collection' ? '📦 В коллекции/Предзаказ' : '⭐ Вишлист'}</div></div></div>`).join('') : '<div style="font-size:12px;color:var(--faint);text-align:center;padding:14px 0;">Нет релизов</div>'}</div></div>`;
+      : ''}</div><div class="calendar-item-info"><div class="calendar-item-name">${H(item.name)}</div><div class="calendar-item-type">${item._type === 'collection' ? '📦 В коллекции/Предзаказ' : '⭐ Вишлист'}</div></div></div>`).join('') : '<div style="font-size:12px;color:var(--faint);text-align:center;padding:14px 0;">Нет релизов</div>'}</div></div>`;
   }
   document.getElementById('calendarGrid').innerHTML = html;
 }
@@ -4766,6 +4834,7 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
     return;
   }
 
+  updateBanner(false);
   if (tab === 'gallery') renderGallery();
   if (tab === 'calendar') renderCalendar();
   if (tab === 'analytics') renderAnalytics();

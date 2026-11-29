@@ -1,6 +1,6 @@
 // js/collection-view.js
 import { state, toEur } from './state.js';
-import { H, eur, calcOrder } from './utils.js';
+import { H, eur, wrappedEur, calcOrder } from './utils.js';
 import { getBadgeClass, isCancelledStatus, getActiveCollectionItems } from './status.js';
 import { t } from './i18n.js';
 import { itemCoverMedia } from './item-media.js';
@@ -218,10 +218,10 @@ export function renderOrderGridCards(orders) {
   return orders.map(order => {
     const c = calcOrder(order);
     const status = orderStatus(order);
-    const thumbs = order.items.slice(0, 4).map(item =>
-      renderOrderCover(item, itemCoverMedia(item), 'order-grid-thumb') ||
-        `<div class="order-grid-thumb order-thumb-placeholder" aria-hidden="true">◇</div>`
-    ).join('');
+    const thumbs = order.items.slice(0, 4).map(item => {
+      const cover = renderOrderCover(item, itemCoverMedia(item), 'order-grid-thumb');
+      return `<span class="order-grid-tile" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</span>`;
+    }).join('');
     const extra = order.items.length > 4 ? `<span class="order-collage-more">+${order.items.length - 4}</span>` : '';
     const orderDate = order.items[0]?.orderDate ? new Date(order.items[0].orderDate).toLocaleDateString('ru') : '—';
     const shipDate = order.items[0]?.shipDate ? new Date(order.items[0].shipDate).toLocaleDateString('ru') : '—';
@@ -230,10 +230,10 @@ export function renderOrderGridCards(orders) {
         <span class="order-cover-status badge ${getBadgeClass(status)}">${H(status)}</span>${extra}
       </div>
       <div class="order-grid-body">
-        <div class="order-grid-name">${H(order.orderName)}</div>
+        <div class="order-grid-name" title="${H(order.orderName)}">${H(order.orderName)}</div>
         <div class="order-grid-meta">${H(order.store || '—')} · #${H(order.orderNumber)}</div>
         <div class="order-grid-meta">${t('spatial.orderFigures', { items: order.items.length })}</div>
-        <span class="order-total">${eur(c.goodsEur)}</span>
+        <span class="order-total">${wrappedEur(c.goodsEur)}</span>
         <div class="order-card-dates">
         <div class="order-grid-meta text-slate-500 text-xs">📅 Заказан: ${orderDate}</div>
         <div class="order-grid-meta text-slate-500 text-xs">🚚 Отправлен: ${shipDate}</div>
@@ -284,10 +284,10 @@ export function renderCollectionHome(param1, param2) {
     </header>
     <dl class="collection-overview">
       <div class="collection-metric liquid-glass-card">
-        <dt>${t('spatial.collectionPaid')}</dt><dd>${eur(totals.paid)}</dd>
+        <dt>${t('spatial.collectionPaid')}</dt><dd>${wrappedEur(totals.paid)}</dd>
       </div>
       <div class="collection-metric collection-metric-due liquid-glass-card">
-        <dt>${t('spatial.collectionDue')}</dt><dd>${eur(totals.remaining)}</dd>
+        <dt>${t('spatial.collectionDue')}</dt><dd>${wrappedEur(totals.remaining)}</dd>
       </div>
       <div class="collection-metric liquid-glass-card">
         <dt>${t('spatial.collectionTransit')}</dt><dd>${statusCounts['В пути']}</dd>
