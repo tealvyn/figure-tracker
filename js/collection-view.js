@@ -1,10 +1,11 @@
 // js/collection-view.js
 import { state, toEur } from './state.js';
 import { H, eur, wrappedEur, calcOrder } from './utils.js';
-import { getBadgeClass, isCancelledStatus, getActiveCollectionItems } from './status.js';
+import { getBadgeClass, isCancelledStatus, isPaidStatus, normalizeStatus, STATUS_KEYS, getActiveCollectionItems } from './status.js';
 import { t } from './i18n.js';
 import { itemCoverMedia } from './item-media.js';
 import { renderMediaTag } from './media-storage.js';
+import { isReceived, receiptProgress } from './order-lifecycle.js';
 
 const MONTH_ROOTS = ['январ', 'феврал', 'март', 'апрел', 'май', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'];
 
@@ -12,9 +13,9 @@ function orderStatus(order) {
   const statuses = getActiveCollectionItems(order.items).map(item => item.status);
   if (!statuses.length && order.items.length) return 'Отменено';
   if (!statuses.length) return 'Не оплачено';
-  if (statuses.every(status => status === 'Получено')) return 'Получено';
+  if (statuses.every(isReceived)) return 'Получено';
   if (statuses.some(status => status === 'В пути')) return 'В пути';
-  if (statuses.every(status => status === 'Полностью оплачено' || status === 'Получено' || status === 'В пути')) return 'Полностью оплачено';
+  if (statuses.every(status => status === 'Полностью оплачено' || isReceived(status) || status === 'В пути')) return 'Полностью оплачено';
   if (statuses.some(status => status === 'Депозит оплачен' || status === 'Полностью оплачено')) return 'Депозит оплачен';
   return 'Не оплачено';
 }
@@ -43,7 +44,8 @@ export function getCollectionTotals(orders = []) {
   // Полные итоги (с доставкой и налогами) — для аналитики
   const totals = { total: 0, paid: 0, tax: 0 };
   // Чистые итоги по товарам (без доставки/налогов) — для основного UI
-  let goodsTotal = 0, paidDeposit = 0, shippingTotal = 0, taxTotal = 0;
+  let goodsTotal = 0, paidDeposit = 0, shippingTotal = 0, taxTotal = 0, remainingGoods = 0;
+  totals.remaining = 0;
 
   orders.forEach(order => {
     order = { ...order, items: getActiveCollectionItems(order.items) };
@@ -55,22 +57,26 @@ export function getCollectionTotals(orders = []) {
     shippingTotal += Number(c.shippingEur);
     taxTotal += Number(c.alv) + Number(c.customs);
     const taxPerItem = order.items.length ? (Number(c.alv) + Number(c.customs)) / order.items.length : 0;
+    let orderPaid = 0;
     order.items.forEach(item => {
       const itemTotal = getItemTotalEur(item);
       const deposit = Number(item.deposit) || 0;
       paidDeposit += deposit;
-      if (item.status === 'Получено') totals.paid += itemTotal + taxPerItem;
-      else if (item.status === 'В пути' || item.status === 'Полностью оплачено') totals.paid += itemTotal + taxPerItem;
-      else if (item.status === 'Депозит оплачен') totals.paid += deposit;
+      if (isPaidStatus(item.status)) {
+        orderPaid += itemTotal + taxPerItem;
+      } else {
+        if (normalizeStatus(item.status) === STATUS_KEYS.DEPOSIT_PAID) orderPaid += deposit;
+        remainingGoods += Math.max(0, itemTotal - deposit);
+      }
     });
+    totals.paid += orderPaid;
+    if (!order.items.every(isItemReceived)) totals.remaining += Math.max(0, c.total - orderPaid);
   });
-  totals.remaining = totals.total - totals.paid;
-
-  // Остаток только за товары (главная цифра в UI)
-  const remainingGoods = Math.max(0, goodsTotal - paidDeposit);
 
   return { ...totals, goodsTotal, paidDeposit, remainingGoods, shippingTotal, taxTotal };
 }
+
+function isItemReceived(item) { return isReceived(item.status); }
 
 export function getStatusCounts(orders = []) {
   const statusCounts = { 'Не оплачено': 0, 'Депозит оплачен': 0, 'Полностью оплачено': 0, 'В пути': 0, 'Получено': 0 };
@@ -204,8 +210,7 @@ export function renderCollectionStatusBar(statusCounts, totalOrders = 0, activeS
     ['Не оплачено', 'badge-unpaid', '⏳ Не оплачено'],
     ['Депозит оплачен', 'badge-deposit', '💳 Депозит'],
     ['Полностью оплачено', 'badge-paid', '✅ Оплачено'],
-    ['В пути', 'badge-paid', '🚚 В пути'],
-    ['Получено', 'badge-received', '📦 Получено']
+    ['В пути', 'badge-paid', '🚚 В пути']
   ];
   return `<div class="status-summary-bar liquid-glass-card rounded-2xl p-3 flex flex-wrap gap-2 items-center mb-4" data-no-swipe>
     <button type="button" class="badge cursor-pointer bg-white/70 hover:bg-white text-slate-800 border border-white/80" aria-pressed="${!activeStatus}" onclick="if(window.resetAllFilters){window.resetAllFilters()}else{appState.filterStatus=null;render()}">${t('common.all')}: ${totalOrders}</button>
@@ -213,11 +218,12 @@ export function renderCollectionStatusBar(statusCounts, totalOrders = 0, activeS
   </div>`;
 }
 
-export function renderOrderGridCards(orders) {
+export function renderOrderGridCards(orders, { archived = false } = {}) {
   if (!orders.length) return `<div class="text-slate-500 py-10 text-center col-span-full">Нет заказов по текущим фильтрам.<br><br><button type="button" class="btn btn-sm" onclick="window.resetAllFilters?.()">Сбросить фильтры</button></div>`;
   return orders.map(order => {
-    const c = calcOrder(order);
+    const c = calcOrder(archived && order.kind === 'received' ? { ...order, items: getActiveCollectionItems(order.items) } : order);
     const status = orderStatus(order);
+    const receipt = receiptProgress(order.items);
     const thumbs = order.items.slice(0, 4).map(item => {
       const cover = renderOrderCover(item, itemCoverMedia(item), 'order-grid-thumb');
       return `<span class="order-grid-tile" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</span>`;
@@ -225,7 +231,7 @@ export function renderOrderGridCards(orders) {
     const extra = order.items.length > 4 ? `<span class="order-collage-more">+${order.items.length - 4}</span>` : '';
     const orderDate = order.items[0]?.orderDate ? new Date(order.items[0].orderDate).toLocaleDateString('ru') : '—';
     const shipDate = order.items[0]?.shipDate ? new Date(order.items[0].shipDate).toLocaleDateString('ru') : '—';
-    return `<button type="button" class="order-grid-card liquid-glass-card" data-shared-type="order" data-shared-source="order-grid" data-shared-id="${H(order.orderNumber)}" onclick="openOrder(this.dataset.sharedId,this)">
+    return `<button type="button" class="order-grid-card liquid-glass-card" data-shared-type="order" data-shared-source="${archived ? 'order-archive' : 'order-grid'}" data-shared-id="${H(order.orderNumber)}" onclick="openOrder(this.dataset.sharedId,this)">
       <div class="order-grid-thumbs" data-thumb-count="${Math.min(order.items.length, 4)}">${thumbs}
         <span class="order-cover-status badge ${getBadgeClass(status)}">${H(status)}</span>${extra}
       </div>
@@ -234,10 +240,12 @@ export function renderOrderGridCards(orders) {
         <div class="order-grid-meta">${H(order.store || '—')} · #${H(order.orderNumber)}</div>
         <div class="order-grid-meta">${t('spatial.orderFigures', { items: order.items.length })}</div>
         <span class="order-total">${wrappedEur(c.goodsEur)}</span>
+        ${!archived && receipt.received && receipt.received < receipt.total ? `<div class="order-grid-meta order-receipt-progress">${t('archive.progress', receipt)}</div>` : ''}
+        ${archived ? `<div class="order-grid-meta">${H(t(order.kind === 'received' ? 'archive.receivedOn' : 'cancelled.date'))} · ${H(order.date ? new Date(order.date).toLocaleDateString() : t('archive.unknownDate'))}</div>` : `
         <div class="order-card-dates">
         <div class="order-grid-meta text-slate-500 text-xs">📅 Заказан: ${orderDate}</div>
         <div class="order-grid-meta text-slate-500 text-xs">🚚 Отправлен: ${shipDate}</div>
-        </div>
+        </div>`}
       </div>
     </button>`;
   }).join('');
@@ -270,7 +278,7 @@ export function renderCollectionHome(param1, param2) {
   const entityTasks = collectEntityTasks();
   const actionList = `${renderDashboardTaskRows(entityTasks)}${renderMiniOrderRows(actionOrders, 'Нет срочных оплат')}`;
   const releaseItems = getActiveCollectionItems(state.items)
-    .filter(item => item.status !== 'Получено' && item.releaseDate)
+    .filter(item => !isReceived(item.status) && item.releaseDate)
     .sort((a, b) => releaseSortValue(a) - releaseSortValue(b));
   const inWork = statusCounts['Не оплачено'] + statusCounts['Депозит оплачен'] + statusCounts['В пути'];
 

@@ -215,12 +215,10 @@ export function renderWishlist() {
   }
   grid.innerHTML = wishes.map(w => {
     const wish = normalizeProductMeta(w);
-    const coverEntry = itemMediaEntries(wish)[0];
-    const coverUrl = coverEntry?.url || wish.imageUrl || wish.videoUrl || '';
-    const coverMedia = coverEntry?.media || coverUrl;
+    const cover = renderMediaTag(itemMediaEntries(wish)[0]?.media, 'wish-img', wish.name);
     const priceEur = toEur(wish.priceOriginal || 0, wish.currency || 'EUR');
     return `<div class="wish-card animate-in liquid-glass-card rounded-2xl overflow-hidden p-3.5" data-motion-card="${H(wish.id)}" data-shared-type="wishlist" data-shared-id="${H(wish.id)}" data-shared-source="wishlist" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}',this)">
-      <div class="wish-img" data-card-media${coverUrl ? '' : ' data-missing-cover aria-hidden="true"'}>${renderMediaTag(coverMedia, 'wish-img', wish.name)}</div>
+      <div class="wish-img" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
       <div class="wish-body">
         <div class="wish-name" title="${H(wish.name)}">${H(wish.name)}</div>
         ${wish.store ? `<div class="wish-meta">${H(wish.store)}</div>` : ''}

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'figure-tracker-v46-mobile-layout';
+const CACHE_VERSION = 'figure-tracker-v47-order-archive';
 const EVENT_ARTWORK = Object.entries({
   halloween: ['north', 'web', 'motion'],
   christmas: ['north', 'motion'],
@@ -51,6 +51,7 @@ const APP_SHELL = [
   './js/state.js',
   './js/status.js',
   './js/order-cancellation.js',
+  './js/order-lifecycle.js',
   './js/ui.js',
   './js/utils.js',
   './js/wishlist-view.js',

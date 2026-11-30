@@ -1,10 +1,14 @@
 import { addSystemHistoryComment } from './state.js';
-import { isCancelledStatus } from './status.js';
+import { isCancelledStatus, isReceivedStatus } from './status.js';
+
+export function canCancelOrderItem(item) {
+  return !isCancelledStatus(item.status) && !isReceivedStatus(item.status);
+}
 
 export function cancelOrderItems(items, orderNumber, historyText, now = Date.now()) {
   let changed = 0;
   for (const item of items) {
-    if (String(item.orderNumber || 'no-order') !== String(orderNumber) || isCancelledStatus(item.status)) continue;
+    if (String(item.orderNumber || 'no-order') !== String(orderNumber) || !canCancelOrderItem(item)) continue;
     item.statusBeforeCancellation = item.status || 'Не оплачено';
     item.cancelledAt = now;
     item.status = 'Отменено';

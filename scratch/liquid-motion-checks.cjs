@@ -24,6 +24,11 @@ async function motionChecks({ check, page, browser, url }) {
             switchTab(glass === 'clear' ? 'settings' : 'cancelled');
           }, { width, theme, glass });
           await page.waitForFunction(indicatorSettled);
+          await page.waitForFunction(() => {
+            const active = innerWidth <= 1024 && document.querySelector('#dockMore.active') ||
+              document.querySelector('#appSidebar .nav-tab.active');
+            return active && getComputedStyle(active).backgroundColor === 'rgba(0, 0, 0, 0)';
+          });
           const layout = await page.evaluate(() => ({
             width: document.documentElement.scrollWidth,
             viewport: innerWidth,
@@ -178,11 +183,10 @@ async function motionChecks({ check, page, browser, url }) {
     });
     await page.waitForFunction(() => [...document.querySelectorAll('.background-frame')].some(el =>
       getComputedStyle(el).opacity === '1' && el.style.backgroundImage.includes('icon-16.png')));
-    await page.route('**/icons/motion-invalid.png', route => route.fulfill({ contentType: 'image/png', body: 'invalid' }));
-    await page.evaluate(() => apply('/icons/motion-invalid.png'));
+    await page.evaluate(() => apply('data:image/png;base64,AA=='));
     assert(await page.evaluate(() => [...document.querySelectorAll('.background-frame')].some(el =>
       getComputedStyle(el).opacity === '1' && el.style.backgroundImage.includes('icon-16.png'))));
-    await page.unroute('**/icons/motion-invalid.png');
+    await page.evaluate(() => apply('/icons/icon-16.png'));
   });
 
   await check('Motion modes and live reduced motion settle active transitions', async () => {

@@ -20,7 +20,7 @@ module.exports = async function orderTransitionChecks({ check, browser, url }) {
           const images = ['/icons/icon-512.png', '/icons/maskable-512.png'];
           const item = (id, number, image = images[0]) => ({
             id, orderNumber: number, orderName: 'Snow Order ' + number, name: 'Figure ' + id,
-            status: 'Получено', store: 'Good Smile', priceOriginal: 125, currency: 'EUR', imageUrl: image, imageUrls: [image]
+            status: 'Депозит оплачен', store: 'Good Smile', priceOriginal: 125, currency: 'EUR', imageUrl: image, imageUrls: [image]
           });
           state.items = [item('first', 'MAIN'), ...(multiple ? [item('second', 'MAIN', images[1])] : []),
             ...Array.from({ length: 8 }, (_, i) => item('other-' + i, 'OTHER-' + i))];

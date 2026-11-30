@@ -2,19 +2,20 @@
 import { state, appState, persist, schedulePersist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, addSystemHistoryComment, getCountryProfile, getCountryProfileId, getDefaultCurrency, getDefaultRegion, getDefaultShipMethod, getDisplayCurrency, getProfileRegions, getProfileShippingMethods, getRegionalRules, getRegionalRuleProfile } from './state.js';
 import { H, eur, wrappedEur, fromEur, toBaseEur, calcAmiAmiShipping, calcOrder, SCALE_WEIGHTS, calculateImportEstimate, uuid } from './utils.js';
 import * as API from './api.js';
-import { applyI18n, t } from './i18n.js';
+import { applyI18n, getLang, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
 import { grabFromClipboard } from './clipboard-import.js';
 import { toast as notifyToast } from './notifications.js';
-import { getBadgeClass, normalizeStatus, isCancelledStatus, getActiveCollectionItems } from './status.js';
-import { cancelOrderItems, restoreOrderItems } from './order-cancellation.js';
+import { getBadgeClass, normalizeStatus, isCancelledStatus, isPaidStatus, getActiveCollectionItems } from './status.js';
+import { cancelOrderItems, canCancelOrderItem, restoreOrderItems } from './order-cancellation.js';
+import { completionDate, groupOrders, isReceived, orderLifecycle, orderNumberOf, receiptProgress, receiveItems, RECEIPT_CORRECTIONS, setReceiptMetadata, undoReceipt } from './order-lifecycle.js';
 import { refreshProductBackground } from './app-background.js';
 import * as WishlistView from './wishlist-view.js';
 import {
   animateMotion, cancelMotion, getMotionQuality, isMotionVisible, onMotionChange, revealCards, scheduleMotionFrame,
   setMotionVisible, switchMotionPane
 } from './animations.js';
-import { syncLiquidNavigation } from './liquid-glass.js';
+import { syncArchiveIndicator, syncLiquidNavigation } from './liquid-glass.js';
 import { bindDetailDrag, bindLightboxDrag, initPointerGestures } from './gestures.js';
 import { closeDockMore, syncWorkspaceNavigation } from './spatial-navigation.js';
 import {
@@ -27,12 +28,12 @@ import {
   getStatusCounts,
   releaseSortValue,
   renderCollectionHome,
-  renderCollectionStatusBar
+  renderCollectionStatusBar, renderOrderGridCards
 } from './collection-view.js';
 import { addImportedMedia, mediaManager } from './media-manager.js';
-import { itemMediaEntries as mediaEntriesOf, itemMediaFields, splitMediaUrls } from './item-media.js';
+import { itemMediaEntries as mediaEntriesOf, itemCoverMedia, itemMediaFields, splitMediaUrls } from './item-media.js';
 import { refreshEventTheme, stopEventThemePreview } from './event-themes.js';
-import { renderMediaTag, getMediaKind, getImageUrl, getMediaUrl, isTelegramFileUrl, extractTelegramFileId, isDriveUrl, extractDriveFileId, getDriveDirectImageUrl, getDriveThumbnailUrl, getDriveVideoPreviewUrl, refreshTelegramMediaUrl } from './media-storage.js';
+import { renderMediaTag, getMediaKind, getImageUrl, getMediaUrl, isTelegramFileUrl, extractTelegramFileId, isDriveUrl, extractDriveFileId, getDriveDirectImageUrl, getDriveThumbnailUrl, getDriveVideoPreviewUrl, getCachedImageDataUrl, refreshTelegramMediaUrl } from './media-storage.js';
 import { buildSearchText, formatReleaseDate, mergeTags, normalizeProductMeta, renderProductMetaBadges, renderProductMetaRows, tagKey } from './product-meta.js';
 
 const GALLERY_PAGE_SIZE = 120;
@@ -44,7 +45,9 @@ const renderQueue = new Map();
 let renderScheduled = false;
 let detailSharedOrigin;
 let orderSharedOrigin;
+let archiveOrderScroll;
 let collectionMarkup;
+let archiveKind = 'received';
 const shelfChartMarkup = new WeakMap();
 let lightboxSharedOrigin;
 let lightboxVideoOrigin;
@@ -533,13 +536,13 @@ export function closeTopHistoryLayer() {
     return true;
   }
   if (closeWorkspacePopup()) return true;
+  if (appState.selectedOrder && ['collection', 'cancelled'].includes(appState.currentTab)) {
+    backToOrders();
+    return true;
+  }
   if (STANDALONE_TABS.has(appState.currentTab)) {
     appState.standaloneTabHistory = false;
     switchTab('collection');
-    return true;
-  }
-  if (appState.currentTab === 'collection' && appState.selectedOrder) {
-    backToOrders();
     return true;
   }
   return false;
@@ -577,214 +580,59 @@ function findTelegramFileIdByElementOrUrl(el, url) {
   return '';
 }
 
-function updateTelegramMediaInState(fileId, freshUrl, sourceMedia = {}) {
-  if (!fileId || !freshUrl) return false;
-  let changed = false;
-  const allItems = [...(state.items || []), ...(state.wishlist || [])];
-
-  for (const item of allItems) {
-    const mediaList = Array.isArray(item.media) ? item.media : [];
-    let isCoverMatch = false;
-    for (const media of mediaList) {
-      if (media?.provider === 'telegram' && (media.fileId === fileId || (media.url && media.url.includes(fileId)))) {
-        media.url = freshUrl;
-        media.src = freshUrl;
-        const mediaType = String(media.mediaType || sourceMedia.mediaType || '').toLowerCase();
-        const mimeType = String(media.mimeType || sourceMedia.mimeType || '').toLowerCase();
-        if (mediaType === 'video' || mediaType === 'animation' || mimeType.startsWith('video/')) {
-          media.videoUrl = freshUrl;
-          delete media.imageUrl;
-        } else {
-          media.imageUrl = freshUrl;
-          delete media.videoUrl;
-        }
-        media.refreshedAt = new Date().toISOString();
-        changed = true;
-        if (mediaList[0] === media) isCoverMatch = true;
-      }
-    }
-    if (!item.mediaOrdered && (isCoverMatch || (item.imageUrl && item.imageUrl.includes(fileId)))) {
-      item.imageUrl = freshUrl;
-      item.img = freshUrl;
-      changed = true;
-    }
-  }
-
-  return changed;
-}
+const mediaFallbacks = new WeakMap();
 
 export async function handleMediaLoadError(el) {
-  if (!el) return;
-  const draft = Boolean(el.closest?.('[data-draft-media]'));
-
-  const currentSrc = el.currentSrc || el.src || '';
-  const provider = el.dataset?.provider || (isDriveUrl(currentSrc) ? 'drive' : (isTelegramFileUrl(currentSrc) ? 'telegram' : ''));
-  let fileId = el.dataset?.fileId || '';
-
-  if (!fileId && provider === 'drive') {
-    fileId = extractDriveFileId(currentSrc);
-  }
-  if (!fileId && provider === 'telegram') {
-    fileId = extractTelegramFileId(currentSrc) || findTelegramFileIdByElementOrUrl(el, currentSrc);
-  }
-
-  if (provider === 'drive' && fileId) {
-    const isVideo = el.tagName === 'VIDEO' || el.dataset?.mediaType === 'video';
-    if (!isVideo) {
-      const fallbackUrl = getDriveThumbnailUrl(fileId, 1600);
-      if (el.src !== fallbackUrl) {
-        el.src = fallbackUrl;
-        el.style.opacity = '1';
-        return;
-      }
-    }
-  }
-
-  if (provider !== 'telegram' || !fileId) {
-    el.style.opacity = '.35';
+  if (!el || mediaFallbacks.has(el)) return;
+  const currentSrc = el.getAttribute?.('src') || el.currentSrc || el.src || '';
+  const provider = el.dataset?.provider || (isDriveUrl(currentSrc) ? 'drive' : isTelegramFileUrl(currentSrc) ? 'telegram' : '');
+  if (!['drive', 'telegram'].includes(provider)) {
+    if (el.style) el.style.opacity = '.35';
     return;
   }
-
-  if (el.dataset.refreshing === '1') return;
-  el.dataset.refreshing = '1';
-
+  let fileId;
   try {
-    const tempMedia = {
-      provider: 'telegram',
-      fileId,
-      mediaType: el.dataset?.mediaType || (el.tagName === 'VIDEO' ? 'video' : 'photo')
-    };
-    const tgSettings = getTelegramSettings();
-    if (!tgSettings?.tgBotToken) throw new Error('Telegram bot token not configured');
+    fileId = el.dataset?.fileId || (provider === 'drive' ? extractDriveFileId(currentSrc) : findTelegramFileIdByElementOrUrl(el, currentSrc));
+  } catch { return; }
+  if (!fileId) return;
 
-    const freshUrl = await refreshTelegramMediaUrl(tempMedia, tgSettings.tgBotToken);
-    if (!freshUrl) throw new Error('empty fresh Telegram URL');
-
+  const retry = (async () => {
+    const isImage = el.tagName === 'IMG';
+    const key = provider === 'drive' ? `drive:${fileId}` : fileId;
+    let source = isImage ? await getCachedImageDataUrl(key) : '';
+    if (!source && provider === 'drive' && isImage) source = getDriveThumbnailUrl(fileId, 1600);
+    if (!source && provider === 'telegram') {
+      source = await refreshTelegramMediaUrl({ provider, fileId, mediaType: el.dataset?.mediaType }, getTelegramSettings().tgBotToken);
+    }
+    if (!source || source === currentSrc || el.isConnected === false ||
+        (el.getAttribute?.('src') || el.currentSrc || el.src || '') !== currentSrc) return;
+    el.src = source;
     if (el.tagName === 'VIDEO') {
-      el.src = freshUrl;
-      el.querySelectorAll('source').forEach(source => { source.src = freshUrl; });
-      try {
-        el.load();
-      } catch (e) {
-        console.warn('[handleMediaLoadError] video.load() failed:', e);
-      }
-    } else {
-      el.src = freshUrl;
+      el.querySelectorAll('source').forEach(node => { node.src = source; });
+      el.load();
     }
-
-    if (!draft && updateTelegramMediaInState(fileId, freshUrl, tempMedia)) {
-      persist();
-    }
-    el.style.opacity = '1';
-  } catch (error) {
-    console.warn('[handleMediaLoadError]', error);
-    el.style.opacity = '.35';
-  } finally {
-    el.dataset.refreshing = '0';
-  }
+  })();
+  mediaFallbacks.set(el, retry);
+  try { await retry; } catch (error) { console.warn('[media fallback]', error); }
 }
 
-if (typeof window !== 'undefined') {
-  window.handleMediaLoadError = handleMediaLoadError;
-}
+if (typeof window !== 'undefined') window.handleMediaLoadError = handleMediaLoadError;
 
 export async function hydrateTelegramMedia(root = document) {
-  if (!root) root = document;
-
+  if (!root) return;
   const selector = 'video, img, iframe';
-  const candidates = [];
-  if (root.matches?.(selector)) {
-    candidates.push(root);
-  }
-  if (root.querySelectorAll) {
-    candidates.push(...root.querySelectorAll(selector));
-  }
-
-  const tgElements = candidates.filter(el => {
-    if (el.closest?.('.media-manager')) return false;
-    const provider = el.dataset?.provider;
-    const src = el.getAttribute('src') || el.currentSrc || el.src || '';
-    const sourceSrc = el.querySelector?.('source')?.getAttribute('src') || '';
-    return provider === 'telegram' ||
-      src.startsWith('tg://') ||
-      src.startsWith('telegram:') ||
-      src.includes('api.telegram.org/file/bot') ||
-      sourceSrc.startsWith('tg://') ||
-      sourceSrc.startsWith('telegram:') ||
-      sourceSrc.includes('api.telegram.org/file/bot');
-  });
-
-  const tgSettings = getTelegramSettings();
-  const token = tgSettings?.tgBotToken;
-
-  tgElements.forEach(el => {
-    if (!el.getAttribute('onerror') && !el.dataset.errorBound) {
+  const candidates = root.matches?.(selector) ? [root] : [...(root.querySelectorAll?.(selector) || [])];
+  await Promise.all(candidates.map(el => {
+    if (el.closest?.('.media-manager')) return;
+    const source = el.getAttribute('src') || el.currentSrc || el.src || el.querySelector?.('source')?.getAttribute('src') || '';
+    if (el.dataset?.provider !== 'telegram' && !isTelegramFileUrl(source)) return;
+    if (!el.dataset.errorBound && !el.getAttribute('onerror') && !el.onerror) {
       el.dataset.errorBound = 'true';
       el.addEventListener('error', () => handleMediaLoadError(el), { once: true });
     }
-  });
-
-  const refreshPromises = tgElements.map(async (el) => {
-    const draft = Boolean(el.closest?.('[data-draft-media]'));
-    const rawSrc = el.getAttribute('src') || el.currentSrc || el.src || el.querySelector?.('source')?.getAttribute('src') || '';
-    const isSchemeUrl = rawSrc.startsWith('tg://') || rawSrc.startsWith('telegram:');
-    const isVideoFailed = el.tagName === 'VIDEO' && Boolean(el.error);
-    const isImgFailed = el.tagName === 'IMG' && Boolean(el.complete && el.naturalWidth === 0 && rawSrc);
-
-    if (isSchemeUrl || isVideoFailed || isImgFailed) {
-      if (!token) return;
-      if (el.dataset.refreshing === '1') return;
-      el.dataset.refreshing = '1';
-
-      try {
-        const fileId = el.dataset?.fileId || extractTelegramFileId(rawSrc) || findTelegramFileIdByElementOrUrl(el, rawSrc);
-        if (!fileId) return;
-
-        const mediaType = el.dataset?.mediaType || (el.tagName === 'VIDEO' ? 'video' : 'photo');
-        const tempMedia = {
-          provider: 'telegram',
-          fileId,
-          mediaType
-        };
-
-        const freshUrl = await refreshTelegramMediaUrl(tempMedia, token);
-        if (!freshUrl) return;
-
-        if (el.tagName === 'VIDEO') {
-          el.src = freshUrl;
-          el.querySelectorAll('source').forEach(source => { source.src = freshUrl; });
-          try {
-            el.load();
-          } catch (e) {
-            console.warn('[hydrateTelegramMedia] video.load() failed:', e);
-          }
-        } else {
-          el.src = freshUrl;
-        }
-
-        el.dataset.provider = 'telegram';
-        el.dataset.fileId = fileId;
-        el.dataset.mediaType = mediaType;
-        el.style.opacity = '1';
-
-        if (!draft && updateTelegramMediaInState(fileId, freshUrl, tempMedia)) {
-          persist();
-        }
-      } catch (err) {
-        console.warn('[hydrateTelegramMedia]', err);
-      } finally {
-        el.dataset.refreshing = '0';
-      }
-    }
-  });
-
-  await Promise.allSettled(refreshPromises);
-
-  ensurePreviewVideoControls(root);
-}
-
-if (typeof window !== 'undefined') {
-  window.hydrateTelegramMedia = hydrateTelegramMedia;
+    const failed = el.tagName === 'VIDEO' ? el.error : el.complete && !el.naturalWidth;
+    if (source && (failed || /^(?:tg:\/\/|telegram:)/i.test(source))) return handleMediaLoadError(el);
+  }));
 }
 
 export function scheduleRender(name, fn) {
@@ -1115,12 +963,6 @@ function highlightSearchMatch(text, query) {
   return H(source).replace(new RegExp(`(${escaped})`, 'ig'), '<mark>$1</mark>');
 }
 
-function globalSearchThumb(item) {
-  const entry = mediaEntriesOf(item)[0];
-  if (entry && entry.kind !== 'video') return entry.url;
-  return getImageUrl(item?.imageUrl || item?.img || item?.thumbUrl || '');
-}
-
 function getGlobalSearchResults(query = getGlobalSearchQuery()) {
   const q = String(query || '').trim().toLowerCase();
   if (q.length < 2) return [];
@@ -1167,14 +1009,14 @@ export function renderGlobalSearchResults() {
   box.innerHTML = results.map((result, index) => {
     const item = result.item || {};
     const isWish = result.type === 'wishlist';
-    const thumb = globalSearchThumb(item);
+    const thumb = renderMediaTag(itemCoverMedia(item), 'global-search-result-img');
     const badge = isWish ? t('globalSearch.wishlist') : t('globalSearch.collection');
     const meta = isWish
       ? [item.priority, item.manufacturer, item.store].filter(Boolean).join(' · ')
       : [item.orderNumber || item.orderName, item.status, item.store].filter(Boolean).join(' · ');
     const context = result.context;
     return `<button class="global-search-result${index === 0 ? ' active' : ''}" type="button" data-result-index="${index}" data-shared-type="${result.type}" data-shared-id="${H(item.id)}" data-shared-source="search">
-      ${thumb ? `<img class="global-search-result-img" src="${H(thumb)}" alt="" loading="lazy" onerror="this.style.opacity='.2'">` : `<span class="global-search-result-img"></span>`}
+      <span class="global-search-result-img" data-card-media${thumb ? '' : ' data-missing-cover'}>${thumb}</span>
       <span class="global-search-result-body">
         <span class="global-search-result-badge">${badge}</span>
         <span class="global-search-result-name">${highlightSearchMatch(item.name || '—', query)}</span>
@@ -1565,17 +1407,11 @@ export function parseItemOrderDate(item) {
 }
 
 export function getOrders({ cancelled = false } = {}) {
-  const map = {};
-  for (const item of state.items) {
-    if (isCancelledStatus(item.status) !== cancelled) continue;
-    const k = item.orderNumber || 'no-order';
-    if (!map[k]) map[k] = { orderNumber: k, orderName: item.orderName || k, store: item.store, region: item.region, items: [] };
-    if (item.orderName) map[k].orderName = item.orderName;
-    map[k].items.push(item);
-  }
+  const orders = cancelled ? groupOrders(state.items).filter(order => orderLifecycle(order.items) === 'cancelled')
+    : groupOrders(getActiveCollectionItems(state.items));
 
   const sort = state.sort || document.getElementById('sortSelect')?.value || 'release-desc';
-  return Object.values(map).sort((a, b) => {
+  return orders.sort((a, b) => {
     // 1. Release date sorting
     if (sort === 'release-desc' || sort === 'release-asc') {
       const datesA = a.items.map(parseItemReleaseDate).filter(d => d != null);
@@ -1625,7 +1461,7 @@ export function getOrders({ cancelled = false } = {}) {
 export function orderStatus(order) {
   const s = order.items.filter(i => !isCancelledStatus(i.status)).map(i => i.status);
   if (!s.length && order.items.length) return 'Отменено';
-  if (s.every(x => x === 'Получено')) return 'Получено';
+  if (s.every(isReceived)) return 'Получено';
   if (s.some(x => x === 'В пути')) return 'В пути';
   if (s.every(x => x === 'Полностью оплачено' || x === 'Получено' || x === 'В пути')) return 'Полностью оплачено';
   if (s.some(x => x === 'Депозит оплачен' || x === 'Полностью оплачено')) return 'Депозит оплачен';
@@ -1636,60 +1472,136 @@ export function orderStatusKey(order) {
   return normalizeStatus(orderStatus(order));
 }
 
+function getActiveOrders() {
+  return getOrders().filter(order => orderLifecycle(order.items) === 'active');
+}
+
 export function cancelOrder(orderNumber) {
-  const affected = state.items.filter(item => String(item.orderNumber || 'no-order') === String(orderNumber) && !isCancelledStatus(item.status));
-  if (!affected.length) return;
-  if (!confirm(t('orders.confirmCancel', { number: orderNumber, count: affected.length }))) return;
-  if (!cancelOrderItems(state.items, String(orderNumber), t('orders.historyCancelled'))) return;
+  const items = state.items.filter(item => orderNumberOf(item) === String(orderNumber));
+  const count = items.filter(canCancelOrderItem).length;
+  if (!count || !confirm(t('orders.confirmCancel', { number: orderNumber, count }))) return;
+  const hasReceipts = items.some(item => isReceived(item.status));
+  if (!cancelOrderItems(items, orderNumber, t(hasReceipts ? 'archive.pendingCancelled' : 'orders.historyCancelled'))) return;
   if (appState.entityDetail) closeModal();
-  appState.selectedOrder = null;
+  if (appState.selectedOrder) discardOrderScreen();
+  archiveKind = orderLifecycle(items);
   persist();
   checkReleaseReminders();
   renderAll();
   switchTab('cancelled');
-  toast(t('orders.cancelledToast'));
+  toast(t(archiveKind === 'received' ? 'archive.pendingCancelled' : 'orders.cancelledToast'));
 }
 
 export function restoreCancelledOrder(orderNumber) {
   if (!restoreOrderItems(state.items, String(orderNumber), t('orders.historyRestored'))) return;
   if (appState.entityDetail) closeModal();
+  if (appState.currentTab === 'cancelled' && appState.selectedOrder === orderNumber) discardOrderScreen();
   persist();
   checkReleaseReminders();
   renderAll();
   toast(t('orders.restoredToast'));
 }
 
+function archivedOrders() {
+  return groupOrders(state.items).flatMap(order => {
+    const kind = orderLifecycle(order.items);
+    if (kind === 'active') return [];
+    const date = completionDate(order.items, kind);
+    const cancelled = order.items.filter(item => isCancelledStatus(item.status));
+    const cancelledDate = completionDate(cancelled, 'cancelled');
+    const completedAt = kind === 'received' && cancelled.length ? (date && cancelledDate && Math.max(date, cancelledDate)) : date;
+    return [{ ...order, kind, date, completedAt }];
+  });
+}
+
+export function selectArchiveKind(kind) {
+  if (!['received', 'cancelled'].includes(kind) || kind === archiveKind) return;
+  archiveKind = kind;
+  renderCancelledOrders();
+  document.getElementById('cancelledPane')?.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 export function renderCancelledOrders() {
   const grid = document.getElementById('cancelledOrdersGrid');
   if (!grid) return;
-  const orders = getOrders({ cancelled: true }).sort((a, b) => (
-    Math.max(0, ...b.items.map(item => Number(item.cancelledAt) || 0)) - Math.max(0, ...a.items.map(item => Number(item.cancelledAt) || 0))
-  ));
+  const orders = archivedOrders();
+  const current = orders.filter(order => order.kind === archiveKind);
   const badge = document.getElementById('cancelledCount');
   if (badge) {
     badge.hidden = !orders.length;
     if (badge.textContent !== String(orders.length)) badge.textContent = String(orders.length);
   }
+  document.querySelectorAll('#archiveSegments [data-archive-kind]').forEach(button => {
+    const active = button.dataset.archiveKind === archiveKind;
+    button.setAttribute('aria-pressed', String(active));
+    const count = button.querySelector('[data-archive-count]');
+    const number = orders.filter(order => order.kind === button.dataset.archiveKind).length;
+    if (count.textContent !== String(number)) count.textContent = String(number);
+  });
+  syncArchiveIndicator();
   const summary = document.getElementById('cancelledSummary');
-  if (summary) summary.textContent = t('cancelled.summary', { orders: orders.length, items: orders.reduce((sum, order) => sum + order.items.length, 0) });
+  if (summary) summary.textContent = t('cancelled.summary', { orders: current.length, items: current.reduce((sum, order) => sum + order.items.length, 0) });
   const query = String(document.getElementById('cancelledSearch')?.value || '').trim();
-  const visible = orders.filter(order => order.items.some(item => matchesGlobalSearch(item, query)));
-  grid.innerHTML = visible.length ? visible.map(order => {
-    const cancelledAt = Math.max(0, ...order.items.map(item => Number(item.cancelledAt) || 0));
-    const date = cancelledAt ? new Date(cancelledAt).toLocaleDateString(document.documentElement.lang || 'ru') : '—';
-    return `<article class="cancelled-order liquid-glass-card">
-      <header class="cancelled-order-head"><div><h3>${H(order.orderName)}</h3><p>#${H(order.orderNumber)} · ${H(order.store || '—')}</p></div><span class="badge badge-cancelled">${t('status.cancelled')}</span></header>
-      <div class="cancelled-order-items">${order.items.map(item => {
-        const photo = mediaEntriesOf(item).find(entry => entry.kind === 'image')?.url || '';
-        return `<button class="cancelled-order-item" type="button" data-open-cancelled="${H(item.id)}">
-          <span class="cancelled-order-photo" data-card-media${photo ? '' : ' data-missing-cover'} aria-hidden="true">${photo ? `<img src="${H(photo)}" alt="" loading="lazy">` : ''}</span>
-          <span><strong>${H(item.name || '—')}</strong><small>${H(item.releaseDate || '')}</small></span>
-          <b>${wrappedEur(toEur(item.priceOriginal || 0, item.currency || 'EUR'))}</b>
-        </button>`;
-      }).join('')}</div>
-      <footer><span>${t('cancelled.date')}: ${H(date)}</span><button class="btn btn-sm" type="button" data-restore-order="${H(order.orderNumber)}">${t('orders.restore')}</button></footer>
-    </article>`;
-  }).join('') : `<div class="cancelled-empty">${t(query ? 'cancelled.noResults' : 'cancelled.empty')}</div>`;
+  const store = document.getElementById('archiveStore');
+  if (store) {
+    const names = [...new Set(current.map(order => order.store).filter(Boolean))].sort();
+    const key = JSON.stringify([getLang(), names]);
+    if (store.optionsKey !== key) {
+      const value = store.value;
+      setSelectOptions(store, [{ value: '', label: t('common.allStores') }, ...names.map(name => ({ value: name, label: name }))],
+        names.includes(value) ? value : '');
+      store.optionsKey = key;
+    }
+  }
+  const oldest = document.getElementById('archiveSort')?.value === 'oldest';
+  const visible = current.filter(order => (!store?.value || order.store === store.value) &&
+    (matchesGlobalSearch(order, query) || order.items.some(item => matchesGlobalSearch(item, query))))
+    .sort((a, b) => Number(!a.completedAt) - Number(!b.completedAt) ||
+      (oldest ? a.completedAt - b.completedAt : b.completedAt - a.completedAt));
+  const markup = visible.length ? visible.map(order => `<article class="archive-order">
+    ${renderOrderGridCards([order], { archived: true })}
+    ${order.kind === 'cancelled' ? `<button class="btn btn-sm" type="button" data-restore-order="${H(order.orderNumber)}">${t('orders.restore')}</button>` : ''}
+    </article>`).join('') : `<div class="cancelled-empty">${t(query || store?.value ? 'cancelled.noResults' : archiveKind === 'received' ? 'archive.receivedEmpty' : 'cancelled.empty')}</div>`;
+  if (grid.archiveMarkup !== markup) {
+    grid.innerHTML = markup;
+    grid.archiveMarkup = markup;
+    hydrateTelegramMedia(grid);
+  }
+}
+
+function archiveActions(order) {
+  const legacy = order.items.some(item => isReceived(item.status) &&
+    (!item.statusBeforeReceipt || !RECEIPT_CORRECTIONS.some(value => normalizeStatus(value) === normalizeStatus(item.statusBeforeReceipt))));
+  return `<div class="detail-actions archive-actions" data-material="liquid">
+    ${order.kind === 'cancelled' ? `<button type="button" class="btn" data-restore-order="${H(order.orderNumber)}">${t('orders.restore')}</button>` : `
+      ${legacy ? `<label>${t('archive.previousStatus')} <select id="receiptCorrectionStatus">${RECEIPT_CORRECTIONS.map(value =>
+        `<option value="${H(value)}">${H(value)}</option>`).join('')}</select></label>` : ''}
+      <button type="button" class="btn" data-correct-receipt="${H(order.orderNumber)}">${t('archive.correctReceipt')}</button>`}
+    <button type="button" class="btn btn-danger" data-delete-archived-order="${H(order.orderNumber)}">${t('archive.deleteOrder')}</button>
+  </div>`;
+}
+
+export function correctOrderReceipt(orderNumber, fallback) {
+  const order = archivedOrders().find(entry => entry.orderNumber === orderNumber && entry.kind === 'received');
+  if (!order || !RECEIPT_CORRECTIONS.includes(fallback) ||
+      !confirm(t('archive.confirmReceipt', { number: orderNumber, status: fallback }))) return;
+  if (!undoReceipt(order.items, fallback, t('archive.receiptCorrected'))) return;
+  if (appState.entityDetail) closeModal();
+  if (appState.selectedOrder === orderNumber) discardOrderScreen();
+  persist();
+  checkReleaseReminders();
+  renderAll();
+}
+
+export function deleteArchivedOrder(orderNumber) {
+  if (!archivedOrders().some(order => order.orderNumber === orderNumber) ||
+      !confirm(t('archive.confirmDelete', { number: orderNumber }))) return;
+  createLocalBackup('before-delete-item', true);
+  state.items = state.items.filter(item => orderNumberOf(item) !== orderNumber);
+  if (appState.selectedOrder === orderNumber) discardOrderScreen();
+  persist();
+  checkReleaseReminders();
+  renderAll();
 }
 
 export function badgeClass(status) {
@@ -1710,7 +1622,7 @@ export function getFiltered() {
   const regionF = document.getElementById('filterRegion')?.value || '';
   const showHidden = document.getElementById('showHiddenToggle')?.checked || false;
 
-  return getOrders().filter(order => {
+  return getActiveOrders().filter(order => {
     const isHidden = order.items.every(i => i.hidden);
     if (isHidden && !showHidden) return false;
     if (appState.filterStatus && orderStatus(order) !== appState.filterStatus) return false;
@@ -1818,31 +1730,46 @@ export function syncMobileCollectionView() {
 }
 
 function ensureOrderHistory() {
-  if (appState.currentTab !== 'collection' || !appState.selectedOrder || appState.mobileDetailHistory) return;
+  if (!appState.selectedOrder || appState.mobileDetailHistory || !['collection', 'cancelled'].includes(appState.currentTab)) return;
   pushUiHistory('detail');
   appState.mobileDetailHistory = true;
 }
 
 function orderView() {
-  const workspace = document.getElementById('view-collection');
-  const home = document.getElementById('detailPane');
   const panel = document.getElementById('orderDetailPane');
-  return workspace && home?.parentElement === workspace && panel?.parentElement === workspace
-    ? { workspace, home, panel } : null;
+  const workspace = panel?.parentElement;
+  const archived = workspace?.id === 'view-cancelled';
+  const home = document.getElementById(archived ? 'cancelledPane' : 'detailPane');
+  return workspace && home?.parentElement === workspace ? { workspace, home, panel, archived } : null;
 }
 
-function showOrderScreen({ home, panel }, open) {
+function showOrderScreen({ home, panel, archived }, open) {
   home.toggleAttribute('data-order-inactive', open);
   home.inert = open;
   panel.hidden = !open;
   panel.inert = !open;
   if (!open && !appState.selectedOrder) {
+    if (archived && archiveOrderScroll != null) home.scrollTo({ top: archiveOrderScroll, behavior: 'instant' });
+    archiveOrderScroll = null;
     appState.mobileDetailHistory = false;
     if (appState.historyLayer === 'detail') appState.historyLayer = null;
     panel.replaceChildren();
     delete panel.dataset.orderNumber;
     orderSharedOrigin = null;
+    const collection = document.getElementById('view-collection');
+    if (collection && panel.parentElement !== collection) collection.appendChild(panel);
   }
+}
+
+function discardOrderScreen() {
+  const view = orderView();
+  if (view) {
+    interruptSharedTransition(view.workspace);
+    stopMedia(view.panel, { resetSrc: true });
+  }
+  appState.selectedOrder = null;
+  if (view) showOrderScreen(view, false);
+  syncMobileCollectionView();
 }
 
 function syncOrderSelection() {
@@ -1872,10 +1799,16 @@ function runOrderTransition(view, source, card, pose, closing) {
 }
 
 export function openOrder(number, trigger) {
-  if (number === appState.selectedOrder || !getOrders().some(order => order.orderNumber === number)) return;
+  const archived = appState.currentTab === 'cancelled';
+  const orders = archived ? archivedOrders() : getActiveOrders();
+  if (number === appState.selectedOrder || !orders.some(order => order.orderNumber === number)) return;
+  const target = document.getElementById(archived ? 'view-cancelled' : 'view-collection');
+  const panel = document.getElementById('orderDetailPane');
+  if (target && panel && panel.parentElement !== target) target.appendChild(panel);
   const view = orderView();
   const previousOrigin = orderSharedOrigin;
   const reversing = view?.workspace.dataset.orderFlight === 'closing' && view.panel.dataset.orderNumber === number;
+  if (view?.archived && !reversing) archiveOrderScroll = view.home.scrollTop;
   appState.selectedOrder = number;
   const pose = view && interruptSharedTransition(view.workspace);
   orderSharedOrigin = rememberSharedSource(trigger) || (reversing ? previousOrigin : null);
@@ -1905,7 +1838,9 @@ export function backToOrders() {
   const { home, panel } = view;
   home.removeAttribute('data-order-inactive');
   home.inert = false;
-  renderCollectionList(home);
+  if (view.archived) {
+    if (archiveOrderScroll != null) home.scrollTo({ top: archiveOrderScroll, behavior: 'instant' });
+  } else renderCollectionList(home);
   const source = resolveSharedSource(orderSharedOrigin);
   const card = getMotionQuality() === 'full' && captureSharedActor(source, null, { clipped: true });
   stopMedia(panel, { resetSrc: false });
@@ -1919,8 +1854,8 @@ export function updateWishlistBadge() {
 
 function renderCollectionList(pane) {
   const orders = getFiltered();
-  const allOrders = getOrders();
-  const totals = getCollectionTotals(allOrders);
+  const allOrders = getActiveOrders();
+  const totals = getCollectionTotals(getOrders());
   const statusCounts = getStatusCounts(allOrders);
   const statusBar = renderCollectionStatusBar(statusCounts, allOrders.length, appState.filterStatus);
   const markup = renderCollectionHome({ orders, allOrders, totals, statusCounts, statusBar,
@@ -1943,7 +1878,7 @@ export function renderDetail({ opening = false } = {}) {
   const view = orderView();
   if (view && !opening) interruptSharedTransition(view.workspace);
   syncMobileCollectionView();
-  const order = appState.selectedOrder && getOrders().find(o => o.orderNumber === appState.selectedOrder);
+  const order = appState.selectedOrder && (view?.archived ? archivedOrders() : getActiveOrders()).find(o => o.orderNumber === appState.selectedOrder);
   if (!order) {
     appState.selectedOrder = null;
     syncMobileCollectionView();
@@ -1958,11 +1893,14 @@ export function renderDetail({ opening = false } = {}) {
     if (!opening) showOrderScreen(view, true);
     if (opening && pane.dataset.orderNumber === order.orderNumber) return;
   }
-  const c = calcOrder(order); const status = orderStatus(order);
+  const financialOrder = order.kind === 'received' ? { ...order, items: getActiveCollectionItems(order.items) } : order;
+  const c = calcOrder(financialOrder); const status = orderStatus(order);
+  const receipt = receiptProgress(order.items);
+  const remainingGoods = order.kind ? 0 : getCollectionTotals([financialOrder]).remainingGoods;
   const figures = order.items.map(rawItem => {
     const item = normalizeProductMeta(rawItem);
     const priceEur = toEur(item.priceOriginal || 0, item.currency || 'EUR');
-    const firstMedia = mediaEntriesOf(item)[0]?.media || item.imageUrl || item.img || item.videoUrl;
+    const firstMedia = mediaEntriesOf(item)[0]?.media;
     const cover = renderMediaTag(firstMedia, 'figure-img rounded-xl object-cover w-full aspect-square border border-white/70', item.name);
     return `<div class="figure-card order-figure-card animate-in liquid-glass-card rounded-2xl p-3.5 transition shadow-sm cursor-pointer" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="figure" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
   <div class="order-figure-media" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
@@ -1971,6 +1909,9 @@ export function renderDetail({ opening = false } = {}) {
     ${item.store ? `<div class="figure-meta text-slate-500 text-xs mt-1">Магазин: ${H(item.store)}</div>` : ''}
     ${item.manufacturer ? `<div class="figure-meta text-slate-500 text-xs">Производитель: ${H(item.manufacturer)}</div>` : ''}
     ${item.releaseDate ? `<div class="figure-meta text-slate-500 text-xs">Выход: ${H(item.releaseDate)}</div>` : ''}
+    ${order.kind ? `<div class="figure-meta archive-item-status">${H(item.status)}
+      ${isCancelledStatus(item.status) ? [item.cancelledAt && new Date(item.cancelledAt).toLocaleDateString(), item.cancellationReason].filter(Boolean).map(H).join(' · ') : ''}
+    </div>` : ''}
     <div class="figure-price">${H(String(item.priceOriginal ?? '—'))} ${H(item.currency || '')}${item.currency && item.currency !== 'EUR' ? ` → ${eur(priceEur)}` : ''}</div>
     <div class="product-badges mt-1.5">${renderProductMetaBadges(item)}</div>
     ${item.shopUrl ? `<a href="${H(item.shopUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#059669;text-decoration:none;margin-top:6px;margin-bottom:2px;">🔗 Открыть в магазине</a>` : ''}
@@ -1986,7 +1927,7 @@ export function renderDetail({ opening = false } = {}) {
   </div>
 </div>`;
   }).join('');
-  const allReceived = order.items.every(i => i.status === 'Получено');
+  const allReceived = receipt.received === receipt.total;
   const isHidden = order.items.every(i => i.hidden);
   const trackingCode = order.items.find(i => i.tracking)?.tracking;
   const _trackingService = state.settings?.trackingService || 'auto';
@@ -2007,9 +1948,12 @@ export function renderDetail({ opening = false } = {}) {
   <div class="order-heading-copy">
     <h1 class="detail-title">${H(order.orderName)}</h1>
     <p class="detail-sub">Заказ #${H(order.orderNumber)} · ${H(order.store || '—')}</p>
+    ${order.kind ? `<p class="detail-sub">${t(order.kind === 'received' ? 'archive.receivedOn' : 'cancelled.date')} ·
+      ${H(order.date ? new Date(order.date).toLocaleDateString() : t('archive.unknownDate'))}</p>`
+      : receipt.received ? `<p class="detail-sub order-receipt-progress">${t('archive.progress', receipt)}</p>` : ''}
   </div>
 </header>
-  <div class="detail-actions order-action-bar" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
+  ${order.kind ? archiveActions(order) : `<div class="detail-actions order-action-bar" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
     <div class="order-secondary-actions">
     ${status !== 'Полностью оплачено' && status !== 'В пути' && status !== 'Получено' ? `<button class="btn btn-sm" style="border-color:var(--green); color:var(--green);" onclick="payWholeOrder('${H(order.orderNumber)}')">💰 Оплатить всё</button>` : ''}
     ${!allReceived
@@ -2027,7 +1971,7 @@ export function renderDetail({ opening = false } = {}) {
     <button type="button" class="spatial-add order-primary-add" onclick="addToOrder('${H(order.orderNumber)}')">
       <span aria-hidden="true">+</span> ${t('spatial.addFigure')}
     </button>
-  </div>
+  </div>`}
 
 <div class="detail-layout">
   <div class="items-column">
@@ -2039,11 +1983,11 @@ export function renderDetail({ opening = false } = {}) {
 
   <div class="breakdown order-breakdown liquid-glass-card rounded-2xl p-4">
     <div class="order-cost">
-      <div><div class="order-cost-label">${t('spatial.orderCost')}</div><strong>${eur(c.goodsEur)}</strong></div>
+      <div><div class="order-cost-label">${t('spatial.orderCost')}</div><strong>${wrappedEur(c.goodsEur)}</strong></div>
       <span class="badge ${badgeClass(status)}">${H(status)}</span>
     </div>
     ${c.deposit > 0 ? `<div class="summary-row"><span>💳 Предоплата</span><span>-${eur(c.deposit)}</span></div>` : ''}
-    <div class="summary-row" style="font-weight:800; font-size: 16px; margin-top:10px; padding-top:8px; border-top: 1px solid var(--line);"><span>💰 Остаток за товары</span><span>${eur(c.remainingGoods)}</span></div>
+    <div class="summary-row" style="font-weight:800; font-size: 16px; margin-top:10px; padding-top:8px; border-top: 1px solid var(--line);"><span>💰 Остаток за товары</span><span>${wrappedEur(remainingGoods)}</span></div>
     ${(c.shippingEur > 0 || c.alv > 0 || c.customs > 0) ? `
     <details class="breakdown-extras" style="margin-top:12px;">
       <summary style="cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0;list-style:none;display:flex;align-items:center;gap:6px;">
@@ -2235,8 +2179,10 @@ export function saveItem() {
   if (trackingAdded && !isCancelledStatus(item.status) && item.status !== 'Получено' && item.status !== 'В пути') { item.status = 'В пути'; }
   if (isCancelledStatus(item.status)) {
     item.statusBeforeCancellation = existingItem?.statusBeforeCancellation || (isCancelledStatus(existingItem?.status) ? 'Не оплачено' : existingItem?.status) || 'Не оплачено';
-    item.cancelledAt = existingItem?.cancelledAt || Date.now();
+    if (existingItem?.cancelledAt || !isCancelledStatus(existingItem?.status)) item.cancelledAt = existingItem?.cancelledAt || Date.now();
   }
+  setReceiptMetadata(item, existingItem);
+  if (isCancelledStatus(item.status) && existingItem?.cancellationReason) item.cancellationReason = existingItem.cancellationReason;
   const historyComments = buildChangeHistoryComments(existingItem, item);
   item.comments = appState.editingId ? appendSystemHistoryComments([...(existingItem?.comments || [])], historyComments) : (appState.pendingEntityNotes?.comments || []);
   item.tasks = appState.editingId ? (existingItem?.tasks || []) : (appState.pendingEntityNotes?.tasks || []);
@@ -2244,7 +2190,7 @@ export function saveItem() {
   if (appState.editingId) { const idx = state.items.findIndex(i => i.id === appState.editingId); if (idx >= 0) state.items[idx] = item; else state.items.push(item); }
   else state.items.push(item);
   syncGlobalTags();
-  appState.selectedOrder = orderNumber;
+  if (appState.currentTab === 'collection') appState.selectedOrder = orderNumber;
   appState.pendingEntityNotes = null;
   manager?.cacheCommittedMedia();
   if (!wasEditing) clearItemDraft();
@@ -2525,7 +2471,8 @@ function analyticsChartColors() {
     label: color('--dock-ink'),
     grid: color('--line'),
     paid: color('--green'),
-    unpaid: color('--metric-due')
+    unpaid: color('--metric-due'),
+    tooltip: { backgroundColor: color('--ambient-base'), titleColor: color('--text'), bodyColor: color('--text') }
   };
 }
 
@@ -2535,6 +2482,7 @@ function refreshAnalyticsChartColors() {
   for (const chart of [appState.storeChartInstance, appState.makerChartInstance]) {
     if (!chart) continue;
     chart.options.plugins.legend.labels.color = colors.label;
+    Object.assign(chart.options.plugins.tooltip, colors.tooltip);
     chart.update('none');
   }
   const monthly = appState.monthChartInstance;
@@ -2545,6 +2493,7 @@ function refreshAnalyticsChartColors() {
   monthly.data.datasets.forEach((dataset, index) => {
     dataset.backgroundColor = index ? colors.unpaid : colors.paid;
   });
+  Object.assign(monthly.options.plugins.tooltip, colors.tooltip);
   monthly.update('none');
 }
 
@@ -2552,7 +2501,7 @@ export function renderAnalytics() {
   const orders = getOrders();
   const activeItems = getActiveCollectionItems(state.items);
   const totals = getCollectionTotals(orders);
-  const received = activeItems.filter(i => i.status === 'Получено');
+  const received = activeItems.filter(i => isReceived(i.status));
   const inTransit = activeItems.filter(i => i.status === 'В пути');
   const unpaid = activeItems.filter(i => i.status === 'Не оплачено' || i.status === 'Депозит оплачен');
   const displayCurrency = getDisplayCurrency();
@@ -2579,7 +2528,7 @@ export function renderAnalytics() {
 
   const forecastEl = document.getElementById('analyticsForecast');
   if (forecastEl) {
-    const upcoming = activeItems.filter(i => i.status !== 'Получено' && i.releaseDate).sort((a, b) => releaseSortValue(a) - releaseSortValue(b)).slice(0, 6);
+    const upcoming = activeItems.filter(i => !isReceived(i.status) && i.releaseDate).sort((a, b) => releaseSortValue(a) - releaseSortValue(b)).slice(0, 6);
     forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
   }
 
@@ -2608,7 +2557,8 @@ export function renderAnalytics() {
           _chart.options.plugins.legend.position = size.width < 345 ? 'bottom' : 'right';
         },
         plugins: {
-          legend: { position: 'right', labels: { color: themeColors.label, boxWidth: 10, padding: 10, font: { size: 11 } } }
+          legend: { position: 'right', labels: { color: themeColors.label, boxWidth: 10, padding: 10, font: { size: 11 } } },
+          tooltip: themeColors.tooltip
         }
       }
     });
@@ -2633,7 +2583,7 @@ export function renderAnalytics() {
     if (mIdx < 0) return;
     const eurVal = toEur(i.priceOriginal || 0, i.currency || 'EUR');
     const displayValue = eurToDisplayAmount(eurVal);
-    if (i.status === 'Полностью оплачено' || i.status === 'Получено') monthsPaid[mIdx] += displayValue; else monthsUnpaid[mIdx] += displayValue;
+    if (i.status === 'Полностью оплачено' || isReceived(i.status)) monthsPaid[mIdx] += displayValue; else monthsUnpaid[mIdx] += displayValue;
   });
 
   if (appState.monthChartInstance) appState.monthChartInstance.destroy();
@@ -2656,20 +2606,22 @@ export function renderAnalytics() {
       },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ${displayCurrency}` } }
+        tooltip: { ...themeColors.tooltip, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ${displayCurrency}` } }
       }
     }
   });
 }
 
 export function payWholeOrder(orderNumber) {
-  state.items.forEach(i => { if (i.orderNumber === orderNumber && !isCancelledStatus(i.status)) i.status = 'Полностью оплачено'; });
+  state.items.forEach(i => {
+    if (orderNumberOf(i) === orderNumber && !isCancelledStatus(i.status) && !isReceived(i.status)) i.status = 'Полностью оплачено';
+  });
   persist(); render(); toast(t('toast.orderPaid'));
 }
 
 export function receiveWholeOrder(orderNumber) {
-  state.items.forEach(i => { if (i.orderNumber === orderNumber && !isCancelledStatus(i.status)) i.status = 'Получено'; });
-  persist(); render(); renderShelf(); toast(t('toast.orderReceived'));
+  if (!receiveItems(state.items.filter(item => orderNumberOf(item) === String(orderNumber)), t('archive.receiptRecorded'))) return;
+  persist(); checkReleaseReminders(); renderAll(); toast(t('toast.orderReceived'));
 }
 
 export function renderTagSuggestions() {
@@ -3131,16 +3083,11 @@ export function openItemLightbox(ownerType, ownerId, src, index = null, sourceVi
   openLightbox(src, { items, index, ownerId, ownerType, sourceVideo, sourcePhoto });
 }
 
-function renderClickableMedia(url, className = '', alt = '', lightboxContext = 'gallery') {
+function renderClickableMedia(media, className = '', alt = '', lightboxContext = 'gallery') {
+  const url = getMediaUrl(media);
   if (!url) return '';
-
-  const kind = getMediaKind(url);
-
-  if (kind === 'animation' || kind === 'video') {
-    return renderMediaTag(url, className, alt);
-  }
-
-  return `<img class="${className} zoomable" data-media-url="${H(url)}" src="${H(url)}" loading="lazy" alt="${H(alt || '')}" onerror="handleMediaLoadError(this)" onclick="event.stopPropagation();openItemLightbox('', '${H(lightboxContext)}', '${H(url)}', null, null, this)">`;
+  return renderMediaTag(media, `${className} zoomable`, alt)
+    .replace('<img ', `<img data-media-url="${H(url)}" onclick="event.stopPropagation();openItemLightbox('', '${H(lightboxContext)}', '${H(url)}', null, null, this)" `);
 }
 
 export function editWish(...args) {
@@ -3359,8 +3306,11 @@ function buildImportEstimateBlock(item) {
 function buildCollectionDetailRows(item, priceEur) {
   const shipping = Number(item.shippingEur || 0);
   const deposit = Number(item.deposit || 0);
+  const cancelled = isCancelledStatus(item.status);
+  const receivedAt = isReceived(item.status) && completionDate([item], 'received');
+  const cancelledAt = cancelled && completionDate([item], 'cancelled');
   // Остаток по товару (без доставки в базе)
-  const remainingGoods = isCancelledStatus(item.status) ? 0 : Math.max(0, priceEur - deposit);
+  const remainingGoods = cancelled || isPaidStatus(item.status) ? 0 : Math.max(0, priceEur - deposit);
   const sku = item.sku || item.code || '';
   return [
     productDetailRow('Заказ', item.orderNumber ? `#${item.orderNumber}` : ''),
@@ -3369,7 +3319,9 @@ function buildCollectionDetailRows(item, priceEur) {
     productDetailRow('Регион', item.region),
     productDetailRow('Производитель', item.manufacturer),
     productDetailRow('Дата выхода', item.releaseDate),
-    productDetailRow('Статус', isCancelledStatus(item.status) ? t('status.cancelled') : item.status),
+    productDetailRow('Статус', cancelled ? t('status.cancelled') : item.status),
+    productDetailRow(t('archive.receivedOn'), receivedAt ? new Date(receivedAt).toLocaleDateString() : ''),
+    productDetailRow(t('cancelled.date'), cancelledAt ? new Date(cancelledAt).toLocaleDateString() : ''),
     productDetailRow('Цена', item.priceOriginal ? `${item.priceOriginal} ${item.currency || ''} · ${eur(priceEur)}` : ''),
     productDetailRow('Предоплата', deposit ? eur(deposit) : ''),
     productDetailRow('Остаток за товар', eur(remainingGoods)),
@@ -3978,7 +3930,7 @@ export function openEntityDetail(type, id, trigger) {
       : buildCollectionDetailRows(item, priceEur);
   }
   document.getElementById('entityOrderActions')?.remove();
-  if (ownerType === 'collection' && modalRows) {
+  if (ownerType === 'collection' && modalRows && !isReceived(item.status)) {
     const actions = document.createElement('div');
     actions.id = 'entityOrderActions';
     actions.className = 'entity-order-actions';
@@ -4242,15 +4194,15 @@ export function markItemReceived() {
   const id = appState.modalItemId;
   if (!id) return;
   const item = state.items.find(i => i.id === id);
-  if (item && !isCancelledStatus(item.status)) {
-    item.status = 'Получено';
+  if (item && receiveItems([item], t('archive.receiptRecorded'))) {
+    closeEntityDetail();
     persist();
+    checkReleaseReminders();
     render();
     renderCurrentEntitySection();
     if (appState.currentTab !== 'shelf') renderShelf();
     refreshVisibleEntitySearch();
     toast(t('toast.itemReceived'));
-    closeEntityDetail();
   }
 }
 
@@ -4303,7 +4255,7 @@ export function renderShelf() {
     const c = calcOrder(o);
     const taxPerItem = (Number(c.alv) + Number(c.customs)) / o.items.length;
     o.items.forEach(i => {
-      if (i.status === 'Получено') {
+      if (isReceived(i.status)) {
         const itemEur = toEur(i.priceOriginal || 0, i.currency || 'EUR');
         const totalPaid = +(itemEur + Number(i.shippingEur || 0) + taxPerItem).toFixed(2);
         received.push({ ...i, totalPaid, orderName: o.orderName });
@@ -4343,7 +4295,7 @@ export function renderShelf() {
     const mediaHtml = !first ? ''
       : first.kind === 'image'
         ? mediaTag.replace('<img ', `<img onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,null,this)" `)
-        : `<div class="gallery-video-wrap" data-no-card-open="true">
+        : `<div class="gallery-video-wrap" data-card-media data-no-card-open="true">
             ${mediaTag}
             <button class="icon-action-btn media-open-btn" type="button" title="${t('common.open')}" onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,this.closest('.gallery-video-wrap')?.querySelector('video'))">⛶</button>
           </div>`;
@@ -4533,9 +4485,17 @@ export function renderCalendar() {
     let classes = 'calendar-month';
     if (appState.currentCalendarYear === currentYear && m === currentMonth) classes += ' current';
     else if (appState.currentCalendarYear < currentYear || (appState.currentCalendarYear === currentYear && m < currentMonth)) classes += ' past';
-    html += `<div class="${classes}"><div class="month-name"><span>${MONTH_NAMES[m]}</span><span style="font-size:12px;color:var(--muted);font-weight:normal;">${itemsInMonth.length ? itemsInMonth.length + ' шт.' : ''}</span></div><div class="month-items">${itemsInMonth.length ? itemsInMonth.map(item => `<div class="calendar-item" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type === 'collection' ? 'collection' : 'wishlist'}','${H(item.id)}',this)"><div class="figure-img" data-card-media${item.imageUrl ? '' : ' data-missing-cover aria-hidden="true"'}>${item.imageUrl
-      ? renderClickableMedia(item.imageUrl, 'figure-img', item.name, item.id)
-      : ''}</div><div class="calendar-item-info"><div class="calendar-item-name">${H(item.name)}</div><div class="calendar-item-type">${item._type === 'collection' ? '📦 В коллекции/Предзаказ' : '⭐ Вишлист'}</div></div></div>`).join('') : '<div style="font-size:12px;color:var(--faint);text-align:center;padding:14px 0;">Нет релизов</div>'}</div></div>`;
+    const cards = itemsInMonth.map(item => {
+      const first = mediaEntriesOf(item)[0];
+      const cover = itemCoverMedia(item);
+      const thumbnail = first?.kind === 'image' ? renderClickableMedia(cover, 'figure-img', item.name, item.id)
+        : renderMediaTag(cover, 'figure-img', item.name);
+      return `<div class="calendar-item" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type}','${H(item.id)}',this)">
+        <div class="figure-img" data-card-media${thumbnail ? '' : ' data-missing-cover aria-hidden="true"'}>${thumbnail}</div>
+        <div class="calendar-item-info"><div class="calendar-item-name">${H(item.name)}</div><div class="calendar-item-type">${item._type === 'collection' ? '📦 В коллекции/Предзаказ' : '⭐ Вишлист'}</div></div>
+      </div>`;
+    });
+    html += `<div class="${classes}"><div class="month-name"><span>${MONTH_NAMES[m]}</span><span style="font-size:12px;color:var(--muted);font-weight:normal;">${itemsInMonth.length ? itemsInMonth.length + ' шт.' : ''}</span></div><div class="month-items">${cards.join('') || '<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px 0;">Нет релизов</div>'}</div></div>`;
   }
   document.getElementById('calendarGrid').innerHTML = html;
 }
@@ -4776,6 +4736,7 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
   const tab = String(tabId || 'collection').replace(/^view-/, '');
   try { localStorage.setItem('activeTab', tab); localStorage.setItem('currentTab', tab); } catch (e) {}
   const previousTab = appState.currentTab;
+  if (previousTab !== tab && appState.selectedOrder && [previousTab, tab].includes('cancelled')) discardOrderScreen();
   const collection = document.getElementById('view-collection');
   if (previousTab === 'collection' && tab !== previousTab && collection) interruptSharedTransition(collection);
   if (STANDALONE_TABS.has(tab) && previousTab !== tab && !appState.standaloneTabHistory) {

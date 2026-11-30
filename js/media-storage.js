@@ -119,7 +119,7 @@ function getMediaDb() {
   });
 }
 
-export async function getCachedMediaBlobUrl(key) {
+async function getCachedMediaBlob(key) {
   if (!key) return null;
   const db = await getMediaDb();
   if (!db) return null;
@@ -131,7 +131,7 @@ export async function getCachedMediaBlobUrl(key) {
       req.onsuccess = () => {
         const blob = req.result;
         if (blob instanceof Blob) {
-          resolve(URL.createObjectURL(blob));
+          resolve(blob);
         } else {
           resolve(null);
         }
@@ -141,6 +141,17 @@ export async function getCachedMediaBlobUrl(key) {
       resolve(null);
     }
   });
+}
+
+export async function getCachedMediaBlobUrl(key) {
+  const blob = await getCachedMediaBlob(key);
+  return blob ? URL.createObjectURL(blob) : null;
+}
+
+export async function getCachedImageDataUrl(key) {
+  const blob = await getCachedMediaBlob(key);
+  if (!blob?.type.startsWith('image/')) return '';
+  return readFileAsDataUrl(blob).catch(() => '');
 }
 
 export async function cacheMediaBlob(key, blob) {
@@ -652,7 +663,7 @@ export function getMediaUrl(media) {
     return clean(media.videoUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.thumbUrl) || clean(media.src);
   }
 
-  return clean(media.thumbUrl) || clean(media.url) || clean(media.imageUrl) || clean(media.videoUrl) || clean(media.src);
+  return clean(media.url) || clean(media.imageUrl) || clean(media.src) || clean(media.thumbUrl) || clean(media.videoUrl);
 }
 
 export function getMediaKind(media) {

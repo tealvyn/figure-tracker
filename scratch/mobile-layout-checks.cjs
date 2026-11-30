@@ -76,7 +76,10 @@ async function openPage(browser, url, width, height, options = {}) {
 
 async function endOfPane(page, tab, label) {
   const [id, target] = targets[tab];
-  await page.evaluate(tab => switchTab(tab, { animate: false }), tab);
+  await page.evaluate(tab => {
+    switchTab(tab, { animate: false });
+    if (tab === 'cancelled') document.querySelector('[data-archive-kind="cancelled"]').click();
+  }, tab);
   const pane = page.locator(`#${id}`);
   await pane.locator(target).first().waitFor({ state: 'attached' });
   await pane.evaluate(el => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }));
@@ -269,7 +272,7 @@ async function checkPwa(chromium, url) {
     assert.equal(await page.evaluate(() => matchMedia('(display-mode: standalone)').matches), true);
     await page.waitForFunction(() => window.state && window.Chart && document.body.style.getPropertyValue('--bottom-nav-height'));
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
-    assert.equal(await page.evaluate(async () => (await caches.keys()).includes('figure-tracker-v46-mobile-layout')), true);
+    assert.equal(await page.evaluate(async () => (await caches.keys()).includes('figure-tracker-v47-order-archive')), true);
     for (const tab of Object.keys(targets)) await endOfPane(page, tab, 'PWA 360×640');
     const cdp = await context.newCDPSession(page);
     let safeArea = 'native CSS env override';

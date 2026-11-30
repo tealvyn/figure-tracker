@@ -8,8 +8,8 @@ const noModal = async page => {
   assert.equal(await page.locator('[data-shared-parked]').count(), 0);
 };
 
-async function observeDetailSource(card) {
-  return card.evaluateHandle(async node => {
+async function observeDetailSource(card, { atClick = false } = {}) {
+  return card.evaluateHandle(async (node, atClick) => {
     const pane = node.closest('.view-pane, #globalSearchResults');
     await Promise.all([...node.getAnimations(), ...(pane?.getAnimations() || [])]
       .map(animation => animation.finished.catch(() => {})));
@@ -18,10 +18,15 @@ async function observeDetailSource(card) {
     await photo?.decode();
     const grid = node.parentElement;
     const slide = node.dataset.currentIndex;
-    const scrolls = [];
-    for (let current = grid; current; current = current.parentElement) {
-      scrolls.push([current, current.scrollTop, current.scrollLeft]);
-    }
+    let scrolls;
+    const captureScroll = () => {
+      scrolls = [];
+      for (let current = grid; current; current = current.parentElement) {
+        scrolls.push([current, current.scrollTop, current.scrollLeft]);
+      }
+    };
+    captureScroll();
+    if (atClick) node.addEventListener('click', captureScroll, { capture: true, once: true });
     const navLayers = [...document.querySelectorAll('#liquidNavIndicator .glass-optics-layer, .glass-optics-definitions')];
     const changes = { children: 0, reveal: 0, removals: 0 };
     const observe = records => {
@@ -67,6 +72,7 @@ async function observeDetailSource(card) {
     frame = requestAnimationFrame(sample);
     return {
       finish() {
+        node.removeEventListener('click', captureScroll, true);
         cancelAnimationFrame(frame);
         observe(observer.takeRecords());
         observer.disconnect();
@@ -76,7 +82,7 @@ async function observeDetailSource(card) {
           sameScroll: scrolls.every(([element, top, left]) => element.scrollTop === top && element.scrollLeft === left) };
       }
     };
-  });
+  }, atClick);
 }
 
 async function assertSourceContinuity(probe, { shared = true, requireTravel = false } = {}) {
@@ -540,7 +546,7 @@ async function sharedTransitionChecks({ check, page, browser, url }) {
           control.dispatchEvent(new Event('change'));
         },{mode,theme,glass});
         await mobileCard.locator('.wish-name').scrollIntoViewIfNeeded();
-        const mobileProbe = await observeDetailSource(mobileCard);
+        const mobileProbe = await observeDetailSource(mobileCard, { atClick: true });
         await mobileCard.locator('.wish-name').click();
         if (mode === 'full') await phone.locator('.shared-stage-detail').waitFor({state:'attached'});
         await phone.keyboard.press('Escape');

@@ -134,7 +134,20 @@
 
       <section id="view-cancelled" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
         <div id="cancelledPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
-          <div class="cancelled-page-head"><div><h1 class="view-heading" data-i18n="nav.cancelled">Архив</h1><p id="cancelledSummary"></p></div><input id="cancelledSearch" type="search" placeholder="Поиск отменённых заказов..." data-i18n-placeholder="cancelled.search"></div>
+          <div class="cancelled-page-head"><div><h1 class="view-heading" data-i18n="nav.cancelled">Архив</h1><p id="cancelledSummary"></p></div></div>
+          <div id="archiveSegments" class="archive-segments" data-material="liquid" data-no-swipe role="group" aria-label="Статус заказа" data-i18n-aria-label="archive.status">
+            <span class="archive-indicator" data-glass-lens="nav" aria-hidden="true"></span>
+            <button type="button" data-archive-kind="received" aria-pressed="true"><span data-i18n="archive.received">Полученные</span><span data-archive-count>0</span></button>
+            <button type="button" data-archive-kind="cancelled" aria-pressed="false"><span data-i18n="archive.cancelled">Отменённые</span><span data-archive-count>0</span></button>
+          </div>
+          <div class="archive-filters" data-no-swipe>
+            <input id="cancelledSearch" type="search" data-i18n-placeholder="cancelled.search" data-i18n-aria-label="cancelled.search" placeholder="Поиск по архиву...">
+            <select id="archiveStore" data-i18n-aria-label="common.allStores"><option value="" data-i18n="common.allStores">Все магазины</option></select>
+            <select id="archiveSort" data-i18n-aria-label="archive.sort">
+              <option value="latest" data-i18n="sort.newest">Сначала новые</option>
+              <option value="oldest" data-i18n="archive.oldest">Сначала старые</option>
+            </select>
+          </div>
           <div id="cancelledOrdersGrid" class="cancelled-orders-grid"></div>
         </div>
       </section>
@@ -340,8 +353,8 @@
             <summary class="breakdown-title font-bold text-sm text-slate-700 cursor-pointer" data-i18n="settings.systemStats">Системная статистика</summary>
             <div id="settingsStats" class="text-xs text-slate-600 mt-2 space-y-1"></div>
             <div class="local-backups-container mt-4">
-              <div class="font-bold text-xs text-slate-700 mb-2" data-i18n="settings.backupsHistory">История резервных копий</div>
-              <div class="local-backups-list p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/60 max-h-40 overflow-y-auto" id="localBackupsList"></div>
+              <div class="local-backups-heading font-bold text-xs mb-2" data-i18n="settings.backupsHistory">История резервных копий</div>
+              <div class="local-backups-list p-3 rounded-xl max-h-40 overflow-y-auto" id="localBackupsList"></div>
             </div>
           </details>
         </div>

@@ -88,7 +88,7 @@ export function syncWorkspaceNavigation(tab, selectedOrder) {
   const changedSection = section !== tab;
   section = tab;
   document.body.dataset.workspaceTab = tab;
-  orderOpen = tab === 'collection' && Boolean(selectedOrder);
+  orderOpen = ['collection', 'cancelled'].includes(tab) && Boolean(selectedOrder);
   document.body.toggleAttribute('data-order-workspace', orderOpen);
   syncHeaderScroller(changedSection);
   const moreActive = !PRIMARY_TABS.includes(tab);

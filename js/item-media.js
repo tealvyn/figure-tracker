@@ -1,9 +1,9 @@
 import {
   createExternalImage, extractDriveFileId, extractTelegramFileId, getMediaKind,
-  getMediaUrl, isBase64Image, isDriveUrl, isTelegramFileUrl
+  getDriveThumbnailUrl, getMediaUrl, isBase64Image, isDriveUrl, isTelegramFileUrl
 } from './media-storage.js';
 
-const legacyFields = ['imageUrls', 'media', 'imageUrl', 'img', 'imgs', 'images', 'photos', 'cover', 'thumbnail', 'image', 'videoUrl'];
+const legacyFields = ['imageUrl', 'imageUrls', 'media', 'img', 'imgs', 'images', 'photos', 'cover', 'thumbnail', 'image', 'videoUrl'];
 const safeScheme = /^(?:https?:\/\/|tg:\/\/|telegram:|blob:)/i;
 
 export function splitMediaUrls(value) {
@@ -110,6 +110,13 @@ export function itemMediaFields(media) {
 }
 
 export function itemCoverMedia(item) {
-  const first = item.mediaOrdered ? item.media?.[0] : item.imageUrl;
-  return getMediaKind(first) === 'image' && isMediaUrl(getMediaUrl(first), { legacy: true }) ? first : null;
+  const entries = itemMediaEntries(item);
+  const first = entries[0];
+  if (first?.kind === 'image') return first.media;
+  const media = first?.media;
+  const url = originalMediaUrl(media);
+  const driveId = (media?.provider === 'drive' || isDriveUrl(url)) && (media?.fileId || extractDriveFileId(url));
+  const poster = media?.thumbUrl || media?.poster || (driveId ? getDriveThumbnailUrl(driveId, 640) : '');
+  if (isMediaUrl(poster, { legacy: true })) return { provider: 'external', url: poster, mediaType: 'photo' };
+  return entries.find(entry => entry.kind === 'image')?.media || null;
 }

@@ -17,22 +17,29 @@ export function bindStaticControls() {
   UI.bindHistoryBackHandling();
   window.addEventListener('resize', UI.updateGalleryColumns, { passive: true });
   const markThumbnail = event => {
-    const image = event.target;
-    if (image.tagName === 'IMG' && image.parentElement?.hasAttribute('data-card-media')) {
-      if (event.type === 'load' && image.hasAttribute('data-thumbnail-error')) image.style.removeProperty('opacity');
-      image.toggleAttribute('data-thumbnail-error', event.type === 'error');
-    }
+    const media = event.target;
+    const preview = media.tagName === 'VIDEO' ? media.closest('.media-video-preview') || media : media;
+    if (!['IMG', 'VIDEO'].includes(media.tagName) || !preview.parentElement?.hasAttribute('data-card-media')) return;
+    const failed = event.type === 'error';
+    if (!failed && preview.hasAttribute('data-thumbnail-error')) media.style.removeProperty('opacity');
+    preview.toggleAttribute('data-thumbnail-error', failed);
+    preview.toggleAttribute('data-thumbnail-ready', !failed);
   };
   document.addEventListener('error', markThumbnail, true);
   document.addEventListener('load', markThumbnail, true);
+  document.addEventListener('loadedmetadata', markThumbnail, true);
   document.getElementById('cancelledSearch')?.addEventListener('input', () => UI.scheduleRender('cancelled', UI.renderCancelledOrders));
+  for (const id of ['archiveStore', 'archiveSort']) document.getElementById(id)?.addEventListener('change', UI.renderCancelledOrders);
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-cancel-order], [data-restore-order], [data-open-cancelled]');
+    const button = event.target.closest('[data-cancel-order], [data-restore-order], [data-archive-kind], [data-correct-receipt], [data-delete-archived-order]');
     if (!button) return;
     event.stopPropagation();
     if (button.hasAttribute('data-cancel-order')) UI.cancelOrder(button.dataset.cancelOrder);
     else if (button.hasAttribute('data-restore-order')) UI.restoreCancelledOrder(button.dataset.restoreOrder);
-    else UI.openEntityDetail('collection', button.dataset.openCancelled);
+    else if (button.hasAttribute('data-archive-kind')) UI.selectArchiveKind(button.dataset.archiveKind);
+    else if (button.hasAttribute('data-correct-receipt')) {
+      UI.correctOrderReceipt(button.dataset.correctReceipt, document.getElementById('receiptCorrectionStatus')?.value || 'В пути');
+    } else UI.deleteArchivedOrder(button.dataset.deleteArchivedOrder);
   });
 
   // Global delegated click handling for video controls (Play, Mute, Toggle, Sound)

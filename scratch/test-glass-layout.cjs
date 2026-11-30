@@ -77,7 +77,9 @@ async function main() {
     const consoleErrors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
-      if (message.type() === 'error') consoleErrors.push(message.text());
+      if (message.type() !== 'error') return;
+      const url = message.location().url;
+      consoleErrors.push(url ? `${message.text()} (${url})` : message.text());
     });
     await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 });
     await page.waitForFunction(() => typeof window.openEntityDetail === 'function' && window.tailwind);
@@ -333,18 +335,17 @@ async function main() {
       assert(!result.dashboard.includes('Cancelled only reminder'));
       assert(!result.gallery.includes('Cancelled figure with a long name'));
       assert(!result.reminders.includes('cancel-peer') && !result.reminders.includes('qa-0'));
-      assert.equal(await page.locator('.cancelled-order').count(), 1);
-      assert.equal(await page.locator('#cancelledCount').textContent(), '1');
-      assert.equal(await page.locator('[data-open-cancelled]').count(), 2);
+      assert.equal(await page.locator('.archive-order').count(), 1);
+      assert.equal(await page.locator('[data-archive-kind="cancelled"] [data-archive-count]').textContent(), '1');
     });
     await check('Cancelled order search and mobile archive fit within 390px', async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('#cancelledSearch').fill('no-such-order');
       await page.waitForTimeout(200);
-      assert.equal(await page.locator('.cancelled-order').count(), 0);
+      assert.equal(await page.locator('.archive-order').count(), 0);
       await page.locator('#cancelledSearch').fill('ORDER-0');
       await page.waitForTimeout(200);
-      assert.equal(await page.locator('.cancelled-order').count(), 1);
+      assert.equal(await page.locator('.archive-order').count(), 1);
       const size = await page.locator('#cancelledPane').evaluate(e => ({ scroll: e.scrollWidth, width: e.clientWidth }));
       assert(size.scroll <= size.width + 1, JSON.stringify(size));
       if (process.env.QA_ARTIFACT_DIR) await page.screenshot({ path: path.join(process.env.QA_ARTIFACT_DIR, 'cancelled-390.png') });
@@ -353,8 +354,9 @@ async function main() {
       await page.reload({ waitUntil: 'networkidle' });
       await page.waitForFunction(() => typeof window.openEntityDetail === 'function');
       assert.equal(await page.evaluate(() => appState.currentTab), 'cancelled');
-      assert.equal(await page.locator('[data-open-cancelled]').count(), 2);
-      await page.locator('[data-open-cancelled="cancel-peer"]').click();
+      await page.locator('[data-archive-kind="cancelled"]').click();
+      await page.locator('#cancelledOrdersGrid [data-shared-id="ORDER-0"]').click();
+      await page.locator('#orderDetailPane [data-shared-id="cancel-peer"]').click();
       assert.equal(await page.locator('.entity-detail-thumb').count(), 7);
       assert.equal(await page.locator('#modalReceive').isVisible(), false);
       await page.evaluate(() => { closeModal(); editItem('cancel-peer'); });
@@ -368,8 +370,7 @@ async function main() {
       assert.equal(item.tasks[0].title, 'Cancelled only reminder');
     });
     await check('Restoring from detail returns previous statuses and active reminders', async () => {
-      await page.locator('[data-open-cancelled="qa-0"]').click();
-      await page.locator('#entityOrderActions button').click();
+      await page.locator('#orderDetailPane [data-restore-order="ORDER-0"]').click();
       const result = await page.evaluate(() => ({
         statuses: state.items.filter(i => i.orderNumber === 'ORDER-0').map(i => i.status),
         count: state.items.length, active: getOrders().some(o => o.orderNumber === 'ORDER-0'),
@@ -378,15 +379,16 @@ async function main() {
       assert.deepEqual(result.statuses, ['Депозит оплачен', 'Полностью оплачено']);
       assert.equal(result.count, 13);
       assert(result.active && result.reminders.includes('qa-0'));
-      assert.equal(await page.locator('.cancelled-order').count(), 0);
+      assert.equal(await page.locator('.archive-order').count(), 0);
     });
-    await check('Manual cancelled status updates archive count and supports restore button', async () => {
+    await check('Cancelling one item leaves an order with pending items active', async () => {
       await page.evaluate(() => { switchTab('collection'); editItem('cancel-peer'); });
       await page.locator('#fStatus').selectOption('Отменено');
       await page.evaluate(() => saveItem());
-      assert.equal(await page.locator('#cancelledCount').textContent(), '1');
-      await page.evaluate(() => switchTab('cancelled'));
-      await page.locator('[data-restore-order="ORDER-0"]').click();
+      assert.equal(await page.locator('[data-archive-kind="cancelled"] [data-archive-count]').textContent(), '0');
+      assert.equal(await page.locator('#ordersGrid [data-shared-id="ORDER-0"]').count(), 1);
+      await page.evaluate(() => openEntityDetail('collection', 'cancel-peer'));
+      await page.locator('#entityOrderActions button').click();
       assert.equal(await page.evaluate(() => state.items.find(i => i.id === 'cancel-peer').status), 'Полностью оплачено');
     });
     await page.evaluate(async saved => {

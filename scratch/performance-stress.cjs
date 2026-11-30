@@ -18,7 +18,7 @@ const extra = {
   'js/glass-glare.js': '({ lights:lights.size,detached:[...lights.keys()].filter(node=>!node.isConnected).length,scales:scales.size,pressed:pressed.size,pending:pending.size })',
   'js/glass-optics.js': '({ surfaces:surfaces.size,maps:maps.size,drawerMoving,photoMoving })',
   'js/app-background.js': '({ fading,ready:Boolean(readyBackground),textures:[...document.querySelectorAll(".background-frame")].filter(node=>frameTextures.has(node)).length })',
-  'js/ui.js': '({ mediaLookup:mediaLookup.size,visibleGallery:visibleGallerySliders.size,renderQueue:renderQueue.size,previewScans:window.__perfPreviewScans || 0 })'
+  'js/ui.js': '({ visibleGallery:visibleGallerySliders.size,renderQueue:renderQueue.size,previewScans:window.__perfPreviewScans || 0 })'
 };
 
 async function startServer() {
