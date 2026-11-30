@@ -4,6 +4,7 @@ import * as UI from './ui.js';
 import * as API from './api.js';
 import { applyI18n, initLanguageControls } from './i18n.js';
 import { bindStaticControls } from './events.js';
+import { bindCatalogSearch } from './catalog-search.js';
 import { bindImportFileInput } from './data-portability.js';
 import { mediaManager } from './media-manager.js';
 import { initEventThemes } from './event-themes.js';
@@ -89,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSpatialNavigation();
   initLiquidNavigation();
   bindStaticControls();
+  bindCatalogSearch(UI.startCatalogResult);
   UI.initInteractiveGestures();
   mediaManager('figureMedia');
   mediaManager('wishMedia');

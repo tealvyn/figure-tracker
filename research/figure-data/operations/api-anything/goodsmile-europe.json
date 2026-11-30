@@ -1,0 +1,60 @@
+{
+  "name": "goodsmile-europe",
+  "baseUrl": "https://goodsmile-europe.com",
+  "operations": [
+    {
+      "name": "product",
+      "request": {
+        "method": "GET",
+        "url": "https://goodsmile-europe.com/products/nendoroid-3146-ivan",
+        "headers": {
+          "accept": "text/html"
+        }
+      },
+      "slots": [
+        {
+          "param": "slug",
+          "at": [
+            "path:1"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://goodsmile-europe.com/products/{slug}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "goodsmile-europe.com",
+        "path": "/products/*"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "text/html; charset=utf-8",
+        "pick": [
+          "name",
+          "sku",
+          "gtin",
+          "image",
+          "offers.price",
+          "offers.priceCurrency",
+          "offers.availability"
+        ],
+        "embedded": {
+          "regex": "<script type=.application/ld.json.>\\s*({)"
+        }
+      },
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "example": "nendoroid-3146-ivan"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}

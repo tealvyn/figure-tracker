@@ -1,0 +1,1431 @@
+{
+  "goodsmile-item": {
+    "schemaVersion": 1,
+    "source": "goodsmile",
+    "sourceProductId": "1144443",
+    "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+    "observedAt": "2026-11-30T14:49:40.469Z",
+    "figure": {
+      "id": "goodsmile:1144443",
+      "title": "Nendoroid Hatsune Miku: Kimagure Mercy Ver.",
+      "originalTitle": null,
+      "englishTitle": "Nendoroid Hatsune Miku: Kimagure Mercy Ver.",
+      "japaneseTitle": null,
+      "character": null,
+      "franchise": "Character Vocal Series 01: Hatsune Miku",
+      "manufacturer": "Good Smile Company",
+      "brand": "Good Smile Company",
+      "series": "Nendoroid",
+      "type": "Nendoroid",
+      "sculptor": "toytec D.T.C",
+      "paintwork": null,
+      "studio": null,
+      "description": null,
+      "mfcId": null
+    },
+    "variants": [
+      {
+        "id": "goodsmile:1144443:default",
+        "figureId": "goodsmile:1144443",
+        "name": null,
+        "scale": "non-scale",
+        "heightMm": 100,
+        "dimensions": null,
+        "weightG": null,
+        "materials": null,
+        "contents": null,
+        "bonus": null,
+        "edition": null,
+        "reissue": null,
+        "jan": "4570232595965",
+        "ean": null,
+        "upc": null,
+        "manufacturerId": "3181",
+        "specifications": "Painted plastic non-scale articulated figure with stand included. Approximately 100mm in height.",
+        "announcedOn": null,
+        "originalRelease": null,
+        "release": null,
+        "rereleaseOn": null,
+        "releaseStatus": "unknown",
+        "sourceUpdatedOn": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "goodsmile:1144443:offer:global-jpy:primary",
+        "source": "goodsmile",
+        "variantId": "goodsmile:1144443:default",
+        "sourceProductId": "1144443",
+        "sku": null,
+        "market": "global-jpy",
+        "purchaseUrl": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "price": {
+          "amount": 7800,
+          "currency": "JPY"
+        },
+        "originalPrice": null,
+        "msrp": null,
+        "discount": null,
+        "deposit": null,
+        "fullPrice": null,
+        "balance": null,
+        "vatIncluded": null,
+        "availability": "preorder",
+        "availabilityRaw": "https://schema.org/PreOrder",
+        "preorderPossible": true,
+        "preorderStart": {
+          "value": "2026-11-26",
+          "precision": "day",
+          "qualifier": null,
+          "raw": "2026-11-26"
+        },
+        "preorderEnd": {
+          "value": "2026-12-16",
+          "precision": "day",
+          "qualifier": null,
+          "raw": "2026-12-16"
+        },
+        "expectedArrival": null,
+        "condition": null,
+        "figureGrade": null,
+        "boxGrade": null,
+        "shippingFinland": null,
+        "shippingRestrictions": null,
+        "orderBonus": "Silver Crown"
+      }
+    ],
+    "images": [
+      {
+        "variantId": "goodsmile:1144443:default",
+        "url": "https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/1144443/vHbwSd7KJ1Q3N8Et5FBmUayxc4Ti6Gfg.jpg",
+        "role": "main",
+        "thumbnailUrl": null
+      },
+      {
+        "variantId": "goodsmile:1144443:default",
+        "url": "https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/1144443/w1GQpD6Zkv3Ca29RzrFUSAMi0yXgKBcL.jpg",
+        "role": "gallery",
+        "thumbnailUrl": null
+      }
+    ],
+    "priceHistory": [],
+    "releaseHistory": [],
+    "availabilityHistory": [],
+    "provenance": {
+      "/sourceProductId": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "canonical product path",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/figure/title": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "#product-name",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/figure/englishTitle": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.name",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/brand": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.brand",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/manufacturer": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Manufacturer",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/figure/type": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.category",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/franchise": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Series",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/figure/series": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.category",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/sculptor": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Sculptor",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/jan": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.gtin",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/manufacturerId": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "#tags-list .c-label--code",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/specifications": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Specifications",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/scale": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Specifications",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/heightMm": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "dt: Specifications",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/purchaseUrl": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.url",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/market": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "catalog locale and source",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/offers/0/price": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.price + priceCurrency",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availability": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availabilityRaw": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/preorderPossible": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/preorderStart": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.availabilityStarts",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/preorderEnd": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.offers.availabilityEnds",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/orderBonus": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Good Smile Company Bonus",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/sourceProductId": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "canonical product path",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/images/0": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "Product.image",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/images/1": {
+        "source": "goodsmile",
+        "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:40.469Z",
+        "evidence": "product gallery / bonus",
+        "method": "html",
+        "confidence": "high"
+      }
+    }
+  },
+  "europe-same": {
+    "schemaVersion": 1,
+    "source": "goodsmile-europe",
+    "sourceProductId": "119348",
+    "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+    "observedAt": "2026-11-30T14:56:46.510Z",
+    "figure": {
+      "id": "goodsmile-europe:119348",
+      "title": "Nendoroid 3181 Hatsune Miku - Kimagure Mercy",
+      "originalTitle": null,
+      "englishTitle": "Nendoroid 3181 Hatsune Miku - Kimagure Mercy",
+      "japaneseTitle": null,
+      "character": null,
+      "franchise": null,
+      "manufacturer": "Good Smile Company",
+      "brand": "Nendoroid Series",
+      "series": "Nendoroid Series",
+      "type": "Figures",
+      "sculptor": null,
+      "paintwork": null,
+      "studio": null,
+      "description": null,
+      "mfcId": null
+    },
+    "variants": [
+      {
+        "id": "goodsmile-europe:119348:default",
+        "figureId": "goodsmile-europe:119348",
+        "name": null,
+        "scale": null,
+        "heightMm": null,
+        "dimensions": null,
+        "weightG": null,
+        "materials": [
+          "ABS",
+          "PVC"
+        ],
+        "contents": null,
+        "bonus": null,
+        "edition": null,
+        "reissue": null,
+        "jan": null,
+        "ean": "4570232595965",
+        "upc": null,
+        "manufacturerId": null,
+        "specifications": null,
+        "announcedOn": null,
+        "originalRelease": null,
+        "release": {
+          "value": "2027-08",
+          "precision": "month",
+          "qualifier": "late",
+          "raw": "Late August 2027"
+        },
+        "rereleaseOn": null,
+        "releaseStatus": "unknown",
+        "sourceUpdatedOn": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "goodsmile-europe:119348:offer:EU:primary",
+        "source": "goodsmile-europe",
+        "variantId": "goodsmile-europe:119348:default",
+        "sourceProductId": "119348",
+        "sku": "119348",
+        "market": "EU",
+        "purchaseUrl": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "price": {
+          "amount": 64.99,
+          "currency": "EUR"
+        },
+        "originalPrice": null,
+        "msrp": null,
+        "discount": null,
+        "deposit": null,
+        "fullPrice": null,
+        "balance": null,
+        "vatIncluded": true,
+        "availability": "preorder",
+        "availabilityRaw": "https://schema.org/PreOrder",
+        "preorderPossible": true,
+        "preorderStart": null,
+        "preorderEnd": null,
+        "expectedArrival": {
+          "value": "2027-08",
+          "precision": "month",
+          "qualifier": "late",
+          "raw": "Late August 2027"
+        },
+        "condition": "new",
+        "figureGrade": null,
+        "boxGrade": null,
+        "shippingFinland": {
+          "country": "FI",
+          "available": true,
+          "rate": {
+            "amount": 17.9,
+            "currency": "EUR"
+          }
+        },
+        "shippingRestrictions": null,
+        "orderBonus": null
+      }
+    ],
+    "images": [
+      {
+        "variantId": "goodsmile-europe:119348:default",
+        "url": "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/ba272dfe2440488c55b64ef0d4eb2daa.jpg",
+        "role": "main",
+        "thumbnailUrl": "https://figuya-media.com/cdn-cgi/image/width=300,quality=75,format=auto,fit=scale-down/uploads/store/ba272dfe2440488c55b64ef0d4eb2daa.jpg"
+      },
+      {
+        "variantId": "goodsmile-europe:119348:default",
+        "url": "https://figuya-media.com/uploads/store/7dbd440d6dd19407e8a83cd01c1f8e52.png",
+        "role": "gallery",
+        "thumbnailUrl": null
+      }
+    ],
+    "priceHistory": [],
+    "releaseHistory": [],
+    "availabilityHistory": [],
+    "provenance": {
+      "/sourceProductId": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/title": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.name",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/englishTitle": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.name",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/brand": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.brand",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/manufacturer": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.manufacturer",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/type": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": ".products-show-specs dt: Type",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/figure/series": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": ".products-show-specs dt: Brand",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/ean": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.gtin",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/release": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": ".products-show-specs dt: Release",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/materials": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": ".products-show-specs dt: Material",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/sku": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/purchaseUrl": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.url",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/market": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "catalog locale and source",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/offers/0/price": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.price + priceCurrency",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availability": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availabilityRaw": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/preorderPossible": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/condition": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.itemCondition",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/shippingFinland": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.offers.shippingDetails",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/vatIncluded": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "#buy .price-note",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/expectedArrival": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": ".products-show-cta-ship",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/sourceProductId": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/images/0": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.image",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/images/1": {
+        "source": "goodsmile-europe",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:56:46.510Z",
+        "evidence": "Product.image",
+        "method": "json-ld",
+        "confidence": "high"
+      }
+    }
+  },
+  "figuya-item": {
+    "schemaVersion": 1,
+    "source": "figuya",
+    "sourceProductId": "107080",
+    "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+    "observedAt": "2026-11-30T14:49:38.408Z",
+    "figure": {
+      "id": "figuya:107080",
+      "title": "Kurisu Makise - Noodle Stopper - Furyu",
+      "originalTitle": null,
+      "englishTitle": "Kurisu Makise - Noodle Stopper - Furyu",
+      "japaneseTitle": null,
+      "character": "Makise Kurisu",
+      "franchise": "Steins;Gate",
+      "manufacturer": "FuRyu",
+      "brand": "Furyu",
+      "series": "Noodle Stopper",
+      "type": "Figures",
+      "sculptor": null,
+      "paintwork": null,
+      "studio": null,
+      "description": null,
+      "mfcId": null
+    },
+    "variants": [
+      {
+        "id": "figuya:107080:default",
+        "figureId": "figuya:107080",
+        "name": null,
+        "scale": null,
+        "heightMm": 140,
+        "dimensions": null,
+        "weightG": 400,
+        "materials": [
+          "PVC",
+          "ABS"
+        ],
+        "contents": null,
+        "bonus": null,
+        "edition": null,
+        "reissue": null,
+        "jan": null,
+        "ean": "4573646273702",
+        "upc": null,
+        "manufacturerId": "FRYU51310",
+        "specifications": null,
+        "announcedOn": null,
+        "originalRelease": null,
+        "release": {
+          "value": "2026-09",
+          "precision": "month",
+          "qualifier": "late",
+          "raw": "Late September 2026"
+        },
+        "rereleaseOn": null,
+        "releaseStatus": "unknown",
+        "sourceUpdatedOn": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "figuya:107080:offer:EU:primary",
+        "source": "figuya",
+        "variantId": "figuya:107080:default",
+        "sourceProductId": "107080",
+        "sku": "107080",
+        "market": "EU",
+        "purchaseUrl": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "price": {
+          "amount": 34.99,
+          "currency": "EUR"
+        },
+        "originalPrice": null,
+        "msrp": null,
+        "discount": null,
+        "deposit": null,
+        "fullPrice": null,
+        "balance": null,
+        "vatIncluded": null,
+        "availability": "sold_out",
+        "availabilityRaw": "https://schema.org/SoldOut",
+        "preorderPossible": false,
+        "preorderStart": null,
+        "preorderEnd": null,
+        "expectedArrival": null,
+        "condition": "new",
+        "figureGrade": null,
+        "boxGrade": null,
+        "shippingFinland": null,
+        "shippingRestrictions": null,
+        "orderBonus": null
+      }
+    ],
+    "images": [
+      {
+        "variantId": "figuya:107080:default",
+        "url": "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/9acec9edbe2b34835f6938ef6bd5a81e.jpeg",
+        "role": "main",
+        "thumbnailUrl": null
+      },
+      {
+        "variantId": "figuya:107080:default",
+        "url": "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/498a07f8839494ed4fce273402907ce0.png",
+        "role": "gallery",
+        "thumbnailUrl": null
+      }
+    ],
+    "priceHistory": [],
+    "releaseHistory": [],
+    "availabilityHistory": [],
+    "provenance": {
+      "/sourceProductId": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/title": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.name",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/englishTitle": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.name",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/brand": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.brand",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/manufacturer": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.manufacturer",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/type": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.category",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/character": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.additionalProperty.Character",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/franchise": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.additionalProperty.Work",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/figure/series": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "dt: Manufacturer › Line / last link",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/ean": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.gtin13",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/manufacturerId": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.mpn",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/release": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "dt: Release date",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/variants/0/heightMm": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.height",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/weightG": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.weight",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/variants/0/materials": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "dt: Material",
+        "method": "html",
+        "confidence": "high"
+      },
+      "/offers/0/sku": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/purchaseUrl": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.url",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/market": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "catalog locale and source",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/offers/0/price": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.price + priceCurrency",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availability": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/availabilityRaw": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/preorderPossible": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.availability",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/condition": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.offers.itemCondition",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/offers/0/sourceProductId": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.sku",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/images/0": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.image",
+        "method": "json-ld",
+        "confidence": "high"
+      },
+      "/images/1": {
+        "source": "figuya",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:49:38.408Z",
+        "evidence": "Product.image",
+        "method": "json-ld",
+        "confidence": "high"
+      }
+    }
+  },
+  "amiami-item": {
+    "schemaVersion": 1,
+    "source": "amiami",
+    "sourceProductId": "FIGURE-046295",
+    "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+    "observedAt": "2026-11-30T14:52:42.333Z",
+    "figure": {
+      "id": "amiami:FIGURE-046295",
+      "title": "Character Vocal Series 01 POP UP PARADE Hatsune Miku Complete Figure",
+      "originalTitle": null,
+      "englishTitle": "Character Vocal Series 01 POP UP PARADE Hatsune Miku Complete Figure",
+      "japaneseTitle": "キャラクター・ボーカル・シリーズ01 POP UP PARADE 初音ミク 完成品フィギュア",
+      "character": "Hatsune Miku",
+      "franchise": "\"VOCALOID\" Series",
+      "manufacturer": "Good Smile Company",
+      "brand": "Good Smile Company",
+      "series": "POP UP PARADE",
+      "type": null,
+      "sculptor": "Design COCO",
+      "paintwork": null,
+      "studio": null,
+      "description": null,
+      "mfcId": null
+    },
+    "variants": [
+      {
+        "id": "amiami:FIGURE-046295:default",
+        "figureId": "amiami:FIGURE-046295",
+        "name": null,
+        "scale": "non-scale",
+        "heightMm": 170,
+        "dimensions": null,
+        "weightG": null,
+        "materials": [
+          "ABS",
+          "PVC"
+        ],
+        "contents": "-Main figure -Base",
+        "bonus": null,
+        "edition": null,
+        "reissue": null,
+        "jan": "4580416941044",
+        "ean": null,
+        "upc": null,
+        "manufacturerId": null,
+        "specifications": "Pre-painted Complete Figure Size: Approx. H170mm (non-scale) Material: ABS & PVC [Set Contents] -Main figure -Base",
+        "announcedOn": null,
+        "originalRelease": null,
+        "release": {
+          "value": "2019-06",
+          "precision": "month",
+          "qualifier": null,
+          "raw": "Jun-2019"
+        },
+        "rereleaseOn": null,
+        "releaseStatus": "released",
+        "sourceUpdatedOn": null
+      }
+    ],
+    "offers": [
+      {
+        "id": "amiami:FIGURE-046295:offer:primary",
+        "source": "amiami",
+        "variantId": "amiami:FIGURE-046295:default",
+        "sourceProductId": "FIGURE-046295",
+        "sku": "FIGURE-046295",
+        "market": "global-jpy",
+        "purchaseUrl": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "price": {
+          "amount": 3230,
+          "currency": "JPY"
+        },
+        "originalPrice": null,
+        "msrp": {
+          "amount": 3972,
+          "currency": "JPY"
+        },
+        "discount": null,
+        "deposit": null,
+        "fullPrice": null,
+        "balance": null,
+        "vatIncluded": null,
+        "availability": "sold_out",
+        "availabilityRaw": "Released",
+        "preorderPossible": false,
+        "preorderStart": null,
+        "preorderEnd": null,
+        "expectedArrival": null,
+        "condition": null,
+        "figureGrade": null,
+        "boxGrade": null,
+        "shippingFinland": null,
+        "shippingRestrictions": null,
+        "orderBonus": null
+      }
+    ],
+    "images": [
+      {
+        "variantId": "amiami:FIGURE-046295:default",
+        "url": "https://img.amiami.com/images/product/main/191/FIGURE-046295.jpg",
+        "role": "main",
+        "thumbnailUrl": "https://img.amiami.com/images/product/thumb300/191/FIGURE-046295.jpg"
+      },
+      {
+        "variantId": "amiami:FIGURE-046295:default",
+        "url": "https://img.amiami.com/images/product/review/191/FIGURE-046295_01.jpg",
+        "role": "gallery",
+        "thumbnailUrl": "https://img.amiami.com/images/product/rthumb/191/FIGURE-046295_01.jpg"
+      },
+      {
+        "variantId": "amiami:FIGURE-046295:default",
+        "url": "https://img.amiami.com/images/product/review/191/FIGURE-046295_02.jpg",
+        "role": "gallery",
+        "thumbnailUrl": "https://img.amiami.com/images/product/rthumb/191/FIGURE-046295_02.jpg"
+      }
+    ],
+    "priceHistory": [],
+    "releaseHistory": [],
+    "availabilityHistory": [],
+    "provenance": {
+      "/sourceProductId": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.gcode",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/title": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.gname",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/englishTitle": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.sname_simple",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/japaneseTitle": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.sname_simple_j",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/brand": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.maker_name",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/sculptor": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.modeler",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/manufacturer": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.makers[0].name",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/franchise": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.original_titles[0].name",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/character": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.character_names[0].name",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/figure/series": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.series_titles[0].name",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/release": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.releasedate",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/releaseStatus": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.salestatus",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/jan": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.jancode",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/specifications": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.spec",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/scale": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.spec",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/heightMm": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.spec",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/materials": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.spec / Material",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/variants/0/contents": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.spec / Set Contents",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/price": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.price",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/msrp": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.c_price_taxed",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/sku": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.scode",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/market": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "lang=eng / JPY catalog",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/offers/0/purchaseUrl": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "public product URL",
+        "method": "url",
+        "confidence": "high"
+      },
+      "/offers/0/availability": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.soldout_flg",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/availabilityRaw": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.salestatus",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/preorderPossible": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.soldout_flg",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/offers/0/sourceProductId": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.gcode",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/images/0": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "item.main_image_url",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/images/1": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.review_images",
+        "method": "json",
+        "confidence": "high"
+      },
+      "/images/2": {
+        "source": "amiami",
+        "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+        "locale": "en",
+        "observedAt": "2026-11-30T14:52:42.333Z",
+        "evidence": "_embedded.review_images",
+        "method": "json",
+        "confidence": "high"
+      }
+    }
+  }
+}

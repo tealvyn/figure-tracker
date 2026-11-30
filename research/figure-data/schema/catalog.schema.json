@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Figure Tracker source observation",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {"const":1},
+    "source": {"enum":["amiami","goodsmile","goodsmile-europe","figuya","orzgk","myfigurecollection"]},
+    "sourceProductId": {"type":"string","minLength":1},
+    "url": {"type":"string","pattern":"^https://[^\\s]+"},
+    "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"},
+    "figure": {"$ref":"#/$defs/Figure"},
+    "variants": {"type":"array","items":{"$ref":"#/$defs/ProductVariant"},"minItems":1},
+    "offers": {"type":"array","items":{"$ref":"#/$defs/StoreOffer"}},
+    "images": {"type":"array","items":{"$ref":"#/$defs/Image"}},
+    "priceHistory": {"type":"array","items":{"$ref":"#/$defs/PriceHistory"}},
+    "releaseHistory": {"type":"array","items":{"$ref":"#/$defs/ReleaseHistory"}},
+    "availabilityHistory": {"type":"array","items":{"$ref":"#/$defs/AvailabilityHistory"}},
+    "provenance": {
+      "type": "object",
+      "propertyNames": {"pattern":"^/"},
+      "additionalProperties": {"$ref":"#/$defs/SourceMetadata"}
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "sourceProductId",
+    "url",
+    "observedAt",
+    "figure",
+    "variants",
+    "offers",
+    "images",
+    "priceHistory",
+    "releaseHistory",
+    "availabilityHistory",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Figure": {
+      "type": "object",
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "title": {"type":"string","minLength":1},
+        "originalTitle": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "englishTitle": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "japaneseTitle": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "character": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "franchise": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "manufacturer": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "brand": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "series": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "type": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "sculptor": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "paintwork": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "studio": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "description": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "mfcId": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]}
+      },
+      "required": [
+        "id",
+        "title",
+        "originalTitle",
+        "englishTitle",
+        "japaneseTitle",
+        "character",
+        "franchise",
+        "manufacturer",
+        "brand",
+        "series",
+        "type",
+        "sculptor",
+        "paintwork",
+        "studio",
+        "description",
+        "mfcId"
+      ],
+      "additionalProperties": false
+    },
+    "ProductVariant": {
+      "type": "object",
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "figureId": {"type":"string","minLength":1},
+        "name": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "scale": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "contents": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "bonus": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "edition": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "jan": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "ean": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "upc": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "manufacturerId": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "specifications": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "heightMm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "dimensions": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "widthMm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+                "depthMm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+                "heightMm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]}
+              },
+              "required": ["widthMm","depthMm","heightMm"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ]
+        },
+        "weightG": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "materials": {"anyOf":[{"type":"array","items":{"type":"string","minLength":1}},{"type":"null"}]},
+        "reissue": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+        "announcedOn": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "originalRelease": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "release": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "rereleaseOn": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "releaseStatus": {"enum":["announced","scheduled","released","delayed","cancelled","unknown"]},
+        "sourceUpdatedOn": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]}
+      },
+      "required": [
+        "id",
+        "figureId",
+        "name",
+        "scale",
+        "contents",
+        "bonus",
+        "edition",
+        "jan",
+        "ean",
+        "upc",
+        "manufacturerId",
+        "specifications",
+        "heightMm",
+        "dimensions",
+        "weightG",
+        "materials",
+        "reissue",
+        "announcedOn",
+        "originalRelease",
+        "release",
+        "rereleaseOn",
+        "releaseStatus",
+        "sourceUpdatedOn"
+      ],
+      "additionalProperties": false
+    },
+    "StoreOffer": {
+      "type": "object",
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "source": {"enum":["amiami","goodsmile","goodsmile-europe","figuya","orzgk","myfigurecollection"]},
+        "variantId": {"type":"string","minLength":1},
+        "sourceProductId": {"type":"string","minLength":1},
+        "sku": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "market": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "availabilityRaw": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "paymentLabel": {"type":"string","minLength":1},
+        "figureGrade": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "boxGrade": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "orderBonus": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+        "purchaseUrl": {"anyOf":[{"type":"string","pattern":"^https://[^\\s]+"},{"type":"null"}]},
+        "price": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "originalPrice": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "msrp": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "discount": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "amount": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+                "percent": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]}
+              },
+              "required": ["amount","percent"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ]
+        },
+        "deposit": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "fullPrice": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "balance": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "vatIncluded": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+        "availability": {
+          "enum": [
+            "announced",
+            "preorder",
+            "preorder_closed",
+            "in_stock",
+            "out_of_stock",
+            "sold_out",
+            "backorder",
+            "discontinued",
+            "unknown"
+          ]
+        },
+        "preorderPossible": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+        "preorderStart": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "preorderEnd": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "expectedArrival": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+        "condition": {"anyOf":[{"enum":["new","used","refurbished","damaged"]},{"type":"null"}]},
+        "shippingFinland": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "country": {"const":"FI"},
+                "available": {"type":"boolean"},
+                "rate": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]}
+              },
+              "required": ["country","available","rate"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ]
+        },
+        "shippingRestrictions": {"anyOf":[{"type":"array","items":{"type":"string","minLength":1}},{"type":"null"}]}
+      },
+      "required": [
+        "id",
+        "source",
+        "variantId",
+        "sourceProductId",
+        "sku",
+        "market",
+        "availabilityRaw",
+        "figureGrade",
+        "boxGrade",
+        "orderBonus",
+        "purchaseUrl",
+        "price",
+        "originalPrice",
+        "msrp",
+        "discount",
+        "deposit",
+        "fullPrice",
+        "balance",
+        "vatIncluded",
+        "availability",
+        "preorderPossible",
+        "preorderStart",
+        "preorderEnd",
+        "expectedArrival",
+        "condition",
+        "shippingFinland",
+        "shippingRestrictions"
+      ],
+      "additionalProperties": false
+    },
+    "PriceHistory": {
+      "type": "object",
+      "properties": {
+        "entityId": {"type":"string","minLength":1},
+        "field": {"enum":["price","originalPrice","msrp","deposit","fullPrice","balance"]},
+        "previousValue": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
+        "value": {"$ref":"#/$defs/Money"},
+        "source": {"$ref":"#/$defs/SourceMetadata"},
+        "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"}
+      },
+      "required": ["entityId","field","previousValue","value","source","observedAt"],
+      "additionalProperties": false
+    },
+    "ReleaseHistory": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "entityId": {"type":"string","minLength":1},
+            "field": {"enum":["release","originalRelease","rereleaseOn"]},
+            "previousValue": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
+            "value": {"$ref":"#/$defs/PartialDate"},
+            "source": {"$ref":"#/$defs/SourceMetadata"},
+            "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"}
+          },
+          "required": ["entityId","field","previousValue","value","source","observedAt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "entityId": {"type":"string","minLength":1},
+            "field": {"enum":["releaseStatus"]},
+            "previousValue": {
+              "anyOf": [{"enum":["announced","scheduled","released","delayed","cancelled","unknown"]},{"type":"null"}]
+            },
+            "value": {"enum":["announced","scheduled","released","delayed","cancelled","unknown"]},
+            "source": {"$ref":"#/$defs/SourceMetadata"},
+            "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"}
+          },
+          "required": ["entityId","field","previousValue","value","source","observedAt"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AvailabilityHistory": {
+      "type": "object",
+      "properties": {
+        "entityId": {"type":"string","minLength":1},
+        "field": {"enum":["availability"]},
+        "previousValue": {
+          "anyOf": [
+            {
+              "enum": [
+                "announced",
+                "preorder",
+                "preorder_closed",
+                "in_stock",
+                "out_of_stock",
+                "sold_out",
+                "backorder",
+                "discontinued",
+                "unknown"
+              ]
+            },
+            {"type":"null"}
+          ]
+        },
+        "value": {
+          "enum": [
+            "announced",
+            "preorder",
+            "preorder_closed",
+            "in_stock",
+            "out_of_stock",
+            "sold_out",
+            "backorder",
+            "discontinued",
+            "unknown"
+          ]
+        },
+        "source": {"$ref":"#/$defs/SourceMetadata"},
+        "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"}
+      },
+      "required": ["entityId","field","previousValue","value","source","observedAt"],
+      "additionalProperties": false
+    },
+    "Image": {
+      "type": "object",
+      "properties": {
+        "variantId": {"type":["string","null"],"minLength":1},
+        "url": {"type":"string","pattern":"^https://[^\\s]+"},
+        "role": {"enum":["main","gallery","bonus","variant","thumbnail"]},
+        "thumbnailUrl": {"anyOf":[{"type":"string","pattern":"^https://[^\\s]+"},{"type":"null"}]}
+      },
+      "required": ["variantId","url","role","thumbnailUrl"],
+      "additionalProperties": false
+    },
+    "SourceMetadata": {
+      "type": "object",
+      "properties": {
+        "source": {"enum":["amiami","goodsmile","goodsmile-europe","figuya","orzgk","myfigurecollection"]},
+        "url": {"type":"string","pattern":"^https://[^\\s]+"},
+        "locale": {"type":"string","minLength":1},
+        "observedAt": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"},
+        "evidence": {"type":"string","minLength":1},
+        "method": {"enum":["url","html","json-ld","json","manual"]},
+        "confidence": {"enum":["high","medium","low"]}
+      },
+      "required": ["source","url","locale","observedAt","evidence","method","confidence"],
+      "additionalProperties": false
+    },
+    "Money": {
+      "type": "object",
+      "properties": {"amount":{"type":"number","minimum":0},"currency":{"type":"string","pattern":"^[A-Z]{3}$"}},
+      "required": ["amount","currency"],
+      "additionalProperties": false
+    },
+    "PartialDate": {
+      "type": "object",
+      "properties": {
+        "value": {"type":"string","pattern":"^\\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?|-Q[1-4])?$"},
+        "precision": {"enum":["year","quarter","month","day"]},
+        "qualifier": {"anyOf":[{"enum":["early","mid","late"]},{"type":"null"}]},
+        "raw": {"type":"string","minLength":1}
+      },
+      "required": ["value","precision","qualifier","raw"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties":{"precision":{"const":"year"}},"required":["precision"]},
+          "then": {"properties":{"value":{"type":"string","pattern":"^\\d{4}$"}}}
+        },
+        {
+          "if": {"properties":{"precision":{"const":"quarter"}},"required":["precision"]},
+          "then": {"properties":{"value":{"type":"string","pattern":"^\\d{4}-Q[1-4]$"}}}
+        },
+        {
+          "if": {"properties":{"precision":{"const":"month"}},"required":["precision"]},
+          "then": {"properties":{"value":{"type":"string","pattern":"^\\d{4}-\\d{2}$"}}}
+        },
+        {
+          "if": {"properties":{"precision":{"const":"day"}},"required":["precision"]},
+          "then": {"properties":{"value":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}}}
+        }
+      ]
+    }
+  }
+}

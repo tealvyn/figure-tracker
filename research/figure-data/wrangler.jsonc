@@ -1,0 +1,30 @@
+{
+  "name": "figure-tracker-catalog",
+  "main": "cloud/worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "vars": {
+    "FIGURE_RESEARCH_ORIGIN": "https://tealvyn.github.io,http://localhost:4173,http://127.0.0.1:4173",
+    "CATALOG_PROBES": "disabled",
+    "CATALOG_ORZGK": "enabled"
+  },
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 }
+  },
+  "ratelimits": [
+    { "name": "CLIENT_RATE", "namespace_id": "1199401", "simple": { "limit": 15, "period": 60 } },
+    { "name": "EDGE_RATE", "namespace_id": "1199402", "simple": { "limit": 90, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "CATALOG_BUDGET", "class_name": "CatalogBudget" },
+      { "name": "CATALOG_SOURCE", "class_name": "CatalogSource" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["CatalogBudget"] },
+    { "tag": "v2", "new_sqlite_classes": ["CatalogSource"] }
+  ]
+}

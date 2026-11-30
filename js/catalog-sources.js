@@ -3,7 +3,7 @@ export const catalogStores = {
   'goodsmile-europe': { label: 'Good Smile Europe', origin: 'https://goodsmile-europe.com', live: true },
   figuya: { label: 'Figuya', origin: 'https://figuya.com', live: true },
   amiami: { label: 'AmiAmi', origin: 'https://www.amiami.com' },
-  orzgk: { label: 'OrzGK', origin: 'https://www.orzgk.com' },
+  orzgk: { label: 'OrzGK', origin: 'https://www.orzgk.com', live: true },
   myfigurecollection: { label: 'MyFigureCollection', origin: 'https://myfigurecollection.net' }
 };
 

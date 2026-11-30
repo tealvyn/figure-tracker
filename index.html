@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Figure Tracker">
   <link rel="manifest" href="manifest.json?v=20260630">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=20260630">
-  <link rel="stylesheet" href="styles.css?v=spatial-2">
+  <link rel="stylesheet" href="styles.css?v=figure-search">
   <link rel="stylesheet" href="animations.css?v=spatial-2">
   <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
   <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
@@ -73,6 +73,7 @@
         <button type="button" class="nav-tab" data-tab="shelf" aria-label="Полка" data-i18n-aria-label="nav.shelf"><i data-lucide="layers-3" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.shelf">Полка</span></button>
         <button type="button" class="nav-tab" data-tab="cancelled" aria-label="Архив" data-i18n-aria-label="nav.cancelled"><i data-lucide="archive" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.cancelled">Архив</span><span class="tab-badge" id="cancelledCount" hidden></span></button>
         <button type="button" class="nav-tab" data-tab="settings" aria-label="Настройки" data-i18n-aria-label="nav.settings"><i data-lucide="settings-2" aria-hidden="true"></i><span class="dock-label" data-i18n="nav.settings">Настройки</span></button>
+        <button type="button" class="nav-tab catalog-mobile-tab" data-tab="catalog" aria-label="Поиск фигурок" data-i18n-aria-label="catalog.searchTab"><i data-lucide="store" aria-hidden="true"></i><span class="dock-label" data-i18n="catalog.searchTab">Поиск фигурок</span></button>
         </div>
         <button type="button" id="dockMore" class="dock-more" aria-controls="dockExtra" aria-expanded="false"><i data-lucide="ellipsis" aria-hidden="true"></i><span data-i18n="spatial.more">Ещё</span></button>
       </nav>
@@ -102,6 +103,7 @@
               <summary data-material="liquid" data-glass-lens="compact" title="Данные и синхронизация" data-i18n-title="top.dataActions" aria-label="Данные и синхронизация" data-i18n-aria-label="top.dataActions" aria-controls="headerDataActions"><i data-lucide="ellipsis" aria-hidden="true"></i></summary>
             </details>
             <div class="workspace-more-menu" id="headerDataActions" data-material="liquid" hidden>
+              <button type="button" id="catalogDesktopOpen" class="btn" aria-controls="view-catalog" data-i18n="catalog.searchTab">Поиск фигурок</button>
               <button type="button" class="btn" id="importBtn" data-i18n="top.import">Импорт</button>
               <button type="button" class="btn" id="exportBtn" data-i18n="top.export">Экспорт JSON</button>
               <button type="button" class="btn" id="backupBtn" data-i18n="top.drive">Google Drive</button>
@@ -248,6 +250,41 @@
       </section>
 
       <!-- Вкладка 7: Настройки -->
+      <section id="view-catalog" class="view-pane flex-1 min-h-0 w-full" style="display:none;" aria-labelledby="catalogTitle">
+        <div class="catalog-pane">
+          <form id="catalogSearchForm" class="liquid-glass catalog-search-panel">
+            <h2 id="catalogTitle" data-i18n="catalog.searchTab">Поиск фигурок</h2>
+            <div class="catalog-query">
+              <label for="catalogQuery" class="catalog-sr-only" data-i18n="catalog.query">Название фигурки</label>
+              <input id="catalogQuery" type="search" maxlength="100" required enterkeyhint="search" data-i18n-placeholder="catalog.query" placeholder="Название фигурки" />
+              <button type="submit" class="btn catalog-action" data-i18n="catalog.searchAction">Найти</button>
+            </div>
+            <div id="catalogFilters" class="catalog-filters">
+              <label><span data-i18n="catalog.store">Магазин</span>
+                <select id="catalogFilterStore"><option value="" data-i18n="catalog.all">Все</option><option value="goodsmile-europe">Good Smile Europe</option><option value="figuya">Figuya</option></select>
+              </label>
+              <label><span data-i18n="catalog.manufacturer">Производитель</span>
+                <select id="catalogFilterMaker"><option value="" data-i18n="catalog.all">Все</option></select>
+              </label>
+              <label><span data-i18n="catalog.availability">Наличие</span>
+                <select id="catalogFilterStock">
+                  <option value="" data-i18n="catalog.all">Все</option>
+                  <option value="in_stock" data-i18n="catalog.stock.in_stock">В наличии</option>
+                  <option value="preorder" data-i18n="catalog.stock.preorder">Предзаказ</option>
+                  <option value="out_of_stock" data-i18n="catalog.stock.out_of_stock">Нет в наличии</option>
+                  <option value="unknown" data-i18n="catalog.stock.unknown">Нет данных</option>
+                </select>
+              </label>
+              <label><span data-i18n="catalog.priceMin">Цена от, EUR</span><input id="catalogFilterMin" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+              <label><span data-i18n="catalog.priceMax">Цена до, EUR</span><input id="catalogFilterMax" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+            </div>
+          </form>
+          <p id="catalogSearchStatus" role="status" aria-live="polite" hidden></p>
+          <div id="catalogResults" class="catalog-results"></div>
+          <button type="button" id="catalogSearchNext" class="btn catalog-action" data-i18n="catalog.next" hidden>Ещё в Good Smile Europe</button>
+        </div>
+      </section>
+
       <section id="view-settings" class="view-pane flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-4" style="display:none;">
         <div id="settingsPane" class="flex-1 min-h-0 overflow-y-auto" data-workspace-scroll>
         <div class="max-w-3xl mx-auto w-full flex flex-col gap-4">
@@ -563,7 +600,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=media-events-1"></script>
+  <script type="module" src="js/main.js?v=figure-search"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- ДИНАМИЧЕСКИЙ ФОН И ИНИЦИАЛИЗАЦИЯ ИКОНОК -->

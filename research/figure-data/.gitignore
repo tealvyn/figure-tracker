@@ -1,0 +1,8 @@
+.api-anything/
+.scratch/
+.wrangler/
+.browsers/
+.dev.vars*
+.env.local
+node_modules/
+*.local.json

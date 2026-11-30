@@ -83,6 +83,7 @@ export function bindStaticControls() {
   };
 
   document.getElementById('mainTabs')?.addEventListener('click', handleTabClick);
+  document.getElementById('catalogDesktopOpen')?.addEventListener('click', () => UI.switchTab('catalog'));
   document.getElementById('addItemBtn')?.addEventListener('click', () => {
     if (appState.currentTab === 'wishlist') { UI.openWishForm(); return; }
     if (appState.currentTab === 'collection' && appState.selectedOrder) {
@@ -317,7 +318,7 @@ export function bindStaticControls() {
 }
 
 // ─── Swipe-to-switch-tabs (mobile) ───────────────────────────────────────────
-const TAB_ORDER = ['collection', 'wishlist', 'gallery', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings'];
+const TAB_ORDER = ['collection', 'wishlist', 'gallery', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings', 'catalog'];
 const SWIPE_MIN_X = 50;   // px – minimum horizontal distance
 const SWIPE_MAX_RATIO = 0.6; // |dy|/|dx| must be below this to count as horizontal
 

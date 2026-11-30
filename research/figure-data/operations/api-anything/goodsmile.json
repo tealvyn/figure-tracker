@@ -1,0 +1,60 @@
+{
+  "name": "goodsmile",
+  "baseUrl": "https://www.goodsmile.com",
+  "operations": [
+    {
+      "name": "product",
+      "request": {
+        "method": "GET",
+        "url": "https://www.goodsmile.com/en/product/1144443",
+        "headers": {
+          "accept": "text/html"
+        }
+      },
+      "slots": [
+        {
+          "param": "id",
+          "at": [
+            "path:2"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://www.goodsmile.com/en/product/{id}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "www.goodsmile.com",
+        "path": "/en/product/*"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "text/html; charset=UTF-8",
+        "pick": [
+          "productID",
+          "name",
+          "gtin",
+          "image",
+          "offers.price",
+          "offers.priceCurrency",
+          "offers.availability"
+        ],
+        "embedded": {
+          "regex": "<script type=.application/ld.json.>\\s*({)"
+        }
+      },
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "example": "1144443"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}

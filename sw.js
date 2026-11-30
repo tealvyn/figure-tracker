@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'figure-tracker-v48-catalog-import';
+const CACHE_VERSION = 'figure-tracker-v49-figure-search';
 const EVENT_ARTWORK = Object.entries({
   halloween: ['north', 'web', 'motion'],
   christmas: ['north', 'motion'],
@@ -29,6 +29,7 @@ const APP_SHELL = [
   './js/animations.js',
   './js/app-background.js',
   './js/catalog-import.js',
+  './js/catalog-search.js',
   './js/catalog-sources.js',
   './js/clipboard-import.js',
   './js/collection-view.js',
@@ -91,10 +92,20 @@ function shouldCacheResponse(response) {
   return response.ok || response.type === 'opaque';
 }
 
+async function fetchShell(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    await cache.addAll(APP_SHELL);
+    await cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })));
     await Promise.all(OPTIONAL_ASSETS.map(url => cache.add(url).catch(() => null)));
     self.skipWaiting();
   })());
@@ -103,7 +114,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key !== CACHE_VERSION).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith('figure-tracker-') && key !== CACHE_VERSION).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -131,15 +142,15 @@ self.addEventListener('fetch', event => {
   // 3. Navigation requests (App Shell HTML)
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
       try {
-        const fresh = await fetch(request);
-        const cache = await caches.open(CACHE_VERSION);
+        const fresh = await fetchShell(request);
         if (shouldCacheResponse(fresh)) {
           cache.put('./index.html', fresh.clone());
         }
         return fresh;
       } catch {
-        return (await caches.match('./index.html', { ignoreSearch: true })) || (await caches.match('./index.html'));
+        return (await cache.match('./index.html')) || Response.error();
       }
     })());
     return;
@@ -153,7 +164,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       try {
-        const response = await fetch(request);
+        const response = await fetchShell(request);
         if (shouldCacheResponse(response)) {
           cache.put(request, response.clone());
           try { cache.put(url.pathname, response.clone()); } catch {}
@@ -161,8 +172,7 @@ self.addEventListener('fetch', event => {
         return response;
       } catch {
         return (await cache.match(request, { ignoreSearch: true })) ||
-               (await cache.match(url.pathname, { ignoreSearch: true })) ||
-               (await caches.match(request, { ignoreSearch: true }));
+               (await cache.match(url.pathname, { ignoreSearch: true })) || Response.error();
       }
     })());
     return;
@@ -173,8 +183,8 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       const cached = isLocalAsset
-        ? ((await cache.match(request)) || (await cache.match(url.pathname)) || (await caches.match(request)))
-        : ((await cache.match(request)) || (await caches.match(request)));
+        ? ((await cache.match(request)) || (await cache.match(url.pathname)))
+        : await cache.match(request);
       if (cached) return cached;
       const response = await fetch(request);
       if (shouldCacheResponse(response)) {

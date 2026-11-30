@@ -1,0 +1,60 @@
+{
+  "name": "figuya",
+  "baseUrl": "https://figuya.com",
+  "operations": [
+    {
+      "name": "product",
+      "request": {
+        "method": "GET",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "headers": {
+          "accept": "text/html"
+        }
+      },
+      "slots": [
+        {
+          "param": "slug",
+          "at": [
+            "path:2"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://figuya.com/en/products/{slug}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "figuya.com",
+        "path": "/en/products/*"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "text/html; charset=utf-8",
+        "pick": [
+          "name",
+          "sku",
+          "gtin13",
+          "image",
+          "offers.price",
+          "offers.priceCurrency",
+          "offers.availability"
+        ],
+        "embedded": {
+          "regex": "<script type=.application/ld.json.>\\s*({)"
+        }
+      },
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "example": "steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}

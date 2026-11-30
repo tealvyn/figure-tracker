@@ -1,0 +1,734 @@
+{
+  "goodsmile-item": {
+    "observedAt": "2026-11-30T14:49:40.469Z",
+    "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+    "jsonLd": {
+      "@type": "Product",
+      "productID": "1144443",
+      "name": "Nendoroid Hatsune Miku: Kimagure Mercy Ver.",
+      "url": "https://www.goodsmile.com/en/product/1144443/Nendoroid%2BHatsune%2BMiku%2BKimagure%2BMercy%2BVer.",
+      "gtin": "4570232595965",
+      "brand": "Good Smile Company",
+      "category": "Nendoroid",
+      "image": "/gsc-webrevo-sdk-storage-prd/product/image/1144443/vHbwSd7KJ1Q3N8Et5FBmUayxc4Ti6Gfg.jpg",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "JPY",
+        "price": "7800",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2026-11-26",
+        "availabilityEnds": "2026-12-16"
+      }
+    },
+    "definitions": {
+      "Series": "Character Vocal Series 01: Hatsune Miku",
+      "Specifications": "Painted plastic non-scale articulated figure with stand included. Approximately 100mm in height.",
+      "Sculptor": "toytec D.T.C",
+      "Manufacturer": "Good Smile Company"
+    },
+    "modelNumber": "3181",
+    "visibleTitle": "Nendoroid Hatsune Miku: Kimagure Mercy Ver.",
+    "gallery": [
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/vHbwSd7KJ1Q3N8Et5FBmUayxc4Ti6Gfg.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/w1GQpD6Zkv3Ca29RzrFUSAMi0yXgKBcL.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/qmGZcdpHN7QPwxejFys9hU2VT3u0aCXE.jpg"
+    ],
+    "bonusImage": "https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product_bonus/image/2910/32e19f8900a211c3ec99b0ed4818a941.jpg",
+    "bonus": "Silver Crown",
+    "deadline": "2026-12-16",
+    "arrival": null,
+    "inclVat": null
+  },
+  "goodsmile-jp": {
+    "observedAt": "2026-11-30T14:52:23.122Z",
+    "url": "https://www.goodsmile.com/ja/product/1144443/%E3%81%AD%E3%82%93%E3%81%A9%E3%82%8D%E3%81%84%E3%81%A9+%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF+%E6%B0%97%E3%81%BE%E3%81%90%E3%82%8C%E3%83%A1%E3%83%AB%E3%82%B7%E3%82%A3Ver.",
+    "jsonLd": {
+      "@type": "Product",
+      "productID": "1144443",
+      "name": "ねんどろいど 初音ミク 気まぐれメルシィVer.",
+      "url": "https://www.goodsmile.com/ja/product/1144443/%E3%81%AD%E3%82%93%E3%81%A9%E3%82%8D%E3%81%84%E3%81%A9+%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF+%E6%B0%97%E3%81%BE%E3%81%90%E3%82%8C%E3%83%A1%E3%83%AB%E3%82%B7%E3%82%A3Ver.",
+      "gtin": "4570232595965",
+      "brand": "グッドスマイルカンパニー",
+      "category": "ねんどろいど",
+      "image": "/gsc-webrevo-sdk-storage-prd/product/image/1144443/vHbwSd7KJ1Q3N8Et5FBmUayxc4Ti6Gfg.jpg",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "JPY",
+        "price": "7800",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2026-11-26",
+        "availabilityEnds": "2027-01-06"
+      }
+    },
+    "definitions": {},
+    "modelNumber": "3181",
+    "visibleTitle": "ねんどろいど 初音ミク 気まぐれメルシィVer.",
+    "gallery": [
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/vHbwSd7KJ1Q3N8Et5FBmUayxc4Ti6Gfg.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/w1GQpD6Zkv3Ca29RzrFUSAMi0yXgKBcL.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1144443/qmGZcdpHN7QPwxejFys9hU2VT3u0aCXE.jpg"
+    ],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": "2027-01-06",
+    "arrival": null,
+    "inclVat": null
+  },
+  "goodsmile-budget": {
+    "observedAt": "2026-11-30T14:49:46.291Z",
+    "url": "https://www.goodsmile.com/en/product/1141582/POP%2BUP%2BPARADE%2BSP%2BHomura%2BAkemi%2B-Walpurgisnacht%2BRising-%2BVer.",
+    "jsonLd": {
+      "@type": "Product",
+      "productID": "1141582",
+      "name": "POP UP PARADE SP Homura Akemi -Walpurgisnacht: Rising- Ver.",
+      "url": "https://www.goodsmile.com/en/product/1141582/POP%2BUP%2BPARADE%2BSP%2BHomura%2BAkemi%2B-Walpurgisnacht%2BRising-%2BVer.",
+      "gtin": "4570232591639",
+      "brand": "Good Smile Company",
+      "category": "POP UP PARADE",
+      "image": "/gsc-webrevo-sdk-storage-prd/product/image/1141582/EshyVxX8fAM0a5CLtYuK3RmBZ7iJSvpD.jpg",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "JPY",
+        "price": "7500",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2026-11-27",
+        "availabilityEnds": "2026-12-23"
+      }
+    },
+    "definitions": {
+      "Series": "Puella Magi Madoka Magica the Movie -Walpurgisnacht: Rising-",
+      "Specifications": "Painted plastic non-scale complete product with stand included. Approximately 170mm in height.",
+      "Sculptor": "Daigaku",
+      "Paintwork": "Gon (Nakano Figure Classroom)",
+      "Manufacturer": "Good Smile Company"
+    },
+    "modelNumber": null,
+    "visibleTitle": "POP UP PARADE SP Homura Akemi -Walpurgisnacht: Rising- Ver.",
+    "gallery": [
+      "/gsc-webrevo-sdk-storage-prd/product/image/1141582/EshyVxX8fAM0a5CLtYuK3RmBZ7iJSvpD.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1141582/M7rnEdF3WR821te5kXxTySVqDgP6Zf9z.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/1141582/X5JxAiEKYQ7pr3v0U4FNzg6PLqaMDc1s.jpg"
+    ],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": "2026-12-23",
+    "arrival": null,
+    "inclVat": null
+  },
+  "goodsmile-rerelease": {
+    "observedAt": "2026-11-30T14:49:43.447Z",
+    "url": "https://www.goodsmile.com/en/product/11268/figma%2BFluted%2BArmor%2BPS5%2B",
+    "jsonLd": {
+      "@type": "Product",
+      "productID": "11268",
+      "name": "Rerelease [figma Fluted Armor (PS5)]",
+      "url": "https://www.goodsmile.com/en/product/11268/figma%2BFluted%2BArmor%2BPS5%2B",
+      "gtin": "4570232599116",
+      "brand": "Good Smile Company",
+      "category": "figma",
+      "image": "/gsc-webrevo-sdk-storage-prd/product/image/product/20221121/13583/107856/large/2a7d16d955dc7b0bb0e0dec7b2f0762c.jpg",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "JPY",
+        "price": "15800",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2026-11-27",
+        "availabilityEnds": "2027-01-06"
+      }
+    },
+    "definitions": {
+      "Series": "Demon's Souls",
+      "Specifications": "Painted plastic non-scale articulated figure with stand included. Approximately 160mm in height.",
+      "Sculptor": "POLY-TOYS",
+      "Paintwork": "Asuka Marunouchi",
+      "Related Information": "[Available: 10/2023][Rerelease:07/2027]",
+      "Manufacturer": "Good Smile Company"
+    },
+    "modelNumber": "590",
+    "visibleTitle": "figma Fluted Armor (PS5)",
+    "gallery": [
+      "/gsc-webrevo-sdk-storage-prd/product/image/product/20221121/13583/107856/large/2a7d16d955dc7b0bb0e0dec7b2f0762c.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/product/20221121/13583/107857/large/9b6f9e8cb5d59567f5d28b1d90ac63ef.jpg",
+      "/gsc-webrevo-sdk-storage-prd/product/image/product/20221121/13583/107858/large/2728149db4622ef783bf51bc7e94ce2d.jpg"
+    ],
+    "bonusImage": "https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product_bonus/image/2941/280f4a52a8901b7f93fb34bb707b86d7.jpg",
+    "bonus": "Iron Knuckles",
+    "deadline": "2027-01-06",
+    "arrival": null,
+    "inclVat": null
+  },
+  "europe-item": {
+    "observedAt": "2026-11-30T14:49:39.659Z",
+    "url": "https://goodsmile-europe.com/products/nendoroid-3146-ivan",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Nendoroid 3146 Ivan",
+      "url": "https://goodsmile-europe.com/products/nendoroid-3146-ivan",
+      "sku": "117856",
+      "gtin": "4570232594500",
+      "brand": {
+        "@type": "Brand",
+        "name": "Nendoroid Series"
+      },
+      "manufacturer": {
+        "name": "Good Smile Company"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/891340a4c6ae10802fe41d8285033e5f.jpg",
+        "https://figuya-media.com/uploads/store/c520f0b899e4e9dda4074c7cf5033d13.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://goodsmile-europe.com/products/nendoroid-3146-ivan",
+        "priceCurrency": "EUR",
+        "price": "49.99",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2027-06-30",
+        "itemCondition": "https://schema.org/NewCondition",
+        "shippingDetails": {
+          "shippingDestination": {
+            "addressCountry": "FI"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "17.90",
+            "currency": "EUR"
+          }
+        }
+      }
+    },
+    "definitions": {
+      "Brand": "Nendoroid Series",
+      "Manufacturer": "Good Smile Company",
+      "Series": "Alien Stage",
+      "Type": "Figures",
+      "Material": "ABS, PVC",
+      "Release": "Late June 2027"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Nendoroid 3146 Ivan",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": "2026-12-03",
+    "arrival": "Late June 2027",
+    "inclVat": true
+  },
+  "europe-same": {
+    "observedAt": "2026-11-30T14:56:46.510Z",
+    "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Nendoroid 3181 Hatsune Miku - Kimagure Mercy",
+      "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+      "sku": "119348",
+      "gtin": "4570232595965",
+      "brand": {
+        "@type": "Brand",
+        "name": "Nendoroid Series"
+      },
+      "manufacturer": {
+        "name": "Good Smile Company"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/ba272dfe2440488c55b64ef0d4eb2daa.jpg",
+        "https://figuya-media.com/uploads/store/7dbd440d6dd19407e8a83cd01c1f8e52.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://goodsmile-europe.com/products/character-vocal-series-01-hatsune-miku-nendoroid-action-figure-hatsune-miku-kimagure-mercy-ver-10-cm",
+        "priceCurrency": "EUR",
+        "price": "64.99",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2027-08-30",
+        "itemCondition": "https://schema.org/NewCondition",
+        "shippingDetails": {
+          "shippingDestination": {
+            "addressCountry": "FI"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "17.90",
+            "currency": "EUR"
+          }
+        }
+      }
+    },
+    "definitions": {
+      "Brand": "Nendoroid Series",
+      "Manufacturer": "Good Smile Company",
+      "Type": "Figures",
+      "Material": "ABS, PVC",
+      "Release": "Late August 2027"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Nendoroid 3181 Hatsune Miku - Kimagure Mercy",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": "Late August 2027",
+    "inclVat": true
+  },
+  "europe-instock": {
+    "observedAt": "2026-11-30T14:56:50.777Z",
+    "url": "https://goodsmile-europe.com/products/hello-big-smile-hatsune-miku",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "HELLO! BIG SMILE Hatsune Miku",
+      "url": "https://goodsmile-europe.com/products/hello-big-smile-hatsune-miku",
+      "sku": "117470",
+      "gtin": "4571697189331",
+      "brand": {
+        "@type": "Brand",
+        "name": "HELLO! Good Smile"
+      },
+      "manufacturer": {
+        "name": "Good Smile Company"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/efbacb9c92531b4a8b6d72fec3aaa436.jpg",
+        "https://figuya-media.com/uploads/store/7124317bfe588d492cf2ed5983788827.jpg"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://goodsmile-europe.com/products/hello-big-smile-hatsune-miku",
+        "priceCurrency": "EUR",
+        "price": "144.99",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "shippingDetails": {
+          "shippingDestination": {
+            "addressCountry": "FI"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "17.90",
+            "currency": "EUR"
+          }
+        }
+      }
+    },
+    "definitions": {
+      "Brand": "HELLO! Good Smile",
+      "Manufacturer": "Good Smile Company",
+      "Release": "Early October 2025"
+    },
+    "modelNumber": null,
+    "visibleTitle": "HELLO! BIG SMILE Hatsune Miku",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": null,
+    "inclVat": true
+  },
+  "europe-scale": {
+    "observedAt": "2026-11-30T14:52:16.879Z",
+    "url": "https://goodsmile-europe.com/products/kurisu-makise-racing-solarain",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Kurisu Makise - Racing - Solarain",
+      "url": "https://goodsmile-europe.com/products/kurisu-makise-racing-solarain",
+      "sku": "117479",
+      "gtin": "4595316221721",
+      "brand": {
+        "@type": "Brand",
+        "name": "Solarain"
+      },
+      "manufacturer": {
+        "name": "Solarain"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/c5c05ffd48f7f85deff856637cedf1f9.jpg",
+        "https://figuya-media.com/uploads/store/b682e1c1ce77727482378650c3ab96fd.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://goodsmile-europe.com/products/kurisu-makise-racing-solarain",
+        "priceCurrency": "EUR",
+        "price": "224.99",
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2027-11-30",
+        "itemCondition": "https://schema.org/NewCondition",
+        "shippingDetails": {
+          "shippingDestination": {
+            "addressCountry": "FI"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "17.90",
+            "currency": "EUR"
+          }
+        }
+      }
+    },
+    "definitions": {
+      "Manufacturer": "Solarain",
+      "Series": "Steins;Gate",
+      "Type": "Figures",
+      "Scale": "1/7",
+      "Material": "ABS, PVC",
+      "Release": "Late November 2027"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Kurisu Makise - Racing - Solarain",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": "2026-12-03",
+    "arrival": "Late November 2027",
+    "inclVat": true
+  },
+  "figuya-item": {
+    "observedAt": "2026-11-30T14:49:38.408Z",
+    "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Kurisu Makise - Noodle Stopper - Furyu",
+      "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+      "sku": "107080",
+      "gtin13": "4573646273702",
+      "mpn": "FRYU51310",
+      "brand": {
+        "@type": "Brand",
+        "name": "Furyu"
+      },
+      "category": "Figures",
+      "releaseDate": "2026-09-30",
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 14,
+        "unitCode": "CMT"
+      },
+      "weight": {
+        "@type": "QuantitativeValue",
+        "value": 400,
+        "unitCode": "GRM"
+      },
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "Work",
+          "value": "Steins;Gate"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Character",
+          "value": "Makise Kurisu"
+        }
+      ],
+      "itemCondition": "https://schema.org/NewCondition",
+      "manufacturer": {
+        "name": "FuRyu"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/9acec9edbe2b34835f6938ef6bd5a81e.jpeg",
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/498a07f8839494ed4fce273402907ce0.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://figuya.com/en/products/steins-gate-noodle-stopper-pvc-statue-kurisu-makise-14-cm",
+        "priceCurrency": "EUR",
+        "price": 34.99,
+        "availability": "https://schema.org/SoldOut",
+        "itemCondition": "https://schema.org/NewCondition"
+      }
+    },
+    "definitions": {
+      "Release date": "Late September 2026",
+      "Weight": "400 g",
+      "Size": "14 cm",
+      "Material": "PVC, ABS",
+      "Manufacturer › Line": "FuryuNoodle Stopper"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Kurisu Makise - Noodle Stopper - Furyu",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": null,
+    "inclVat": null
+  },
+  "figuya-miku": {
+    "observedAt": "2026-11-30T14:52:04.562Z",
+    "url": "https://figuya.com/en/products/hatsune-miku-classical-tuning-the-nutcracker-banpresto-evolve",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Hatsune Miku - Classical tuning (The Nutcracker) - Banpresto Evolve",
+      "url": "https://figuya.com/en/products/hatsune-miku-classical-tuning-the-nutcracker-banpresto-evolve",
+      "sku": "108411",
+      "gtin13": "4573102715876",
+      "brand": {
+        "@type": "Brand",
+        "name": "Banpresto"
+      },
+      "category": "Figures",
+      "releaseDate": "2026-12-31",
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 24,
+        "unitCode": "CMT"
+      },
+      "weight": {
+        "@type": "QuantitativeValue",
+        "value": 500,
+        "unitCode": "GRM"
+      },
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "World",
+          "value": "Piapro Characters"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Character",
+          "value": "Hatsune Miku"
+        }
+      ],
+      "itemCondition": "https://schema.org/NewCondition",
+      "manufacturer": {
+        "name": "Bandai"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/2de8942babd93b55d561c24771e795fe.jpeg",
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/ead1616f85b632b2f288db387b5639fb.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://figuya.com/en/products/hatsune-miku-classical-tuning-the-nutcracker-banpresto-evolve",
+        "priceCurrency": "EUR",
+        "price": 39.99,
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition"
+      }
+    },
+    "definitions": {
+      "Release date": "Released",
+      "Weight": "500 g",
+      "Size": "24 cm",
+      "Material": "PVC, ABS",
+      "Manufacturer › Line": "BandaiBanprestoBanpresto Evolve"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Hatsune Miku - Classical tuning (The Nutcracker) - Banpresto Evolve",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": null,
+    "inclVat": null
+  },
+  "figuya-scale": {
+    "observedAt": "2026-11-30T14:52:06.221Z",
+    "url": "https://figuya.com/en/products/genshin-impact-gift-pvc-figure-1-8-sandrone-mirrored-analysis-ver-20-cm",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Sandrone - Mirrored Analysis - Gift+ - Myethos",
+      "url": "https://figuya.com/en/products/genshin-impact-gift-pvc-figure-1-8-sandrone-mirrored-analysis-ver-20-cm",
+      "sku": "118498",
+      "gtin13": "6971804911981",
+      "mpn": "MTH91198",
+      "brand": {
+        "@type": "Brand",
+        "name": "Myethos"
+      },
+      "category": "Figures",
+      "releaseDate": "2027-09-30",
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 20,
+        "unitCode": "CMT"
+      },
+      "weight": {
+        "@type": "QuantitativeValue",
+        "value": 1000,
+        "unitCode": "GRM"
+      },
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "Work",
+          "value": "Genshin Impact"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Character",
+          "value": "Sandrone"
+        }
+      ],
+      "itemCondition": "https://schema.org/NewCondition",
+      "manufacturer": {
+        "name": "Myethos"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/5bcf2602fb450b255cd801637bfa24f5.jpg",
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/5f45bdf06b57a652c6053c64a058ec4d.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://figuya.com/en/products/genshin-impact-gift-pvc-figure-1-8-sandrone-mirrored-analysis-ver-20-cm",
+        "priceCurrency": "EUR",
+        "price": 109.99,
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2027-09-30",
+        "itemCondition": "https://schema.org/NewCondition"
+      }
+    },
+    "definitions": {
+      "Release date": "Late September 2027",
+      "Weight": "1000 g",
+      "Size": "20 cm",
+      "Scale": "Scale, 1/8",
+      "Material": "PVC, ABS, Metall",
+      "Manufacturer › Line": "MyethosGift+"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Sandrone - Mirrored Analysis - Gift+ - Myethos",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": null,
+    "inclVat": null
+  },
+  "figuya-rerelease": {
+    "observedAt": "2026-11-30T14:52:16.050Z",
+    "url": "https://figuya.com/en/products/nendoroid-2337-leon-s-kennedy",
+    "jsonLd": {
+      "@type": "Product",
+      "name": "Nendoroid 2337 Leon S. Kennedy - Re-Release",
+      "url": "https://figuya.com/en/products/nendoroid-2337-leon-s-kennedy",
+      "sku": "55765",
+      "gtin13": "4570232593848",
+      "mpn": "GSC17846",
+      "brand": {
+        "@type": "Brand",
+        "name": "Good Smile Company"
+      },
+      "category": "Figures",
+      "releaseDate": "2027-07-30",
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 10,
+        "unitCode": "CMT"
+      },
+      "weight": {
+        "@type": "QuantitativeValue",
+        "value": 400,
+        "unitCode": "GRM"
+      },
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "Work",
+          "value": "Resident Evil / Biohazard"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Character",
+          "value": "Leon S. Kennedy"
+        }
+      ],
+      "itemCondition": "https://schema.org/NewCondition",
+      "manufacturer": {
+        "name": "Good Smile Company"
+      },
+      "image": [
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/eace14195afeceb67e6d5b7832ab90b4.jpeg",
+        "https://figuya-media.com/cdn-cgi/image/width=1600,quality=85,format=auto,fit=scale-down/uploads/store/f0e820189400cdc3de27235445ca1a97.png"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://figuya.com/en/products/nendoroid-2337-leon-s-kennedy",
+        "priceCurrency": "EUR",
+        "price": 64.99,
+        "availability": "https://schema.org/PreOrder",
+        "availabilityStarts": "2027-07-30",
+        "itemCondition": "https://schema.org/NewCondition"
+      }
+    },
+    "definitions": {
+      "Release date": "Late July 2027",
+      "First released": "Late August 2024",
+      "Weight": "400 g",
+      "Size": "10 cm",
+      "Material": "PVC, ABS",
+      "Manufacturer › Line": "Good Smile CompanyNendoroid Series"
+    },
+    "modelNumber": null,
+    "visibleTitle": "Nendoroid 2337 Leon S. Kennedy - Re-Release",
+    "gallery": [],
+    "bonusImage": null,
+    "bonus": null,
+    "deadline": null,
+    "arrival": null,
+    "inclVat": null
+  },
+  "amiami-item": {
+    "observedAt": "2026-11-30T14:52:42.333Z",
+    "url": "https://www.amiami.com/eng/detail/?gcode=FIGURE-046295",
+    "json": {
+      "RSuccess": true,
+      "item": {
+        "gcode": "FIGURE-046295",
+        "scode": "FIGURE-046295",
+        "gname": "Character Vocal Series 01 POP UP PARADE Hatsune Miku Complete Figure",
+        "sname_simple": "Character Vocal Series 01 POP UP PARADE Hatsune Miku Complete Figure",
+        "sname_simple_j": "キャラクター・ボーカル・シリーズ01 POP UP PARADE 初音ミク 完成品フィギュア",
+        "main_image_url": "/images/product/main/191/FIGURE-046295.jpg",
+        "thumb_url": "/images/product/thumb300/191/FIGURE-046295.jpg",
+        "price": 3230,
+        "c_price_taxed": 3972,
+        "releasedate": "Jun-2019",
+        "jancode": "4580416941044",
+        "maker_name": "Good Smile Company",
+        "modeler": "Design COCO",
+        "salestatus": "Released",
+        "preorderitem": 0,
+        "backorderitem": 0,
+        "instock_flg": 0,
+        "soldout_flg": 1,
+        "spec": "Pre-painted Complete Figure\nSize: Approx. H170mm (non-scale)\nMaterial: ABS & PVC\n\n[Set Contents]\n-Main figure\n-Base"
+      },
+      "_embedded": {
+        "makers": [
+          {
+            "id": 48,
+            "name": "Good Smile Company"
+          }
+        ],
+        "series_titles": [
+          {
+            "id": 10496,
+            "name": "POP UP PARADE"
+          }
+        ],
+        "original_titles": [
+          {
+            "id": 276,
+            "name": "\"VOCALOID\" Series"
+          }
+        ],
+        "character_names": [
+          {
+            "id": 8011,
+            "name": "Hatsune Miku"
+          }
+        ],
+        "review_images": [
+          {
+            "image_url": "/images/product/review/191/FIGURE-046295_01.jpg",
+            "thumb_url": "/images/product/rthumb/191/FIGURE-046295_01.jpg"
+          },
+          {
+            "image_url": "/images/product/review/191/FIGURE-046295_02.jpg",
+            "thumb_url": "/images/product/rthumb/191/FIGURE-046295_02.jpg"
+          }
+        ]
+      }
+    }
+  }
+}

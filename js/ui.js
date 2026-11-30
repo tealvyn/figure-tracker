@@ -6,6 +6,7 @@ import { applyI18n, getLang, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
 import { grabFromClipboard } from './clipboard-import.js';
 import { cancelCatalogImport, importCatalogLink, loadCatalogApiSetting } from './catalog-import.js';
+import { catalogProductAddress } from './catalog-sources.js';
 export { updateCatalogApiSetting } from './catalog-import.js';
 import { toast as notifyToast } from './notifications.js';
 import { getBadgeClass, normalizeStatus, isCancelledStatus, isPaidStatus, getActiveCollectionItems } from './status.js';
@@ -210,7 +211,7 @@ function collectRegionalRules(profileDefaults = null) {
     taxCalculationMode: profileDefaults ? base.taxCalculationMode : (document.getElementById('sTaxCalculationMode')?.value || base.taxCalculationMode || 'off')
   };
 }
-const STANDALONE_TABS = new Set(['gallery', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings']);
+const STANDALONE_TABS = new Set(['gallery', 'catalog', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings']);
 let gallerySliderTimer = null;
 let gallerySliderObserver = null;
 const visibleGallerySliders = new Set();
@@ -4566,6 +4567,20 @@ export function autofillFromLink(target = 'main') {
   return importCatalogLink(target, { clipboard: grabFromTampermonkey, updateEurPreview });
 }
 
+export function startCatalogResult(target, url) {
+  const address = catalogProductAddress(url);
+  if (!address || !['main', 'wish'].includes(target)) return null;
+  if (target === 'wish') openWishForm();
+  else {
+    appState.editingId = null;
+    appState.movingFromWishlistId = null;
+    clearForm();
+    openForm({ skipDraft: true });
+  }
+  document.getElementById(target === 'wish' ? 'wShopUrl' : 'fShopUrl').value = address.url;
+  return autofillFromLink(target);
+}
+
 export async function debugTampermonkeyImport(target = 'main') {
   console.log('[Tampermonkey debug] target:', target);
   console.log('[Tampermonkey debug] typeof window.grabFromTampermonkey:', typeof window.grabFromTampermonkey);
@@ -4642,6 +4657,9 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
     if (isActive) t.setAttribute('aria-current', 'page');
     else t.removeAttribute('aria-current');
   });
+  const catalogButton = document.getElementById('catalogDesktopOpen');
+  if (tab === 'catalog') catalogButton?.setAttribute('aria-current', 'page');
+  else catalogButton?.removeAttribute('aria-current');
   syncMobileCollectionView();
   syncLiquidNavigation({ immediate: !animate });
 
