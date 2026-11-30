@@ -5,6 +5,8 @@ import * as API from './api.js';
 import { applyI18n, getLang, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
 import { grabFromClipboard } from './clipboard-import.js';
+import { cancelCatalogImport, importCatalogLink, loadCatalogApiSetting } from './catalog-import.js';
+export { updateCatalogApiSetting } from './catalog-import.js';
 import { toast as notifyToast } from './notifications.js';
 import { getBadgeClass, normalizeStatus, isCancelledStatus, isPaidStatus, getActiveCollectionItems } from './status.js';
 import { cancelOrderItems, canCancelOrderItem, restoreOrderItems } from './order-cancellation.js';
@@ -30,7 +32,7 @@ import {
   renderCollectionHome,
   renderCollectionStatusBar, renderOrderGridCards
 } from './collection-view.js';
-import { addImportedMedia, mediaManager } from './media-manager.js';
+import { mediaManager } from './media-manager.js';
 import { itemMediaEntries as mediaEntriesOf, itemCoverMedia, itemMediaFields, splitMediaUrls } from './item-media.js';
 import { refreshEventTheme, stopEventThemePreview } from './event-themes.js';
 import { renderMediaTag, getMediaKind, getImageUrl, getMediaUrl, isTelegramFileUrl, extractTelegramFileId, isDriveUrl, extractDriveFileId, getDriveDirectImageUrl, getDriveThumbnailUrl, getDriveVideoPreviewUrl, getCachedImageDataUrl, refreshTelegramMediaUrl } from './media-storage.js';
@@ -2014,6 +2016,7 @@ export function renderDetail({ opening = false } = {}) {
 }
 
 export function openForm(options = {}) {
+  cancelCatalogImport('main');
   const orders = getOrders();
   const dl = document.getElementById('orderSuggestions');
   if (dl) dl.innerHTML = orders.map(o => `<option value="${H(o.orderNumber)}">${H(o.orderName)}</option>`).join('');
@@ -2024,6 +2027,7 @@ export function openForm(options = {}) {
 }
 
 export function closeForm() {
+  cancelCatalogImport('main');
   const overlay = document.getElementById('formOverlay');
   mediaManager('figureMedia')?.clear();
   stopMedia(overlay, { resetSrc: false });
@@ -2034,6 +2038,7 @@ export function closeForm() {
 }
 
 export function clearForm() {
+  cancelCatalogImport('main');
   mediaManager('figureMedia')?.clear();
   refreshRegionalSelects();
   syncFormMoneyCurrency();
@@ -2235,6 +2240,7 @@ export function loadSettings() {
   applyUiTheme(currentTheme);
   const scriptEl = document.getElementById('sScriptUrl');
   if (scriptEl) scriptEl.value = s.scriptUrl || '';
+  loadCatalogApiSetting();
   if (document.getElementById('sUploadProvider')) {
     document.getElementById('sUploadProvider').value = s.uploadProvider || 'telegram';
   }
@@ -2959,11 +2965,13 @@ export function getFactByTime() {
 }
 
 export function openWishForm(...args) {
+  cancelCatalogImport('wish');
   const result = WishlistView.openWishForm(...args);
   pushUiHistory('wishForm');
   return result;
 }
 export function closeWishForm(...args) {
+  cancelCatalogImport('wish');
   const result = WishlistView.closeWishForm(...args);
   if (appState.historyLayer === 'wishForm') appState.historyLayer = null;
   return result;
@@ -4549,140 +4557,13 @@ export async function copyTampermonkeyScript() {
   }
 }
 
-async function ensureTampermonkeyFormOpen(target = 'main') {
-  const fieldId = target === 'wish' ? 'wName' : 'fName';
-  const overlayId = target === 'wish' ? 'wishFormOverlay' : 'formOverlay';
-  const overlay = document.getElementById(overlayId);
-  const isOpen = !overlay || isMotionVisible(overlay);
-  if (document.getElementById(fieldId) && isOpen) return true;
-
-  const opener = target === 'wish' ? window.openWishForm : window.openForm;
-  if (typeof opener === 'function') {
-    opener();
-    await waitForTampermonkeyForm();
-  }
-
-  return Boolean(document.getElementById(fieldId));
-}
-
-function setValueIfExists(id, value) {
-  const el = document.getElementById(id);
-  if (!el) {
-    console.warn('[Tampermonkey import] field not found:', id);
-    return false;
-  }
-  el.value = value ?? '';
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  console.log('[Tampermonkey import] set', id, '=>', el.value);
-  return true;
-}
-
-async function grabFromTampermonkeyLegacy(target = 'main') {
-  try {
-    const text = await navigator.clipboard.readText();
-
-    if (!text || !text.trim()) {
-      toast?.('\u0411\u0443\u0444\u0435\u0440 \u043E\u0431\u043C\u0435\u043D\u0430 \u043F\u0443\u0441\u0442');
-      return null;
-    }
-
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      toast?.('\u0412 \u0431\u0443\u0444\u0435\u0440\u0435 \u043D\u0435\u0442 JSON \u0434\u0430\u043D\u043D\u044B\u0445 \u0442\u043E\u0432\u0430\u0440\u0430');
-      return null;
-    }
-
-    const item = Array.isArray(data.items) ? data.items[0] : data;
-
-    if (!item || typeof item !== 'object') {
-      toast?.('\u0424\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u043D\u043D\u044B\u0445 \u0442\u043E\u0432\u0430\u0440\u0430 \u043D\u0435 \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u043D');
-      return null;
-    }
-
-    const name = item.name || '';
-    const price = item.price || '';
-    const maker = item.maker || item.brand || '';
-    const store = item.store || item.shop || data.sourceName || '';
-    const img = item.imageUrl || item.img || '';
-    const url = item.sourceUrl || item.url || '';
-    const month = item.month || '';
-    const year = item.year || '';
-
-    await ensureTampermonkeyFormOpen(target);
-
-    if (target === 'wish') {
-      const didFill = [
-        setValueIfExists('wName', name),
-        setValueIfExists('wStore', store),
-        setValueIfExists('wPrice', price),
-        setValueIfExists('wMaker', maker),
-        addImportedMedia('wishMedia', img),
-        setValueIfExists('wDate', item.releaseDate || [month, year].filter(Boolean).join(' ')),
-        setValueIfExists('wShopUrl', url)
-      ].some(Boolean);
-      if (!didFill) {
-        toast?.('\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439 \u0444\u043E\u0440\u043C\u0443 wishlist');
-        return null;
-      }
-      toast?.('\u0414\u0430\u043D\u043D\u044B\u0435 \u0432\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u0432 wishlist');
-      return item;
-    }
-
-    const didFill = [
-      setValueIfExists('fName', name),
-      setValueIfExists('fStore', store),
-      setValueIfExists('fPrice', price),
-      setValueIfExists('fMaker', maker),
-      addImportedMedia('figureMedia', img),
-      setValueIfExists('fDateMonth', month),
-      setValueIfExists('fDateYear', year),
-      setValueIfExists('fShopUrl', url)
-    ].some(Boolean);
-
-    if (!didFill) {
-      toast?.('\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439 \u0444\u043E\u0440\u043C\u0443 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u0430');
-      return null;
-    }
-
-    if (typeof updateEurPreview === 'function') {
-      updateEurPreview();
-    }
-
-    toast?.('\u0414\u0430\u043D\u043D\u044B\u0435 \u0442\u043E\u0432\u0430\u0440\u0430 \u0432\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B');
-    return item;
-  } catch (err) {
-    console.error('[grabFromTampermonkeyLegacy]', err);
-
-    if (err?.name === 'NotAllowedError') {
-      toast?.('\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0434\u0430\u043B \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0431\u0443\u0444\u0435\u0440\u0443 \u043E\u0431\u043C\u0435\u043D\u0430');
-      return null;
-    }
-
-    toast?.('\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435 \u0438\u0437 \u0431\u0443\u0444\u0435\u0440\u0430');
-    return null;
-  }
-}
-
-export async function grabFromTampermonkey(target = 'main') {
-  try {
-    const result = await grabFromClipboard(target, {
-      toast,
-      updateEurPreview
-    });
-    if (result) return result;
-    console.warn('[grabFromTampermonkey] new importer returned no item, trying legacy fallback');
-    return await grabFromTampermonkeyLegacy(target);
-  } catch (err) {
-    console.warn('[grabFromTampermonkey] new importer failed, trying legacy fallback', err);
-    return await grabFromTampermonkeyLegacy(target);
-  }
+export function grabFromTampermonkey(target = 'main') {
+  cancelCatalogImport(target);
+  return grabFromClipboard(target, { toast, updateEurPreview });
 }
 
 export function autofillFromLink(target = 'main') {
-  return grabFromTampermonkey(target);
+  return importCatalogLink(target, { clipboard: grabFromTampermonkey, updateEurPreview });
 }
 
 export async function debugTampermonkeyImport(target = 'main') {

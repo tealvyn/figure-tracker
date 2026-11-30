@@ -2,6 +2,7 @@
 import { formatReleaseDate, mergeTags, parseReleaseDateParts } from './product-meta.js';
 import { isMotionVisible } from './animations.js';
 import { addImportedMedia } from './media-manager.js';
+import { t } from './i18n.js';
 
 const FIGURE_TRACKER_APP = 'FigureTracker';
 
@@ -48,19 +49,6 @@ async function ensureTargetForm(target) {
   }
 
   return Boolean(document.getElementById(fieldId));
-}
-
-function setValueIfExists(id, value) {
-  const el = document.getElementById(id);
-  if (!el) {
-    console.warn('[Tampermonkey import] field not found:', id);
-    return false;
-  }
-  el.value = value ?? '';
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  console.log('[Tampermonkey import] set', id, '=>', el.value);
-  return true;
 }
 
 function notify(message, deps = {}) {
@@ -111,6 +99,7 @@ export function normalizeImportedItem(raw, payload = {}) {
     currency: firstValue(item.currency, payload.currency, 'JPY'),
     maker,
     brand,
+    scale: firstValue(item.scale),
     month,
     year,
     releaseDate: formatReleaseDate(releaseDate),
@@ -154,79 +143,64 @@ export function normalizeClipboardPayload(payload) {
   throw new Error(MESSAGES.unknownFormat);
 }
 
-export function fillMainFormFromImportedItem(item) {
-  const imageList = [...new Set([...(Array.isArray(item.images) ? item.images : []), item.imageUrl || item.img].filter(Boolean))];
-  const currentTags = document.getElementById('fTags')?.value || '';
-  const mergedTags = mergeTags(currentTags, item.tags || []);
-  const changed = [
-    setValueIfExists('fName', item.name),
-    setValueIfExists('fStore', item.store),
-    setValueIfExists('fPrice', item.price),
-    setValueIfExists('fMaker', item.maker || item.brand),
-    addImportedMedia('figureMedia', imageList),
-    setValueIfExists('fDateMonth', item.month),
-    setValueIfExists('fDateYear', item.year),
-    setValueIfExists('fShopUrl', item.shopUrl || item.url),
-    setValueIfExists('fJan', item.jan),
-    setValueIfExists('fSku', item.sku || item.code),
-    setValueIfExists('fPreorderStart', item.preorderStart),
-    setValueIfExists('fPreorderEnd', item.preorderEnd),
-    setValueIfExists('fReleaseStatus', item.releaseStatus || 'unknown'),
-    setValueIfExists('fSource', item.source),
-    setValueIfExists('fSourceUrl', item.sourceUrl),
-    setValueIfExists('fTags', mergedTags.join(', '))
+export function fillImportedForm(item, target, { keepShopUrl = false, confirmReplace = message => window.confirm(message) } = {}) {
+  const wish = target === 'wish';
+  const prefix = wish ? 'w' : 'f';
+  const groups = [
+    [['Name', item.name]], [['Store', item.store]], [['Maker', item.maker || item.brand]],
+    [['Price', item.price], ['Currency', clean(item.price) && item.currency]],
+    wish ? [['Date', item.releaseDate || [item.month, item.year].filter(Boolean).join(' ')]]
+      : [['DateMonth', item.month], ['DateYear', item.year]],
+    [['ShopUrl', !keepShopUrl && (item.shopUrl || item.url)]],
+    [['Scale', item.scale]], [['Jan', item.jan]], [['Sku', item.sku || item.code]], [['PreorderStart', item.preorderStart]],
+    [['PreorderEnd', item.preorderEnd]], [['ReleaseStatus', item.releaseStatus === 'unknown' ? '' : item.releaseStatus]],
+    [['Source', item.source]], [['SourceUrl', item.sourceUrl]]
   ];
-  if (document.getElementById('fCurrency')) changed.push(setValueIfExists('fCurrency', item.currency || 'JPY'));
-  return changed.some(Boolean);
+  const changes = groups.map(group => group.flatMap(([suffix, raw]) => {
+    if (typeof raw !== 'string' && typeof raw !== 'number') return [];
+    const field = document.getElementById(prefix + suffix);
+    const value = clean(raw);
+    if (!field || !value || clean(field.value) === value) return [];
+    if (field.options && !Array.from(field.options).some(option => option.value === value)) return [];
+    return [{ field, value, conflict: Boolean(clean(field.value)) && !(suffix === 'ReleaseStatus' && field.value === 'unknown') }];
+  }));
+  const conflicts = changes.flat().filter(change => change.conflict);
+  const labels = [...new Set(conflicts.map(({ field }) =>
+    clean(field.closest('.form-group')?.querySelector('.form-label')?.textContent) || field.id))];
+  const replace = !conflicts.length || confirmReplace(t('catalog.replace', { fields: labels.join(', ') }));
+  const updates = changes.filter(group => replace || !group.some(change => change.conflict)).flat();
+  const tagField = document.getElementById(prefix + 'Tags');
+  if (tagField && item.tags?.length) {
+    const value = mergeTags(tagField.value, item.tags).join(', ');
+    if (value !== tagField.value) updates.push({ field: tagField, value });
+  }
+  for (const { field, value } of updates) field.value = value;
+  for (const { field } of updates) {
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const urls = [...new Set([...(item.images || []), item.imageUrl || item.img].filter(Boolean))];
+  const addedMedia = urls.length > 0 && addImportedMedia(wish ? 'wishMedia' : 'figureMedia', urls);
+  return { changed: Boolean(updates.length || addedMedia), kept: !replace };
 }
 
-export function fillWishFormFromImportedItem(item) {
-  const imageList = [...new Set([...(Array.isArray(item.images) ? item.images : []), item.imageUrl || item.img].filter(Boolean))];
-  const currentTags = document.getElementById('wTags')?.value || '';
-  const mergedTags = mergeTags(currentTags, item.tags || []);
-  const changed = [
-    setValueIfExists('wName', item.name),
-    setValueIfExists('wStore', item.store),
-    setValueIfExists('wPrice', item.price),
-    setValueIfExists('wMaker', item.maker || item.brand),
-    addImportedMedia('wishMedia', imageList),
-    setValueIfExists('wDate', item.releaseDate || [item.month, item.year].filter(Boolean).join(' ')),
-    setValueIfExists('wShopUrl', item.shopUrl || item.url),
-    setValueIfExists('wJan', item.jan),
-    setValueIfExists('wSku', item.sku || item.code),
-    setValueIfExists('wPreorderStart', item.preorderStart),
-    setValueIfExists('wPreorderEnd', item.preorderEnd),
-    setValueIfExists('wReleaseStatus', item.releaseStatus || 'unknown'),
-    setValueIfExists('wSource', item.source),
-    setValueIfExists('wSourceUrl', item.sourceUrl),
-    setValueIfExists('wTags', mergedTags.join(', '))
-  ];
-  if (document.getElementById('wCurrency')) changed.push(setValueIfExists('wCurrency', item.currency || 'JPY'));
-  return changed.some(Boolean);
-}
+export const fillMainFormFromImportedItem = item => fillImportedForm(item, 'main').changed;
+export const fillWishFormFromImportedItem = item => fillImportedForm(item, 'wish').changed;
 
 export async function grabFromClipboard(target = 'main', deps = {}) {
   try {
     const payload = await readClipboardJson();
     const items = normalizeClipboardPayload(payload);
     const item = items[0];
-    await ensureTargetForm(target);
-
-    let didFill = false;
-    if (target === 'wish') didFill = fillWishFormFromImportedItem(item);
-    else {
-      didFill = fillMainFormFromImportedItem(item);
-      if (typeof deps.updateEurPreview === 'function') deps.updateEurPreview();
-    }
-
-    if (!didFill) {
+    if (!await ensureTargetForm(target)) {
       throw new Error(target === 'wish'
         ? '\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439 \u0444\u043E\u0440\u043C\u0443 wishlist'
         : '\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u0442\u043A\u0440\u043E\u0439 \u0444\u043E\u0440\u043C\u0443 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u0430');
     }
-
+    const result = fillImportedForm(item, target);
+    if (target !== 'wish' && result.changed) deps.updateEurPreview?.();
     if (items.length > 1) notify(MESSAGES.severalItems, deps);
-    notify(MESSAGES.success, deps);
+    notify(result.kept ? t('catalog.kept') : result.changed ? MESSAGES.success : t('catalog.noChanges'), deps);
     return item;
   } catch (error) {
     notify(error?.message || MESSAGES.unknownFormat, deps);

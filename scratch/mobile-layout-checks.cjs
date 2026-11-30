@@ -264,15 +264,21 @@ async function checkPwa(chromium, url) {
     viewport: { width: 360, height: 640 }, reducedMotion: 'reduce'
   });
   try {
+    await context.addInitScript(data => localStorage.setItem('fctV2', JSON.stringify(data)), fixture());
     const page = context.pages().find(tab => tab.url().startsWith(url)) || context.pages()[0];
     await page.goto(url, { waitUntil: 'load' });
     assert.equal(await page.evaluate(() => matchMedia('(display-mode: standalone)').matches), true);
-    await page.evaluate(data => localStorage.setItem('fctV2', JSON.stringify(data)), fixture());
     await page.reload({ waitUntil: 'load' });
     assert.equal(await page.evaluate(() => matchMedia('(display-mode: standalone)').matches), true);
     await page.waitForFunction(() => window.state && window.Chart && document.body.style.getPropertyValue('--bottom-nav-height'));
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
-    assert.equal(await page.evaluate(async () => (await caches.keys()).includes('figure-tracker-v47-order-archive')), true);
+    assert.equal(await page.evaluate(async () => {
+      const cacheName = (await caches.keys()).find(name => name.startsWith('figure-tracker-'));
+      if (!cacheName) return false;
+      const cache = await caches.open(cacheName);
+      return Boolean(await cache.match('/js/main.js') && await cache.match('/js/catalog-import.js') &&
+        await cache.match('/js/catalog-sources.js'));
+    }), true);
     for (const tab of Object.keys(targets)) await endOfPane(page, tab, 'PWA 360×640');
     const cdp = await context.newCDPSession(page);
     let safeArea = 'native CSS env override';

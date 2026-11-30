@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'figure-tracker-v47-order-archive';
+const CACHE_VERSION = 'figure-tracker-v48-catalog-import';
 const EVENT_ARTWORK = Object.entries({
   halloween: ['north', 'web', 'motion'],
   christmas: ['north', 'motion'],
@@ -28,6 +28,8 @@ const APP_SHELL = [
   './js/api.js',
   './js/animations.js',
   './js/app-background.js',
+  './js/catalog-import.js',
+  './js/catalog-sources.js',
   './js/clipboard-import.js',
   './js/collection-view.js',
   './js/command-palette.js',
@@ -108,7 +110,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.cache === 'no-store') return;
 
   const url = new URL(request.url);
   if (!['http:', 'https:'].includes(url.protocol)) return;

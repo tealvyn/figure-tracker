@@ -93,7 +93,10 @@ async function openFixture(context, url, data, beforeLoad) {
 async function waitForArtwork(page) {
   await page.evaluate(async () => {
     const images = [...document.querySelectorAll('.event-scene-art, .order-grid-thumb')];
-    await Promise.all(images.map(image => image.decode()));
+    await Promise.all(images.map(image => {
+      image.loading = 'eager';
+      return image.decode();
+    }));
     const placeholders = ['.event-banner', '.event-dock-trim'];
     await Promise.all(placeholders.map(selector => {
       const url = document.querySelector(selector).style.backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
