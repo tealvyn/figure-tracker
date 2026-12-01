@@ -1,11 +1,21 @@
-import { requestCatalog } from './catalog-import.js';
+import { configuredCatalogApi, requestCatalog } from './catalog-import.js';
 import { catalogProductAddress, catalogStores } from './catalog-sources.js';
 import { getLang, t } from './i18n.js';
 import { H } from './utils.js';
 
-const searchable = ['goodsmile-europe', 'figuya'];
 const stockBucket = value => ['preorder', 'in_stock'].includes(value) ? value
   : ['out_of_stock', 'sold_out', 'preorder_closed', 'discontinued', 'backorder'].includes(value) ? 'out_of_stock' : 'unknown';
+const invalidResponse = () => Object.assign(new Error('Invalid catalog search response'), { code: 'shape' });
+let prepareSearchSources;
+
+export function prepareCatalogSearch() {
+  prepareSearchSources?.();
+}
+
+export function catalogSearchSources(data) {
+  if (!Array.isArray(data?.search) || data.search.some(source => typeof source !== 'string')) throw invalidResponse();
+  return [...new Set(data.search.filter(source => Object.hasOwn(catalogStores, source)))];
+}
 
 function httpsImage(value) {
   try {
@@ -22,14 +32,17 @@ export function confirmedGtin(value) {
 
 function readyDate(variant) {
   const release = variant?.release;
-  return ['month', 'day'].includes(release?.precision) ? release.value?.slice(0, 7) : null;
+  return ['month', 'day'].includes(release?.precision) && typeof release.value === 'string' ? release.value.slice(0, 7) : null;
 }
 
-function compatible(a, b) {
-  for (const field of ['scale', 'edition', 'isReissue']) {
+export function compatibleCatalogVariants(a, b, { refresh = false } = {}) {
+  if (a?.gtin && b?.gtin && a.gtin !== b.gtin) return false;
+  for (const field of ['scale', 'edition', 'bonus', 'reissue']) {
     if (a?.[field] != null && b?.[field] != null && a[field] !== b[field]) return false;
   }
-  return !(readyDate(a) && readyDate(b) && readyDate(a) !== readyDate(b));
+  const releaseConflict = readyDate(a) && readyDate(b) && readyDate(a) !== readyDate(b);
+  if (!refresh && a?.rereleaseOn?.value && b?.rereleaseOn?.value && a.rereleaseOn.value !== b.rereleaseOn.value) return false;
+  return !releaseConflict || (refresh && !(a?.reissue !== true && b?.reissue === true));
 }
 
 export function combineCatalogResults(rows) {
@@ -40,7 +53,7 @@ export function combineCatalogResults(rows) {
     const barcode = row.product && !variant ? null : confirmedGtin(variant?.jan ?? variant?.ean ?? variant?.upc ?? row.gtin);
     const candidates = barcode ? byBarcode.get(barcode) ?? [] : [];
     const matched = candidates.find(group => group.every(other => other.source !== row.source &&
-      compatible(other.product?.variants?.[0], variant)));
+      compatibleCatalogVariants(other.product?.variants?.[0], variant)));
     if (matched) matched.push(row);
     else {
       const group = [row];
@@ -57,9 +70,40 @@ function priceLabel(price) {
   return new Intl.NumberFormat(getLang(), { style: 'currency', currency }).format(amount);
 }
 
-function validResult(row, source) {
-  const address = catalogProductAddress(row?.url);
-  return address?.source === source && typeof row.title === 'string' && !!row.title.trim();
+export function normalizeCatalogSearchPage(data, source, page) {
+  if (!Array.isArray(data?.items) || data.items.length > 100 || data.page !== page) throw invalidResponse();
+  const rows = new Map();
+  let normalized = 0;
+  for (const row of data.items) {
+    const address = catalogProductAddress(row?.url);
+    if (address?.source !== source || typeof row.title !== 'string' || !row.title.trim()) continue;
+    normalized++;
+    rows.set(address.url, { ...row, url: address.url, title: row.title.trim(), source });
+  }
+  if (data.items.length && !normalized) throw invalidResponse();
+  return { items: [...rows.values()], received: data.items.length, normalized,
+    nextPage: data.nextPage === page + 1 && data.nextPage <= 20 ? data.nextPage : null };
+}
+
+export function filterCatalogResults(rows, { store, maker, stock, min, max } = {}) {
+  return rows.filter(row => {
+    if ((store && row.source !== store) || (maker && row.maker !== maker) ||
+        (stock && stockBucket(row.availability) !== stock)) return false;
+    if (!min && !max) return true;
+    return row.price?.currency === 'EUR' && Number.isFinite(row.price.amount) &&
+      (!min || row.price.amount >= Number(min)) && (!max || row.price.amount <= Number(max));
+  });
+}
+
+function failureNotice(error, source) {
+  const params = { store: source && catalogStores[source].label, seconds: error?.retryAfter };
+  if (error?.code === 'unsupported') return t(source ? 'catalog.searchUnsupported' : 'catalog.searchUnsupportedAll', params);
+  if (error?.code === 'rate') {
+    const withDelay = Number.isFinite(params.seconds) && params.seconds > 0;
+    return t(source ? withDelay ? 'catalog.searchRateSeconds' : 'catalog.searchRate'
+      : withDelay ? 'catalog.rateSeconds' : 'catalog.rate', params);
+  }
+  return t(source ? 'catalog.searchUnavailable' : 'catalog.searchSourcesUnavailable', params);
 }
 
 function renderDetails(product) {
@@ -90,6 +134,8 @@ export function bindCatalogSearch(startImport) {
   const status = document.getElementById('catalogSearchStatus');
   const next = document.getElementById('catalogSearchNext');
   const details = new Map();
+  let capability = { base: '', sources: null, request: null, error: null };
+  const rejected = new Map();
   let opened = new Set();
   let results = new Map();
   let problems = new Map();
@@ -98,10 +144,59 @@ export function bindCatalogSearch(startImport) {
   let currentQuery = '';
   let busy = false;
 
-  const rows = () => searchable.flatMap(source => results.get(source) ?? []).map(row => {
+  const rows = () => (capability.sources ?? []).flatMap(source => results.get(source) ?? []).map(row => {
     const product = details.get(row.url)?.product;
     return { ...row, product, maker: row.maker ?? product?.figure?.manufacturer };
   });
+
+  function updateStores() {
+    const old = store.value;
+    const allowed = (capability.sources ?? []).filter(source => !rejected.has(source));
+    store.replaceChildren(new Option(t('catalog.all'), ''), ...allowed.map(source => new Option(catalogStores[source].label, source)));
+    store.value = allowed.includes(old) ? old : '';
+    store.disabled = allowed.length === 0;
+  }
+
+  function readCapabilities(base) {
+    if (capability.base !== base) {
+      controller?.abort();
+      controller = null;
+      capability = { base, sources: null, request: null, error: null };
+      rejected.clear();
+      currentQuery = '';
+      busy = false;
+      results.clear();
+      problems.clear();
+      pages.clear();
+      details.clear();
+      opened.clear();
+      updateStores();
+    }
+    const current = capability;
+    if (current.sources) return Promise.resolve(current.sources.filter(source => !rejected.has(source)));
+    if (current.request) return current.request;
+    current.error = null;
+    current.request = requestCatalog('/v1/sources', {}, AbortSignal.timeout(12000), base)
+      .then(data => {
+        current.sources = catalogSearchSources(data);
+        if (capability === current) updateStores();
+        return current.sources;
+      })
+      .catch(error => {
+        current.error = error;
+        throw error;
+      })
+      .finally(() => { current.request = null; });
+    return current.request;
+  }
+
+  prepareSearchSources = () => {
+    const request = readCapabilities(configuredCatalogApi());
+    const current = capability;
+    render();
+    const refresh = () => { if (capability === current) render(); };
+    request.then(refresh, refresh);
+  };
 
   function showOffer(row) {
     const address = H(row.url);
@@ -121,18 +216,13 @@ export function bindCatalogSearch(startImport) {
   }
 
   function render(focus) {
-    const all = rows().filter(row => !store.value || row.source === store.value);
+    const allRows = rows();
+    const all = filterCatalogResults(allRows, { store: store.value });
     const selection = maker.value;
     const makers = [...new Set(all.map(row => row.maker).filter(value => typeof value === 'string' && value))].sort();
     maker.replaceChildren(new Option(t('catalog.all'), ''), ...makers.map(value => new Option(value, value)));
     maker.value = makers.includes(selection) ? selection : '';
-    const filtered = all.filter(row => {
-      if (maker.value && row.maker !== maker.value) return false;
-      if (stock.value && stockBucket(row.availability) !== stock.value) return false;
-      if (!min.value && !max.value) return true;
-      return row.price?.currency === 'EUR' && Number.isFinite(row.price.amount) &&
-        (!min.value || row.price.amount >= Number(min.value)) && (!max.value || row.price.amount <= Number(max.value));
-    });
+    const filtered = filterCatalogResults(all, { maker: maker.value, stock: stock.value, min: min.value, max: max.value });
     output.innerHTML = combineCatalogResults(filtered).map(group => {
       const cover = group.map(row => httpsImage(row.imageUrl)).find(Boolean);
       const title = H(group[0].title);
@@ -141,48 +231,63 @@ export function bindCatalogSearch(startImport) {
         <div class="catalog-result-body"><h3>${title}</h3>${group[0].maker ? `<p>${H(group[0].maker)}</p>` : ''}
         ${group.map(showOffer).join('')}</div></article>`;
     }).join('');
-    const failing = [...problems.keys()].filter(source => !store.value || source === store.value);
+    const failing = [...new Map([...rejected, ...problems])].filter(([source]) => !store.value || source === store.value);
     const notices = [];
     if (busy) notices.push(t('catalog.searching'));
-    if (failing.length) notices.push(t('catalog.partial', { stores: failing.map(source => catalogStores[source].label).join(', ') }));
-    if (failing.some(source => problems.get(source) === 'rate')) notices.push(t('catalog.rate'));
-    if (!busy && currentQuery && !filtered.length && !failing.length) notices.push(t('catalog.empty'));
+    for (const [source, error] of failing) notices.push(failureNotice(error, source));
+    if (!busy && capability.error) notices.push(failureNotice(capability.error));
+    if (!busy && !failing.length && !capability.error && !filtered.length) {
+      if (capability.sources?.length === 0) notices.push(t('catalog.searchUnsupportedAll'));
+      else if (currentQuery) notices.push(t(allRows.length ? 'catalog.filteredEmpty' : 'catalog.empty'));
+    }
     if (!busy && filtered.some(row => row.source === 'figuya')) notices.push(t('catalog.figuyaScope'));
     status.textContent = notices.join(' ');
     status.hidden = !notices.length;
-    next.hidden = !pages.get('goodsmile-europe') || store.value === 'figuya';
+    next.hidden = !pages.get('goodsmile-europe') || (store.value && store.value !== 'goodsmile-europe');
     next.disabled = busy;
     output.setAttribute('aria-busy', String(busy));
     if (focus) [...output.querySelectorAll('[data-action="detail"]')].find(button => button.dataset.url === focus)?.focus();
   }
 
-  async function search(sources, page = 1) {
+  async function search(base, available, requested, page = 1) {
     controller?.abort();
     const active = new AbortController();
     controller = active;
-    const timeout = setTimeout(() => active.abort(), 12000);
     busy = true;
-    sources.forEach(source => problems.delete(source));
+    requested?.forEach(source => problems.delete(source));
     render();
-    await Promise.allSettled(sources.map(async source => {
+    try {
+      const sources = (await available).filter(source => !requested || requested.includes(source));
+      if (controller !== active || active.signal.aborted) return;
+      const timeout = setTimeout(() => active.abort(), 12000);
       try {
-        const data = await requestCatalog('/v1/search', { source, q: currentQuery, page }, active.signal);
-        if (controller !== active) return;
-        if (!Array.isArray(data.items) || data.items.length > 100) throw new Error('shape');
-        const list = [...(results.get(source) ?? []), ...data.items.filter(row => validResult(row, source)).map(row => ({
-          ...row, url: catalogProductAddress(row.url).url, source
-        }))];
-        results.set(source, [...new Map(list.map(row => [row.url, row])).values()]);
-        pages.set(source, data.nextPage === page + 1 ? data.nextPage : null);
-      } catch (error) {
-        if (controller === active) problems.set(source, error?.code);
+        await Promise.allSettled(sources.map(async source => {
+          try {
+            const data = await requestCatalog('/v1/search', { source, q: currentQuery, page }, active.signal, base);
+            if (controller !== active) return;
+            const normalized = normalizeCatalogSearchPage(data, source, page);
+            const list = [...(results.get(source) ?? []), ...normalized.items];
+            results.set(source, [...new Map(list.map(row => [row.url, row])).values()]);
+            pages.set(source, normalized.nextPage);
+          } catch (error) {
+            if (controller !== active) return;
+            problems.set(source, error);
+            if (error?.code === 'unsupported') {
+              rejected.set(source, error);
+              pages.delete(source);
+              updateStores();
+            }
+          }
+          if (controller === active) render();
+        }));
+      } finally { clearTimeout(timeout); }
+    } catch (error) {
+      if (controller === active) capability.error = error;
+    } finally {
+      if (controller === active) {
+        busy = false;
+        render();
       }
-      if (controller === active) render();
-    }));
-    clearTimeout(timeout);
-    if (controller === active) {
-      busy = false;
-      render();
     }
   }
 
@@ -190,6 +295,8 @@ export function bindCatalogSearch(startImport) {
     event.preventDefault();
     const value = query.value.trim();
     if (!value) return;
+    const base = configuredCatalogApi();
+    const available = readCapabilities(base);
     currentQuery = value;
     details.clear();
     results = new Map();
@@ -197,11 +304,15 @@ export function bindCatalogSearch(startImport) {
     pages = new Map();
     opened = new Set();
     maker.value = '';
-    search(searchable);
+    search(base, available);
   });
   document.getElementById('catalogFilters').addEventListener('input', () => render());
-  next.addEventListener('click', () => search(['goodsmile-europe'], pages.get('goodsmile-europe')));
-  window.addEventListener('fct:language-change', () => render());
+  next.addEventListener('click', () => {
+    const page = pages.get('goodsmile-europe');
+    const base = configuredCatalogApi();
+    if (page && base === capability.base) search(base, readCapabilities(base), ['goodsmile-europe'], page);
+  });
+  window.addEventListener('fct:language-change', () => { updateStores(); render(); });
   output.addEventListener('click', async event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;

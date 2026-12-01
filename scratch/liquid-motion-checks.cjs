@@ -276,9 +276,10 @@ async function motionChecks({ check, page, browser, url }) {
         const key = (await caches.keys()).find(name => name.startsWith('figure-tracker-'));
         if (!key) return false;
         const cache = await caches.open(key);
+        const imports = JSON.parse(document.querySelector('script[type="importmap"]')?.textContent || '{}').imports ?? {};
         return (await Promise.all(['animations.css', 'js/animations.js', 'js/liquid-glass.js', 'glass-optics.css', 'js/glass-optics.js',
           'shared-transitions.css', 'js/shared-transitions.js', 'spatial.css', 'js/spatial-navigation.js']
-          .map(path => cache.match(path)))).every(Boolean);
+          .map(path => cache.match(imports['./' + path] ?? path)))).every(Boolean);
       });
       assert(sw, 'The service worker must precache all motion resources');
       assert.deepEqual(errors, []);

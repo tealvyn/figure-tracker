@@ -219,7 +219,26 @@ async function checkDecorations(browser, url) {
       state.settings.eventThemes = { ...state.settings.eventThemes, mode: 'halloween' };
       refreshEventTheme();
     }, events);
+    await level.selectOption('off');
     await page.mouse.move(1440 - 3, 3);
+    assert.equal(await scene.locator('img').count(), 0);
+    await page.evaluate(() => {
+      const dock = document.getElementById('appSidebar');
+      const start = dock.getBoundingClientRect().width;
+      const pauseWidth = event => {
+        if (event.target !== dock || event.propertyName !== 'width') return;
+        const transition = dock.getAnimations().find(animation => animation.transitionProperty === 'width');
+        if (!transition) return;
+        transition.pause();
+        window.pausedDockWidth = transition;
+        dock.removeEventListener('transitionrun', pauseWidth);
+      };
+      dock.addEventListener('transitionrun', pauseWidth);
+      dock.style.transition = 'width 30s linear';
+      dock.style.width = `${start + 30}px`;
+    });
+    await page.clock.runFor(64);
+    await page.waitForFunction(() => window.pausedDockWidth?.playState === 'paused');
     await page.clock.runFor(2000);
     await page.evaluate(() => {
       let count = 0;
@@ -234,6 +253,7 @@ async function checkDecorations(browser, url) {
     });
     await page.clock.runFor(1000);
     assert.deepEqual(await page.evaluate(() => animationFrameCalls()), { count: 0, sources: [] });
+    assert.equal(await page.evaluate(() => pausedDockWidth.playState), 'paused');
     console.log('PASS schedule, preview, migration, settings, hit areas, motion controls, background and stable resources');
   } finally {
     await context.close();

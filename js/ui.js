@@ -5,8 +5,10 @@ import * as API from './api.js';
 import { applyI18n, getLang, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
 import { grabFromClipboard } from './clipboard-import.js';
-import { cancelCatalogImport, importCatalogLink, loadCatalogApiSetting } from './catalog-import.js';
+import { cancelCatalogImport, catalogOfferHint, importCatalogLink, loadCatalogApiSetting } from './catalog-import.js';
+import { mountMarketDetail, renderMarketCenter } from './market-tracking.js';
 import { catalogProductAddress } from './catalog-sources.js';
+import { prepareCatalogSearch } from './catalog-search.js';
 export { updateCatalogApiSetting } from './catalog-import.js';
 import { toast as notifyToast } from './notifications.js';
 import { getBadgeClass, normalizeStatus, isCancelledStatus, isPaidStatus, getActiveCollectionItems } from './status.js';
@@ -211,7 +213,7 @@ function collectRegionalRules(profileDefaults = null) {
     taxCalculationMode: profileDefaults ? base.taxCalculationMode : (document.getElementById('sTaxCalculationMode')?.value || base.taxCalculationMode || 'off')
   };
 }
-const STANDALONE_TABS = new Set(['gallery', 'catalog', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings']);
+const STANDALONE_TABS = new Set(['gallery', 'catalog', 'market', 'calendar', 'analytics', 'shelf', 'cancelled', 'settings']);
 let gallerySliderTimer = null;
 let gallerySliderObserver = null;
 const visibleGallerySliders = new Set();
@@ -2142,6 +2144,7 @@ export function saveItem() {
   if (!name) { alert(t('alert.itemNameRequired')); return; }
   if (!orderNumber) { alert(t('alert.orderNumberRequired')); return; }
   const existingItem = appState.editingId ? state.items.find(i => i.id === appState.editingId) : null;
+  const previousMarket = existingItem ?? state.wishlist?.find(i => i.id === appState.movingFromWishlistId);
   const manager = mediaManager('figureMedia');
   const mediaFields = manager ? manager.fields() : itemMediaFields(mediaEntriesOf(existingItem).map(entry => entry.media));
   if (!mediaFields) return;
@@ -2180,6 +2183,10 @@ export function saveItem() {
     hidden: appState.editingId ? (existingItem?.hidden || false) : false
   });
   const hadTracking = Boolean(String(existingItem?.tracking || '').trim());
+  if (previousMarket?.marketTracking) item.marketTracking = previousMarket.marketTracking;
+  if (previousMarket?.expectedReceipt) item.expectedReceipt = previousMarket.expectedReceipt;
+  const offerHint = catalogOfferHint('main', item.shopUrl);
+  if (offerHint) item.marketTracking = { ...item.marketTracking, hint: offerHint };
   const hasTracking = Boolean(String(item.tracking || '').trim());
   const trackingAdded = !hadTracking && hasTracking;
   if (trackingAdded && !isCancelledStatus(item.status) && item.status !== 'Получено' && item.status !== 'В пути') { item.status = 'В пути'; }
@@ -2535,10 +2542,25 @@ export function renderAnalytics() {
 
   const forecastEl = document.getElementById('analyticsForecast');
   if (forecastEl) {
-    const upcoming = activeItems.filter(i => !isReceived(i.status) && i.releaseDate).sort((a, b) => releaseSortValue(a) - releaseSortValue(b)).slice(0, 6);
-    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
+    const upcoming = activeItems.filter(i => !isReceived(i.status) && (i.expectedReceipt || i.releaseDate))
+      .sort((a, b) => releaseSortValue({ releaseDate: a.expectedReceipt || a.releaseDate }) -
+        releaseSortValue({ releaseDate: b.expectedReceipt || b.releaseDate })).slice(0, 6);
+    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.expectedReceipt || i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
   }
 
+  const spendingYearControl = document.getElementById('spendingPlanYear');
+  const currentYear = new Date().getFullYear();
+  const dates = activeItems.flatMap(item => {
+    const planned = parseItemReleaseDate({ ...item, releaseDate: item.expectedReceipt || item.releaseDate });
+    return Number.isFinite(planned) ? [{ item, date: new Date(planned) }] : [];
+  });
+  const years = [...new Set([currentYear, ...dates.map(({ date }) => date.getUTCFullYear())])].sort((a, b) => a - b);
+  const lastYear = Number(spendingYearControl?.value);
+  const spendingYear = years.includes(lastYear) ? lastYear : currentYear;
+  if (spendingYearControl) {
+    spendingYearControl.replaceChildren(...years.map(year => new Option(String(year), String(year))));
+    spendingYearControl.value = String(spendingYear);
+  }
   if (typeof Chart === 'undefined') return;
   const themeColors = analyticsChartColors();
   const storeData = {}; const makerData = {};
@@ -2575,19 +2597,10 @@ export function renderAnalytics() {
   appState.makerChartInstance = createChart('makerChart', appState.makerChartInstance, makerData, [...colors].reverse());
 
   const MONTH_NAMES = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
-  const now = new Date(); const monthsPaid = new Array(12).fill(0); const monthsUnpaid = new Array(12).fill(0);
-  activeItems.forEach(i => {
-    if (!i.releaseDate) return;
-    const lower = i.releaseDate.toLowerCase();
-    const yearMatch = lower.match(/\d{4}/);
-    if (!yearMatch || parseInt(yearMatch[0]) !== now.getFullYear()) return;
-    const ymd = i.releaseDate.match(/(\d{4})[\/\-](\d{1,2})/);
-    let mIdx = -1;
-    if (ymd) { mIdx = parseInt(ymd[2]) - 1; } else {
-      const RU_MONTHS = [['янв'], ['фев'], ['мар'], ['апр'], ['май', 'мая'], ['июн'], ['июл'], ['авг'], ['сен'], ['окт'], ['ноя', 'ноябр'], ['дек']];
-      mIdx = RU_MONTHS.findIndex(v => v.some(m => lower.includes(m)));
-    }
-    if (mIdx < 0) return;
+  const monthsPaid = new Array(12).fill(0); const monthsUnpaid = new Array(12).fill(0);
+  dates.forEach(({ item: i, date }) => {
+    if (date.getUTCFullYear() !== spendingYear) return;
+    const mIdx = date.getUTCMonth();
     const eurVal = toEur(i.priceOriginal || 0, i.currency || 'EUR');
     const displayValue = eurToDisplayAmount(eurVal);
     if (i.status === 'Полностью оплачено' || isReceived(i.status)) monthsPaid[mIdx] += displayValue; else monthsUnpaid[mIdx] += displayValue;
@@ -3938,6 +3951,7 @@ export function openEntityDetail(type, id, trigger) {
       ? buildWishlistDetailRows(item, priceEur)
       : buildCollectionDetailRows(item, priceEur);
   }
+  mountMarketDetail(ownerType, id);
   document.getElementById('entityOrderActions')?.remove();
   if (ownerType === 'collection' && modalRows && !isReceived(item.status)) {
     const actions = document.createElement('div');
@@ -4695,12 +4709,14 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
   }
 
   updateBanner(false);
+  if (tab === 'catalog') prepareCatalogSearch();
   if (tab === 'gallery') renderGallery();
   if (tab === 'calendar') renderCalendar();
   if (tab === 'analytics') renderAnalytics();
   if (tab === 'shelf') renderShelf();
   if (tab === 'cancelled') renderCancelledOrders();
   if (tab === 'settings') loadSettings();
+  if (tab === 'market') renderMarketCenter();
 }
 
 export function goHome() {
@@ -4720,6 +4736,7 @@ function renderCurrentEntitySection(type = 'collection') {
 }
 
 export function render() {
+  renderMarketCenter();
   refreshEventTheme();
   refreshProductBackground();
   ensureSearchIndexes();

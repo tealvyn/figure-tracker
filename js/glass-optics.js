@@ -21,9 +21,7 @@ let listeners;
 let photoDirty;
 let photoMoving;
 let layoutDirty;
-let drawerMoving;
 let modal;
-let sidebar;
 
 function svgElement(name, attributes) {
   const element = document.createElementNS(SVG, name);
@@ -218,8 +216,7 @@ function paintOptics() {
   const modalMoving = Boolean(modal?.dataset.motionPhase);
   const needed = [];
   for (const surface of surfaces.values()) {
-    const measuring = layoutDirty || (drawerMoving && sidebar?.contains(surface.element)) ||
-      (modalMoving && modal?.contains(surface.element));
+    const measuring = layoutDirty || (modalMoving && modal?.contains(surface.element));
     const changed = measuring || surface.dirty;
     readSurface(surface, measuring);
     if (changed || updatePhoto) needed.push({ surface, changed });
@@ -231,14 +228,14 @@ function paintOptics() {
     const anchor = [0, 1].map(index => position[index]?.endsWith('%') ? parseFloat(position[index]) / 100 : .5);
     for (const { surface, changed } of needed) paintSurface(surface, frameBox, anchor, updatePhoto, changed);
   }
-  return photoMoving || drawerMoving || modalMoving;
+  return photoMoving || modalMoving;
 }
 
 function startOptics() {
   if (svg) return;
   frames = [...document.querySelectorAll('.background-frame')];
   if (frames.length !== 2) return;
-  sidebar = document.getElementById('appSidebar');
+  const sidebar = document.getElementById('appSidebar');
   modal = document.getElementById('modalOverlay');
   svg = svgElement('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', class: 'glass-optics-definitions' });
   document.body.append(svg);
@@ -251,14 +248,8 @@ function startOptics() {
   window.addEventListener('resize', layoutChanged, options);
   window.addEventListener('fct:language-change', layoutChanged, options);
   modal?.addEventListener('scroll', layoutChanged, options);
-  for (const type of ['transitionrun', 'transitionend', 'transitioncancel']) {
-    sidebar?.addEventListener(type, event => {
-      if (event.target !== sidebar || event.propertyName !== 'width') return;
-      drawerMoving = type === 'transitionrun';
-      layoutChanged();
-    }, options);
-  }
-
+  // Width changes already notify the observer. Polling a paused width transition
+  // would keep the frame scheduler alive even while its geometry is constant.
   resizeObserver = new ResizeObserver(entries => {
     for (const { target } of entries) {
       const surface = surfaces.get(target);
@@ -297,7 +288,7 @@ function stopOptics() {
   svg.remove();
   svg = null;
   photos = [];
-  photoMoving = drawerMoving = false;
+  photoMoving = false;
 }
 
 export function updateOpticsStretch(element, amount) {

@@ -252,7 +252,7 @@
       "type": "object",
       "properties": {
         "entityId": {"type":"string","minLength":1},
-        "field": {"enum":["price","originalPrice","msrp","deposit","fullPrice","balance"]},
+        "field": {"enum":["price","originalPrice","msrp","deposit","fullPrice","balance","discount"]},
         "previousValue": {"anyOf":[{"$ref":"#/$defs/Money"},{"type":"null"}]},
         "value": {"$ref":"#/$defs/Money"},
         "source": {"$ref":"#/$defs/SourceMetadata"},
@@ -267,7 +267,7 @@
           "type": "object",
           "properties": {
             "entityId": {"type":"string","minLength":1},
-            "field": {"enum":["release","originalRelease","rereleaseOn"]},
+            "field": {"enum":["release","originalRelease","rereleaseOn","preorderEnd"]},
             "previousValue": {"anyOf":[{"$ref":"#/$defs/PartialDate"},{"type":"null"}]},
             "value": {"$ref":"#/$defs/PartialDate"},
             "source": {"$ref":"#/$defs/SourceMetadata"},

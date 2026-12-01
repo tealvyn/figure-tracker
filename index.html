@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Figure Tracker">
   <link rel="manifest" href="manifest.json?v=20260630">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=20260630">
-  <link rel="stylesheet" href="styles.css?v=figure-search">
+  <link rel="stylesheet" href="styles.css?v=market-watch">
   <link rel="stylesheet" href="animations.css?v=spatial-2">
   <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
   <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
@@ -100,10 +100,11 @@
           <button type="button" id="filterToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-label="Фильтры" data-i18n-aria-label="spatial.filters" data-i18n-title="spatial.filters" aria-controls="workspaceFilters" aria-expanded="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
           <div class="workspace-more">
             <details id="headerDataMenu">
-              <summary data-material="liquid" data-glass-lens="compact" title="Данные и синхронизация" data-i18n-title="top.dataActions" aria-label="Данные и синхронизация" data-i18n-aria-label="top.dataActions" aria-controls="headerDataActions"><i data-lucide="ellipsis" aria-hidden="true"></i></summary>
+              <summary data-material="liquid" data-glass-lens="compact" title="Данные и синхронизация" data-i18n-title="top.dataActions" aria-label="Данные и синхронизация" data-i18n-aria-label="top.dataActions" aria-controls="headerDataActions"><i data-lucide="ellipsis" aria-hidden="true"></i><span id="marketBadge" class="market-badge" hidden></span></summary>
             </details>
             <div class="workspace-more-menu" id="headerDataActions" data-material="liquid" hidden>
               <button type="button" id="catalogDesktopOpen" class="btn" aria-controls="view-catalog" data-i18n="catalog.searchTab">Поиск фигурок</button>
+              <button type="button" id="marketCenterOpen" class="btn" aria-controls="view-market"><span data-i18n="market.center">Уведомления магазинов</span> <span id="marketMenuBadge" hidden></span></button>
               <button type="button" class="btn" id="importBtn" data-i18n="top.import">Импорт</button>
               <button type="button" class="btn" id="exportBtn" data-i18n="top.export">Экспорт JSON</button>
               <button type="button" class="btn" id="backupBtn" data-i18n="top.drive">Google Drive</button>
@@ -224,7 +225,9 @@
           <div class="chart-card donut"><div class="chart-title" data-i18n="analytics.storeSpend">Траты по магазинам</div><div class="chart-plot"><canvas id="storeChart"></canvas></div></div>
           <div class="chart-card donut"><div class="chart-title" data-i18n="analytics.makerSpend">Траты по производителям</div><div class="chart-plot"><canvas id="makerChart"></canvas></div></div>
         </div>
-        <div class="chart-card"><div class="chart-title" data-i18n="analytics.monthlySpend">Расходы по месяцам</div><div class="chart-plot"><canvas id="monthChart"></canvas></div></div>
+        <div class="chart-card"><div class="market-chart-heading"><div class="chart-title" data-i18n="analytics.monthlySpend">Расходы по месяцам</div>
+          <label><span class="catalog-sr-only" data-i18n="market.forecastYear">Год прогноза</span><select id="spendingPlanYear"></select></label>
+        </div><div class="chart-plot"><canvas id="monthChart"></canvas></div></div>
         </div>
       </section>
 
@@ -261,7 +264,7 @@
             </div>
             <div id="catalogFilters" class="catalog-filters">
               <label><span data-i18n="catalog.store">Магазин</span>
-                <select id="catalogFilterStore"><option value="" data-i18n="catalog.all">Все</option><option value="goodsmile-europe">Good Smile Europe</option><option value="figuya">Figuya</option></select>
+                <select id="catalogFilterStore" disabled><option value="" data-i18n="catalog.all">Все</option></select>
               </label>
               <label><span data-i18n="catalog.manufacturer">Производитель</span>
                 <select id="catalogFilterMaker"><option value="" data-i18n="catalog.all">Все</option></select>
@@ -282,6 +285,24 @@
           <p id="catalogSearchStatus" role="status" aria-live="polite" hidden></p>
           <div id="catalogResults" class="catalog-results"></div>
           <button type="button" id="catalogSearchNext" class="btn catalog-action" data-i18n="catalog.next" hidden>Ещё в Good Smile Europe</button>
+        </div>
+      </section>
+
+      <section id="view-market" class="view-pane flex-1 min-h-0 w-full" style="display:none;" aria-labelledby="marketTitle">
+        <div class="catalog-pane" id="marketPane" data-workspace-scroll>
+          <div class="liquid-glass catalog-search-panel">
+            <h2 id="marketTitle" data-i18n="market.center">Уведомления магазинов</h2>
+            <div class="catalog-buttons">
+              <button type="button" class="btn catalog-action" id="marketCheckAll" data-i18n="market.checkAll">Проверить все фигурки</button>
+              <button type="button" class="btn catalog-action" id="marketStop" data-i18n="market.stop" hidden>Остановить</button>
+              <button type="button" class="btn catalog-action" id="marketMarkAll" data-i18n="market.markAll">Прочитать все</button>
+            </div>
+            <p id="marketCenterStatus" role="status" aria-live="polite" hidden></p>
+            <details class="market-history"><summary data-i18n="market.categories">Категории уведомлений</summary>
+              <div id="marketCategories" class="market-categories"></div>
+            </details>
+          </div>
+          <div id="marketNotices" class="market-notices"></div>
         </div>
       </section>
 
@@ -532,6 +553,10 @@
           <div>
             <div id="modalName" class="modal-name text-xl font-black text-slate-900 mb-3"></div>
             <div id="modalRows" class="modal-rows text-xs text-slate-600 max-h-[50vh] overflow-y-auto mb-4 pr-1"></div>
+            <details id="marketDetailSection" class="market-detail-section" data-no-swipe>
+              <summary data-i18n="market.detail">Предложения и история</summary>
+              <div id="marketDetail"></div>
+            </details>
           </div>
         </div>
       </div>
@@ -600,7 +625,24 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=figure-search"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "./js/catalog-history.js": "./js/catalog-history.js?v=search-sources-52",
+        "./js/catalog-import.js": "./js/catalog-import.js?v=search-sources-52",
+        "./js/catalog-search.js": "./js/catalog-search.js?v=search-sources-52",
+        "./js/events.js": "./js/events.js?v=search-sources-52",
+        "./js/glass-optics.js": "./js/glass-optics.js?v=search-sources-52",
+        "./js/i18n.js": "./js/i18n.js?v=search-sources-52",
+        "./js/main.js": "./js/main.js?v=search-sources-52",
+        "./js/market-observations.js": "./js/market-observations.js?v=search-sources-52",
+        "./js/market-tracking.js": "./js/market-tracking.js?v=search-sources-52",
+        "./js/ui.js": "./js/ui.js?v=search-sources-52",
+        "./js/wishlist-view.js": "./js/wishlist-view.js?v=search-sources-52"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js?v=search-sources-52"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- ДИНАМИЧЕСКИЙ ФОН И ИНИЦИАЛИЗАЦИЯ ИКОНОК -->

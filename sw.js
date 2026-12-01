@@ -1,4 +1,12 @@
-const CACHE_VERSION = 'figure-tracker-v49-figure-search';
+const CACHE_VERSION = 'figure-tracker-v52-search-sources';
+const RELEASE_QUERY = '?v=search-sources-52';
+// Match the versioned imports in index.html.
+const RELEASE_MODULES = [
+  './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/events.js',
+  './js/glass-optics.js', './js/i18n.js', './js/main.js', './js/market-observations.js',
+  './js/market-tracking.js', './js/ui.js', './js/wishlist-view.js'
+];
+const releasePaths = new Set(RELEASE_MODULES.map(path => new URL(path, self.location.href).pathname));
 const EVENT_ARTWORK = Object.entries({
   halloween: ['north', 'web', 'motion'],
   christmas: ['north', 'motion'],
@@ -29,6 +37,7 @@ const APP_SHELL = [
   './js/animations.js',
   './js/app-background.js',
   './js/catalog-import.js',
+  './js/catalog-history.js',
   './js/catalog-search.js',
   './js/catalog-sources.js',
   './js/clipboard-import.js',
@@ -47,6 +56,8 @@ const APP_SHELL = [
   './js/item-media.js',
   './js/liquid-glass.js',
   './js/main.js',
+  './js/market-observations.js',
+  './js/market-tracking.js',
   './js/media-manager.js',
   './js/media-storage.js',
   './js/notifications.js',
@@ -105,7 +116,8 @@ async function fetchShell(request) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    await cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })));
+    await cache.addAll(APP_SHELL.map(path =>
+      new Request(RELEASE_MODULES.includes(path) ? path + RELEASE_QUERY : path, { cache: 'reload' })));
     await Promise.all(OPTIONAL_ASSETS.map(url => cache.add(url).catch(() => null)));
     self.skipWaiting();
   })());
@@ -157,6 +169,15 @@ self.addEventListener('fetch', event => {
   }
 
   const isLocalAsset = url.origin === location.origin;
+  if (isLocalAsset && url.searchParams.has('v') && releasePaths.has(url.pathname)) {
+    // A module import must receive the requested release, including offline.
+    // A response for the same path with a different query can have different exports.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      return (await cache.match(request)) || fetchShell(request).catch(() => Response.error());
+    })());
+    return;
+  }
   const isFreshFirstAsset = isLocalAsset && /\.(?:html?|css|js)$/i.test(url.pathname);
 
   // 4. Local App Shell scripts/styles/html: network-first with ignoreSearch for cache matching

@@ -84,6 +84,8 @@ export function bindStaticControls() {
 
   document.getElementById('mainTabs')?.addEventListener('click', handleTabClick);
   document.getElementById('catalogDesktopOpen')?.addEventListener('click', () => UI.switchTab('catalog'));
+  document.getElementById('marketCenterOpen')?.addEventListener('click', () => UI.switchTab('market'));
+  document.getElementById('spendingPlanYear')?.addEventListener('change', UI.renderAnalytics);
   document.getElementById('addItemBtn')?.addEventListener('click', () => {
     if (appState.currentTab === 'wishlist') { UI.openWishForm(); return; }
     if (appState.currentTab === 'collection' && appState.selectedOrder) {

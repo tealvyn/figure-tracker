@@ -65,6 +65,10 @@ async function scenario(engine, profile) {
     const searchCalls = [];
     const productCalls = [];
     if (!liveApi) {
+      await context.route(fakeApi + '/v1/sources', route => route.fulfill({
+        json: { ok: true, data: { product: ['goodsmile', 'goodsmile-europe', 'figuya', 'orzgk'], search: ['goodsmile-europe', 'figuya'] } },
+        headers: { 'Access-Control-Allow-Origin': appUrl }
+      }));
       await context.route(fakeApi + '/v1/search?**', route => {
         const { searchParams } = new URL(route.request().url());
         const source = searchParams.get('source');
@@ -75,7 +79,7 @@ async function scenario(engine, profile) {
             headers: { 'Access-Control-Allow-Origin': appUrl } });
         }
         return route.fulfill({
-          json: { ok: true, data: { items: [{
+          json: { ok: true, data: { page: Number(searchParams.get('page')), nextPage: null, items: [{
             id: 'ivan', source, url: europe ? productUrl : figuyaUrl, title: 'Nendoroid 3146 Ivan',
             maker: europe ? 'Good Smile Company' : null, price: { amount: europe ? 49.99 : 54.99, currency: 'EUR' },
             imageUrl: clipboardData.items[0].images[0], availability: europe ? 'preorder' : 'in_stock'

@@ -1,5 +1,6 @@
 import { clean, gtin } from './model.mjs';
 import { SourceError, sources } from './addresses.mjs';
+import { appendCatalogChanges as appendChanges, dateValue, moneyValue, priceFields, releaseFields } from '../../js/catalog-history.js';
 
 const identityText = value => clean(value)?.normalize('NFKC').toLowerCase().replace(/[^\p{Letter}\p{Number}]+/gu, '') || null;
 const known = value => value !== null && value !== undefined && value !== '' && value !== 'unknown';
@@ -80,23 +81,6 @@ export function groupOffers(base, variantId, candidates) {
   return { figure: base.figure, variant, offers: [...offers.values()], observations: [...observations.values()], review };
 }
 
-function appendChanges(history, previous, incoming, fields, collection, completeKey) {
-  const prior = new Map((previous?.[collection] ?? []).map(record => [record.id, record]));
-  const next = [...history];
-  for (const [i, record] of incoming[collection].entries()) {
-    const before = prior.get(record.id);
-    for (const field of fields) {
-      const value = record[field];
-      const source = incoming.provenance[`/${collection}/${i}/${field}`];
-      if (!available(value) || !source) continue;
-      const initial = before?.[field];
-      if (JSON.stringify(completeKey(initial)) === JSON.stringify(completeKey(value))) continue;
-      next.push({ entityId: record.id, field, previousValue: available(initial) ? initial : null, value, source, observedAt: incoming.observedAt });
-    }
-  }
-  return next;
-}
-
 function mergeRecord(previous, incoming) {
   return { ...previous, ...Object.fromEntries(Object.entries(incoming).filter(([, value]) => available(value))) };
 }
@@ -117,17 +101,13 @@ export function recordObservation(previous, incoming) {
       throw new SourceError('variant_changed', 'Source reused a product identity for a changed variant');
     }
   }
-  const priceFields = ['price', 'originalPrice', 'msrp', 'deposit', 'fullPrice', 'balance'];
-  const releaseFields = ['release', 'originalRelease', 'rereleaseOn', 'releaseStatus'];
-  const availabilityFields = ['availability'];
-  const semanticDate = value => typeof value === 'object' && value !== null
-    ? [value.value, value.precision, value.qualifier]
-    : value;
   const result = {
     ...incoming,
-    priceHistory: appendChanges(previous?.priceHistory ?? [], previous, incoming, priceFields, 'offers', value => value),
-    availabilityHistory: appendChanges(previous?.availabilityHistory ?? [], previous, incoming, availabilityFields, 'offers', value => value),
-    releaseHistory: appendChanges(previous?.releaseHistory ?? [], previous, incoming, releaseFields, 'variants', semanticDate)
+    priceHistory: appendChanges(previous?.priceHistory ?? [], previous, incoming, priceFields, 'offers', moneyValue),
+    availabilityHistory: appendChanges(previous?.availabilityHistory ?? [], previous, incoming, ['availability'], 'offers', value => value),
+    releaseHistory: appendChanges(
+      appendChanges(previous?.releaseHistory ?? [], previous, incoming, releaseFields, 'variants', dateValue),
+      previous, incoming, ['preorderEnd'], 'offers', dateValue)
   };
   if (!previous) return result;
   const provenance = { ...incoming.provenance };

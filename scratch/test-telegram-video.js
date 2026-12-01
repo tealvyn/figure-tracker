@@ -291,6 +291,10 @@ function createMockElement(tag = 'div', id = '') {
         }
       });
     },
+    replaceChildren(...children) {
+      this.children = [];
+      this.append(...children);
+    },
     addEventListener() {},
     removeEventListener() {},
     matches(sel) { return false; },
@@ -323,6 +327,9 @@ function createMockElement(tag = 'div', id = '') {
 }
 
 const mockBody = createMockElement('body');
+globalThis.Option = function Option(text, value) {
+  return Object.assign(createMockElement('option'), { textContent: text, value });
+};
 globalThis.document = {
   documentElement: { lang: 'ru', style: { setProperty() {} } },
   body: mockBody,

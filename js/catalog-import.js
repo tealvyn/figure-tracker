@@ -6,6 +6,7 @@ import { t } from './i18n.js';
 const preferenceKey = 'figureTracker.catalogApiUrl';
 const defaultCatalogApiUrl = 'https://figure-tracker-catalog.figure-tracker-source-research.workers.dev';
 const requests = new Map();
+const pickedOffers = new Map();
 const fields = {
   main: { input: 'fShopUrl', overlay: 'formOverlay', button: 'btnAutofillMain', status: 'mainCatalogStatus' },
   wish: { input: 'wShopUrl', overlay: 'wishFormOverlay', button: 'btnAutofillWish', status: 'wishCatalogStatus' }
@@ -67,8 +68,14 @@ function display(target, message, busy = false) {
 export function cancelCatalogImport(target) {
   requests.get(target)?.abort();
   requests.delete(target);
+  pickedOffers.delete(target);
   if (fields[target]) display(target, '');
   document.getElementById(`${target}CatalogChoices`)?.remove();
+}
+
+export function catalogOfferHint(target, url) {
+  const choice = pickedOffers.get(target);
+  return choice?.url === catalogProductAddress(url)?.url ? choice : undefined;
 }
 
 function failure(code, details) {
@@ -83,7 +90,7 @@ export async function requestCatalog(path, params, signal, base = configuredCata
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw failure(payload?.code || (response.status === 429 ? 'rate' : 'temporary'), {
+    throw failure(response.status === 429 ? 'rate' : payload?.code || 'temporary', {
       retryAfter: Number(response.headers.get('retry-after')),
       choices: payload?.choices
     });
@@ -191,6 +198,9 @@ export async function importCatalogLink(target, { clipboard, updateEurPreview } 
       return null;
     }
     const result = fillImportedForm(item, target, { keepShopUrl: true });
+    if (selection?.choice) pickedOffers.set(target, { url: address.url,
+      variantId: selection.choice.variantId, offerId: selection.choice.offerId });
+    else pickedOffers.delete(target);
     if (target === 'main' && result.changed) updateEurPreview?.();
     message = t(result.kept ? 'catalog.kept' : result.changed ? 'catalog.loaded' : 'catalog.noChanges');
     if (item.quote) {

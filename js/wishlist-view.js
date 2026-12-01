@@ -8,6 +8,7 @@ import { renderMediaTag } from './media-storage.js';
 import { mediaManager } from './media-manager.js';
 import { itemMediaEntries, itemMediaFields } from './item-media.js';
 import { revealCards, setMotionVisible } from './animations.js';
+import { catalogOfferHint } from './catalog-import.js';
 
 const formMotion = { panel: '.form-panel', focus: '.form-panel' };
 const PRIORITY_COLOR = { high: 'var(--red)', mid: 'var(--yellow)', low: 'var(--muted)' };
@@ -123,6 +124,9 @@ export function saveWish() {
     tasks: appState.editingWishId ? (existingWish?.tasks || []) : [],
     createdAt: appState.editingWishId ? (state.wishlist?.find(w => w.id === appState.editingWishId)?.createdAt || Date.now()) : Date.now()
   });
+  if (existingWish?.marketTracking) wish.marketTracking = existingWish.marketTracking;
+  const offerHint = catalogOfferHint('wish', wish.shopUrl);
+  if (offerHint) wish.marketTracking = { ...wish.marketTracking, hint: offerHint };
   if (!state.wishlist) state.wishlist = [];
   if (appState.editingWishId) {
     const idx = state.wishlist.findIndex(w => w.id === appState.editingWishId);

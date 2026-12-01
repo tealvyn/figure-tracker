@@ -5,6 +5,7 @@ import * as API from './api.js';
 import { applyI18n, initLanguageControls } from './i18n.js';
 import { bindStaticControls } from './events.js';
 import { bindCatalogSearch } from './catalog-search.js';
+import { initMarketTracking, renderMarketCenter } from './market-tracking.js';
 import { bindImportFileInput } from './data-portability.js';
 import { mediaManager } from './media-manager.js';
 import { initEventThemes } from './event-themes.js';
@@ -91,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLiquidNavigation();
   bindStaticControls();
   bindCatalogSearch(UI.startCatalogResult);
+  initMarketTracking({ openDetail: UI.openEntityDetail, toast: UI.toast });
   UI.initInteractiveGestures();
   mediaManager('figureMedia');
   mediaManager('wishMedia');
@@ -120,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   setInterval(() => {
     UI.checkReleaseReminders();
+    renderMarketCenter({ onlyIfChanged: true });
     UI.updateBanner(true);
   }, 30000);
 });

@@ -276,8 +276,10 @@ async function checkPwa(chromium, url) {
       const cacheName = (await caches.keys()).find(name => name.startsWith('figure-tracker-'));
       if (!cacheName) return false;
       const cache = await caches.open(cacheName);
-      return Boolean(await cache.match('/js/main.js') && await cache.match('/js/catalog-import.js') &&
-        await cache.match('/js/catalog-sources.js'));
+      const imports = JSON.parse(document.querySelector('script[type="importmap"]')?.textContent || '{}').imports ?? {};
+      const moduleUrl = name => imports['./js/' + name] ?? './js/' + name;
+      return Boolean(await cache.match(moduleUrl('main.js')) && await cache.match(moduleUrl('catalog-import.js')) &&
+        await cache.match(moduleUrl('catalog-sources.js')));
     }), true);
     for (const tab of Object.keys(targets)) await endOfPane(page, tab, 'PWA 360×640');
     const cdp = await context.newCDPSession(page);
