@@ -1,6 +1,6 @@
 // js/ui.js
-import { state, appState, persist, schedulePersist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, addSystemHistoryComment, getCountryProfile, getCountryProfileId, getDefaultCurrency, getDefaultRegion, getDefaultShipMethod, getDisplayCurrency, getProfileRegions, getProfileShippingMethods, getRegionalRules, getRegionalRuleProfile } from './state.js';
-import { H, eur, wrappedEur, fromEur, toBaseEur, calcAmiAmiShipping, calcOrder, SCALE_WEIGHTS, calculateImportEstimate, uuid } from './utils.js';
+import { state, appState, persist, schedulePersist, toEur, buildChangeHistoryComments, displaySystemHistory, appendSystemHistoryComments, addSystemHistoryComment, getCountryProfile, getCountryProfileId, getDefaultCurrency, getDefaultRegion, getDefaultShipMethod, getDisplayCurrency, getProfileRegions, getProfileShippingMethods, getRegionalRules, getRegionalRuleProfile } from './state.js';
+import { H, eur, wrappedEur, fromEur, toBaseEur, calcAmiAmiShipping, calcOrder, SCALE_WEIGHTS, calculateImportEstimate, uuid, iconMarkup } from './utils.js';
 import * as API from './api.js';
 import { applyI18n, getLang, t } from './i18n.js';
 import { downloadJsonBackup } from './data-portability.js';
@@ -8,7 +8,7 @@ import { grabFromClipboard } from './clipboard-import.js';
 import { cancelCatalogImport, catalogOfferHint, importCatalogLink, loadCatalogApiSetting } from './catalog-import.js';
 import { mountMarketDetail, renderMarketCenter } from './market-tracking.js';
 import { catalogProductAddress } from './catalog-sources.js';
-import { prepareCatalogSearch } from './catalog-search.js';
+import { closeCatalogFilters, prepareCatalogSearch } from './catalog-search.js';
 export { updateCatalogApiSetting } from './catalog-import.js';
 import { toast as notifyToast } from './notifications.js';
 import { getBadgeClass, normalizeStatus, isCancelledStatus, isPaidStatus, getActiveCollectionItems } from './status.js';
@@ -1574,15 +1574,21 @@ export function renderCancelledOrders() {
   }
 }
 
+function detailAction(icon, key, attributes, { tone = '', element = 'button', caption } = {}) {
+  const label = H(t(key));
+  return `<${element} ${element === 'button' ? 'type="button"' : ''} class="detail-action" data-tone="${tone}" aria-label="${label}" title="${label}" ${attributes}>${iconMarkup(icon)}${caption ? `<span>${H(t(caption))}</span>` : ''}</${element}>`;
+}
+
 function archiveActions(order) {
   const legacy = order.items.some(item => isReceived(item.status) &&
     (!item.statusBeforeReceipt || !RECEIPT_CORRECTIONS.some(value => normalizeStatus(value) === normalizeStatus(item.statusBeforeReceipt))));
-  return `<div class="detail-actions archive-actions" data-material="liquid">
-    ${order.kind === 'cancelled' ? `<button type="button" class="btn" data-restore-order="${H(order.orderNumber)}">${t('orders.restore')}</button>` : `
+  const number = H(order.orderNumber);
+  return `<div class="detail-action-capsule archive-actions" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
+    ${order.kind === 'cancelled' ? detailAction('rotate-ccw', 'orders.restore', `data-restore-order="${number}"`, { caption: 'common.restore' }) : `
       ${legacy ? `<label>${t('archive.previousStatus')} <select id="receiptCorrectionStatus">${RECEIPT_CORRECTIONS.map(value =>
         `<option value="${H(value)}">${H(value)}</option>`).join('')}</select></label>` : ''}
-      <button type="button" class="btn" data-correct-receipt="${H(order.orderNumber)}">${t('archive.correctReceipt')}</button>`}
-    <button type="button" class="btn btn-danger" data-delete-archived-order="${H(order.orderNumber)}">${t('archive.deleteOrder')}</button>
+      ${detailAction('rotate-ccw', 'archive.correctReceipt', `data-correct-receipt="${number}"`, { caption: 'archive.correctShort' })}`}
+    ${detailAction('trash-2', 'archive.deleteOrder', `data-delete-archived-order="${number}"`, { tone: 'danger', caption: 'common.delete' })}
   </div>`;
 }
 
@@ -1958,26 +1964,6 @@ export function renderDetail({ opening = false } = {}) {
       : receipt.received ? `<p class="detail-sub order-receipt-progress">${t('archive.progress', receipt)}</p>` : ''}
   </div>
 </header>
-  ${order.kind ? archiveActions(order) : `<div class="detail-actions order-action-bar" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
-    <div class="order-secondary-actions">
-    ${status !== 'Полностью оплачено' && status !== 'В пути' && status !== 'Получено' ? `<button class="btn btn-sm" style="border-color:var(--green); color:var(--green);" onclick="payWholeOrder('${H(order.orderNumber)}')">💰 Оплатить всё</button>` : ''}
-    ${!allReceived
-      ? `<button class="btn btn-sm" style="border-color:var(--accent);color:var(--accent);"
-           onclick="receiveWholeOrder('${H(order.orderNumber)}')">✅ Всё получено</button>`
-      : `<span class="badge" style="background-color:var(--panel-3);color:var(--light);font-size:12px;">✅ На полке</span>`}
-    ${trackUrl ? `<a href="${H(trackUrl)}" class="btn btn-sm" style="border-color:var(--green);color:var(--green);text-decoration:none;" target="_blank">🚚 Отследить</a>` : ''}
-      <button class="btn btn-sm" 
-  style="border-color:var(--muted);color:var(--muted);"
-  onclick="toggleOrderHidden('${H(order.orderNumber)}')">
-  ${isHidden ? '👁️ Показать' : '🙈 Скрыть'}
-</button>
-    <button class="btn btn-sm" type="button" data-cancel-order="${H(order.orderNumber)}">${t('orders.cancel')}</button>
-    </div>
-    <button type="button" class="spatial-add order-primary-add" onclick="addToOrder('${H(order.orderNumber)}')">
-      <span aria-hidden="true">+</span> ${t('spatial.addFigure')}
-    </button>
-  </div>`}
-
 <div class="detail-layout">
   <div class="items-column">
     <h2 class="section-title order-figures-title">${t('spatial.orderFigures', { items: order.items.length })}</h2>
@@ -2008,6 +1994,15 @@ export function renderDetail({ opening = false } = {}) {
     </details>` : ''}
   </div>
 </div>
+${order.kind ? archiveActions(order) : `<div class="order-action-bar detail-action-capsule" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
+  ${!['Полностью оплачено', 'В пути', 'Получено'].includes(status)
+    ? detailAction('wallet', 'detail.payAll', `onclick="payWholeOrder(this.dataset.order)" data-order="${H(order.orderNumber)}"`, { caption: 'detail.payShort' }) : ''}
+  ${!allReceived ? detailAction('package-check', 'detail.receiveAll', `onclick="receiveWholeOrder(this.dataset.order)" data-order="${H(order.orderNumber)}"`, { tone: 'positive', caption: 'status.received' }) : ''}
+  ${trackUrl ? detailAction('truck', 'detail.trackOrder', `href="${H(trackUrl)}" target="_blank" rel="noopener noreferrer"`, { element: 'a', caption: 'detail.trackShort' }) : ''}
+  ${detailAction(isHidden ? 'eye' : 'eye-off', isHidden ? 'detail.showOrder' : 'detail.hideOrder', `onclick="toggleOrderHidden(this.dataset.order)" data-order="${H(order.orderNumber)}"`, { caption: isHidden ? 'detail.showShort' : 'detail.hideShort' })}
+  ${detailAction('ban', 'orders.cancel', `data-cancel-order="${H(order.orderNumber)}"`, { tone: 'danger', caption: 'common.cancel' })}
+  ${detailAction('plus', 'spatial.addFigure', `onclick="addToOrder(this.dataset.order)" data-order="${H(order.orderNumber)}" data-order-add`, { tone: 'primary', caption: 'detail.addShort' })}
+</div>`}
 `;
   if (view && pane.dataset.orderNumber !== order.orderNumber) {
     pane.dataset.orderNumber = order.orderNumber;
@@ -3372,7 +3367,15 @@ function buildWishlistDetailRows(item, priceEur) {
   const release = item.releaseDate || item.date || '';
   const price = item.priceOriginal || item.price || 0;
   const productLink = item.shopUrl || item.url || item.productUrl || '';
-  const sku = item.sku || item.code || '';
+  const storeId = item.sourceProductId || catalogProductAddress(item.sourceUrl || productLink)?.id;
+  const hint = item.marketTracking?.hint;
+  const identifiers = [
+    productDetailRow('JAN / EAN', item.jan),
+    productDetailRow(t('productMeta.sku'), item.sku || item.code),
+    productDetailRow(t('productMeta.storeId'), storeId),
+    productDetailRow(t('productMeta.variantId'), hint?.variantId),
+    productDetailRow(t('productMeta.offerId'), hint?.offerId)
+  ].filter(Boolean).join('');
   const priorityLabels = {
     high: `🔥 ${t('wishlist.definitelyWant')}`,
     mid: `⭐ ${t('wishlist.want')}`,
@@ -3396,8 +3399,9 @@ function buildWishlistDetailRows(item, priceEur) {
     productDetailLink(t('modal.productPage'), productLink, t('common.openStore')),
     productDetailRow('Источник импорта', item.source),
     productDetailLink('Ссылка-источник', item.sourceUrl),
-    productDetailRow('JAN / EAN', item.jan),
-    productDetailRow('SKU / код', sku),
+    identifiers ? `<details class="product-identifiers" data-no-swipe>
+      <summary>${H(t('productMeta.identifiers'))}</summary><div>${identifiers}</div>
+    </details>` : '',
     productDetailRow('Старт предзаказа', item.preorderStart),
     productDetailRow('Окончание предзаказа', item.preorderEnd),
     productDetailRow('Статус релиза', item.releaseStatus && item.releaseStatus !== 'unknown' ? item.releaseStatus : ''),
@@ -3525,7 +3529,7 @@ function renderEntityComments(type, id, comments = []) {
   return [...comments].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(comment => {
     const isSystem = comment.type === 'system';
     return `<div class="entity-comment${isSystem ? ' system' : ''}">
-    <div class="entity-comment-text">${isSystem ? '<span class="entity-comment-badge">auto</span>' : ''}${H(comment.text || '')}</div>
+    <div class="entity-comment-text">${isSystem ? '<span class="entity-comment-badge">auto</span>' : ''}${H(isSystem ? displaySystemHistory(comment.text) : comment.text || '')}</div>
     <div class="entity-comment-meta">${H(formatEntityDate(comment.createdAt))}</div>
     <div class="entity-comment-actions">
       ${isSystem ? '' : `<button class="btn btn-sm" type="button" onclick="editEntityComment('${type}','${H(id)}','${H(comment.id)}')">Редактировать</button>`}
@@ -3953,18 +3957,15 @@ export function openEntityDetail(type, id, trigger) {
   }
   mountMarketDetail(ownerType, id);
   document.getElementById('entityOrderActions')?.remove();
-  if (ownerType === 'collection' && modalRows && !isReceived(item.status)) {
-    const actions = document.createElement('div');
+  if (ownerType === 'collection' && !isReceived(item.status)) {
+    const actions = document.createElement('span');
     actions.id = 'entityOrderActions';
-    actions.className = 'entity-order-actions';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn-sm';
-    button.textContent = t(isCancelledStatus(item.status) ? 'orders.restore' : 'orders.cancel');
-    button.onclick = () => isCancelledStatus(item.status)
-      ? restoreCancelledOrder(String(item.orderNumber || 'no-order')) : cancelOrder(String(item.orderNumber || 'no-order'));
-    actions.appendChild(button);
-    modalRows.parentElement?.insertBefore(actions, modalRows);
+    const cancelled = isCancelledStatus(item.status);
+    const number = orderNumberOf(item);
+    actions.innerHTML = cancelled ? detailAction('rotate-ccw', 'orders.restore', '', { caption: 'common.restore' })
+      : detailAction('ban', 'orders.cancel', '', { tone: 'danger', caption: 'common.cancel' });
+    actions.firstElementChild.onclick = () => cancelled ? restoreCancelledOrder(number) : cancelOrder(number);
+    document.getElementById('modalDelete')?.before(actions);
   }
   let notesPanel = document.getElementById('entityNotesPanel');
   if (!notesPanel) {
@@ -4628,6 +4629,7 @@ export function closeFilters() {
 }
 
 export function closeWorkspacePopup() {
+  if (closeCatalogFilters()) return true;
   if (closeDockMore()) return true;
   if (!isMotionVisible(document.getElementById('workspaceFilters'))) return false;
   closeFilters();
@@ -4646,6 +4648,7 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
   const tab = String(tabId || 'collection').replace(/^view-/, '');
   try { localStorage.setItem('activeTab', tab); localStorage.setItem('currentTab', tab); } catch (e) {}
   const previousTab = appState.currentTab;
+  if (previousTab === 'catalog' && tab !== 'catalog') closeCatalogFilters({ restoreFocus: false });
   if (previousTab !== tab && appState.selectedOrder && [previousTab, tab].includes('cancelled')) discardOrderScreen();
   const collection = document.getElementById('view-collection');
   if (previousTab === 'collection' && tab !== previousTab && collection) interruptSharedTransition(collection);

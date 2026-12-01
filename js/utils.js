@@ -1,6 +1,10 @@
 // js/utils.js
 import { state, toEur } from './state.js';
 
+export function iconMarkup(name) {
+  return `<svg class="fct-icon" aria-hidden="true" focusable="false"><use href="#fct-icon-${name}"/></svg>`;
+}
+
 export function H(v) { 
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); 
 }

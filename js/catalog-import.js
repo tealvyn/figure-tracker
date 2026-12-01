@@ -2,6 +2,7 @@ import { catalogProductAddress, catalogStores } from './catalog-sources.js';
 import { fillImportedForm, normalizeClipboardPayload } from './clipboard-import.js';
 import { isMotionVisible } from './animations.js';
 import { t } from './i18n.js';
+import { decodeCatalogText } from './product-meta.js';
 
 const preferenceKey = 'figureTracker.catalogApiUrl';
 const defaultCatalogApiUrl = 'https://figure-tracker-catalog.figure-tracker-source-research.workers.dev';
@@ -110,6 +111,7 @@ async function fetchItem(base, address, signal, choice) {
   let item;
   try { [item] = normalizeClipboardPayload(payload); }
   catch { throw failure('shape'); }
+  for (const field of ['name', 'maker', 'brand', 'store']) item[field] = decodeCatalogText(item[field]);
   const canonical = catalogProductAddress(item.sourceUrl);
   if (!item.name || canonical?.source !== address.source || canonical?.locale !== address.locale ||
       (canonical.id !== address.id && !(address.source === 'figuya' && item.sku === address.id))) throw failure('shape');

@@ -22,14 +22,23 @@ let activeScroller;
 let previousScroll = 0;
 let scrollTravel = 0;
 let headerLevel = 0;
+let trackerSearch = false;
+
+function syncSearchVisibility() {
+  const catalog = section === 'catalog';
+  document.body.toggleAttribute('data-catalog-tracker-search', catalog && trackerSearch);
+  searchRow.inert = catalog ? !trackerSearch : headerLevel === 2;
+  searchToggle.hidden = !catalog && headerLevel !== 2;
+  if (catalog) searchToggle.setAttribute('aria-expanded', String(trackerSearch));
+  else searchToggle.removeAttribute('aria-expanded');
+}
 
 function setHeaderLevel(level) {
   if (headerLevel === level) return;
   headerLevel = level;
   if (level) document.body.dataset.workspaceHeader = level === 2 ? 'compact' : 'quiet';
   else delete document.body.dataset.workspaceHeader;
-  searchRow.inert = level === 2;
-  searchToggle.hidden = level !== 2;
+  syncSearchVisibility();
 }
 
 function syncHeaderScroller(reset = false) {
@@ -44,7 +53,7 @@ function syncHeaderScroller(reset = false) {
 }
 
 function onWorkspaceScroll(event) {
-  if (event.target !== activeScroller || !narrow.matches) return;
+  if (event.target !== activeScroller || !narrow.matches || section === 'catalog') return;
   const max = Math.max(0, activeScroller.scrollHeight - activeScroller.clientHeight);
   const top = Math.max(0, Math.min(max, activeScroller.scrollTop));
   // During collapse the scrollport grows. Clamping the previous position prevents
@@ -87,10 +96,12 @@ export function syncWorkspaceNavigation(tab, selectedOrder) {
   if (!dock) return;
   const changedSection = section !== tab;
   section = tab;
+  if (changedSection) trackerSearch = false;
   document.body.dataset.workspaceTab = tab;
   orderOpen = ['collection', 'cancelled'].includes(tab) && Boolean(selectedOrder);
   document.body.toggleAttribute('data-order-workspace', orderOpen);
   syncHeaderScroller(changedSection);
+  syncSearchVisibility();
   const moreActive = !PRIMARY_TABS.includes(tab);
   more.classList.toggle('active', moreActive);
   if (moreActive) more.setAttribute('aria-current', 'page');
@@ -109,6 +120,7 @@ export function initSpatialNavigation() {
   if (!dock) return;
   more = document.getElementById('dockMore');
   extra = document.getElementById('dockExtra');
+  const overlayRoot = document.getElementById('glassOverlayRoot');
   expand = document.getElementById('dockExpand');
   searchRow = document.getElementById('workspaceSearchRow');
   searchToggle = document.getElementById('compactSearchToggle');
@@ -123,10 +135,23 @@ export function initSpatialNavigation() {
   if (typeof ResizeObserver === 'function') new ResizeObserver(measureDock).observe(dock, { box: 'border-box' });
   document.querySelector('.spatial-workspace').addEventListener('scroll', onWorkspaceScroll, { capture: true, passive: true });
   searchToggle.addEventListener('click', () => {
+    if (section === 'catalog') {
+      trackerSearch = !trackerSearch;
+      syncSearchVisibility();
+      if (!trackerSearch) return;
+    }
     setHeaderLevel(0);
     scrollTravel = 0;
     document.getElementById('globalSearchInput').focus({ preventScroll: true });
   });
+  const closeTrackerSearchOutside = event => {
+    if (section !== 'catalog' || !trackerSearch || searchToggle.contains(event.target) ||
+        searchRow.contains(event.target) || document.getElementById('globalSearchResults')?.contains(event.target)) return;
+    trackerSearch = false;
+    syncSearchVisibility();
+  };
+  document.addEventListener('focusin', closeTrackerSearchOutside);
+  document.addEventListener('click', closeTrackerSearchOutside);
   const setting = document.getElementById('sDockPinned');
   try { pinned = localStorage.getItem(PIN_KEY) === 'true'; } catch {}
   setting.checked = pinned;
@@ -143,7 +168,7 @@ export function initSpatialNavigation() {
     setMotionVisible(extra, true, { hide: 'hidden', preset: 'menu', focus: '.nav-tab' });
   });
   document.addEventListener('click', event => {
-    if (dock.contains(event.target)) return;
+    if (dock.contains(event.target) || extra.contains(event.target)) return;
     closeDockMore();
     if (temporary) { temporary = false; updateDock(); }
   });
@@ -153,6 +178,8 @@ export function initSpatialNavigation() {
     extra.hidden = narrow.matches;
     extra.inert = false;
     extra.toggleAttribute('data-mobile-popover', narrow.matches);
+    if (narrow.matches) overlayRoot.append(extra);
+    else more.before(extra);
     extra.removeAttribute('aria-hidden');
     extra.style.display = '';
     more.setAttribute('aria-expanded', 'false');

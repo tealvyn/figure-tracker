@@ -130,7 +130,7 @@ async function browserLifecycle(browser, url, width) {
   const { context, page, errors } = await openFixture(browser, url, width);
   try {
     await card(page, 'grid', 'SINGLE').click();
-    await page.locator('.order-secondary-actions button[onclick^="receiveWholeOrder"]').click();
+    await page.locator('.order-action-bar button[onclick^="receiveWholeOrder"]').click();
     assert.equal(await card(page, 'grid', 'SINGLE').count(), 0);
     await card(page, 'grid', 'PART').click();
     await waitFlight(page);
@@ -141,7 +141,7 @@ async function browserLifecycle(browser, url, width) {
     await page.evaluate(() => switchTab('shelf', { animate: false }));
     assert.equal(await page.locator('#shelfGrid [data-shared-id="partial-a"]').count(), 1);
     await page.evaluate(() => switchTab('collection', { animate: false }));
-    await page.locator('.order-secondary-actions button[onclick^="receiveWholeOrder"]').click();
+    await page.locator('.order-action-bar button[onclick^="receiveWholeOrder"]').click();
     assert.equal(await card(page, 'grid', 'PART').count(), 0);
     await card(page, 'grid', 'CANCEL').click();
     page.once('dialog', dialog => dialog.accept());

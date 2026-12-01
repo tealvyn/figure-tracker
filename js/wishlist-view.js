@@ -1,9 +1,9 @@
 // js/wishlist-view.js
-import { state, appState, persist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, getDefaultCurrency } from './state.js';
-import { H, wrappedEur, uuid } from './utils.js';
+import { state, appState, persist, toEur, buildChangeHistoryComments, appendSystemHistoryComments, getDefaultCurrency, getDisplayCurrency } from './state.js';
+import { H, iconMarkup, wrappedEur, uuid } from './utils.js';
 import { toast } from './notifications.js';
 import { applyI18n, t } from './i18n.js';
-import { buildSearchText, formatReleaseDate, mergeTags, normalizeProductMeta, renderProductMetaBadges } from './product-meta.js';
+import { buildSearchText, formatReleaseDate, mergeTags, normalizeProductMeta } from './product-meta.js';
 import { renderMediaTag } from './media-storage.js';
 import { mediaManager } from './media-manager.js';
 import { itemMediaEntries, itemMediaFields } from './item-media.js';
@@ -11,7 +11,6 @@ import { revealCards, setMotionVisible } from './animations.js';
 import { catalogOfferHint } from './catalog-import.js';
 
 const formMotion = { panel: '.form-panel', focus: '.form-panel' };
-const PRIORITY_COLOR = { high: 'var(--red)', mid: 'var(--yellow)', low: 'var(--muted)' };
 const CURRENCY_OPTIONS = ['EUR', 'USD', 'JPY', 'UAH'];
 
 function refreshWishCurrencyOptions(selectedValue) {
@@ -24,9 +23,9 @@ function refreshWishCurrencyOptions(selectedValue) {
 
 function priorityLabel(priority) {
   const labels = {
-    high: `🔥 ${t('wishlist.definitelyWant')}`,
-    mid: `⭐ ${t('wishlist.want')}`,
-    low: `💭 ${t('wishlist.ifCheap')}`
+    high: t('wishlist.definitelyWant'),
+    mid: t('wishlist.want'),
+    low: t('wishlist.ifCheap')
   };
   return labels[priority] || labels.mid;
 }
@@ -220,18 +219,28 @@ export function renderWishlist() {
   grid.innerHTML = wishes.map(w => {
     const wish = normalizeProductMeta(w);
     const cover = renderMediaTag(itemMediaEntries(wish)[0]?.media, 'wish-img', wish.name);
-    const priceEur = toEur(wish.priceOriginal || 0, wish.currency || 'EUR');
+    const currency = wish.currency || 'EUR';
+    const priceEur = toEur(wish.priceOriginal || 0, currency);
+    const original = currency === getDisplayCurrency() ? '' : `<small>${H(wish.priceOriginal)} ${H(currency)}</small>`;
+    const seller = [wish.store, wish.manufacturer].filter(Boolean).join(' · ');
+    const tags = (wish.tags || []).slice(0, 3);
+    const extraTags = wish.tags.length - tags.length;
     return `<div class="wish-card animate-in liquid-glass-card rounded-2xl overflow-hidden p-3.5" data-motion-card="${H(wish.id)}" data-shared-type="wishlist" data-shared-id="${H(wish.id)}" data-shared-source="wishlist" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}',this)">
       <div class="wish-img" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
       <div class="wish-body">
         <div class="wish-name" title="${H(wish.name)}">${H(wish.name)}</div>
-        ${wish.store ? `<div class="wish-meta">${H(wish.store)}</div>` : ''}
-        ${wish.manufacturer ? `<div class="wish-meta">${H(wish.manufacturer)}</div>` : ''}
+        ${seller ? `<div class="wish-meta">${H(seller)}</div>` : ''}
+        ${wish.priceOriginal ? `<div class="wish-meta wish-money">${wrappedEur(priceEur)}${original}</div>` : ''}
         ${wish.releaseDate ? `<div class="wish-meta">${t('wishlist.release')}: ${H(wish.releaseDate)}</div>` : ''}
-        ${wish.priceOriginal ? `<div class="wish-meta wish-money" style="color:var(--accent);margin-top:4px;">${H(String(wish.priceOriginal))} ${H(wish.currency || '')} · ~${wrappedEur(priceEur)}</div>` : ''}
-        <div class="wish-price" style="color:${PRIORITY_COLOR[wish.priority]}">${priorityLabel(wish.priority)}</div>
-        <div class="product-badges">${renderProductMetaBadges(wish)}</div>
-        ${wish.tags?.length ? `<div class="tags">${wish.tags.map(t => `<span class="tag">${H(t)}</span>`).join('')}</div>` : ''}
+        ${tags.length ? `<div class="tags">${tags.map(tag => `<span class="tag">${H(tag)}</span>`).join('')}${extraTags ? `<span class="tag" title="${H(wish.tags.slice(3).join(', '))}">+${extraTags}</span>` : ''}</div>` : ''}
+        <div class="wish-card-footer">
+          <div class="wish-card-status">
+            <span class="wish-priority" data-priority="${H(wish.priority || 'mid')}">${iconMarkup('star')}${H(priorityLabel(wish.priority))}</span>
+            ${wish.releaseStatus !== 'unknown' ? `<span class="wish-release-status">${H(t('productMeta.release.' + wish.releaseStatus))}</span>` : ''}
+          </div>
+          <button type="button" class="wish-card-details" aria-label="${H(t('catalog.details'))} · ${H(wish.name)}" title="${H(t('catalog.details'))}"
+            onclick="event.stopPropagation();openEntityDetail('wishlist',this.closest('.wish-card').dataset.sharedId,this.closest('.wish-card'))">${iconMarkup('ellipsis')}</button>
+        </div>
       </div>
     </div>`;
   }).join('');

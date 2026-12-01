@@ -60,7 +60,7 @@ class MediaManager {
           ${button('cancelUrl', t('common.cancel'), 'data-i18n="common.cancel"')}
         </div>
       </div>
-      <div class="media-actions media-toolbar" hidden></div>
+      <div class="media-actions media-toolbar" data-material="liquid" popover="manual" hidden></div>
       <p class="media-drop-hint" data-i18n="mediaManager.drop">${H(label('drop'))}</p>
       <div class="media-toolbar media-selection" hidden>
         ${button('selectAll', label('selectAll'))}
@@ -591,18 +591,41 @@ class MediaManager {
     const toggle = entry.node.querySelector('[aria-expanded]');
     toggle.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-controls', this.menu.id);
+    if (typeof this.menu.showPopover === 'function') {
+      this.menu.showPopover();
+      const bounds = toggle.getBoundingClientRect();
+      const { offsetWidth, offsetHeight } = this.menu;
+      const inset = 8;
+      const left = Math.max(inset, Math.min(bounds.right - offsetWidth, innerWidth - offsetWidth - inset));
+      const top = bounds.bottom + inset + offsetHeight <= innerHeight - inset
+        ? bounds.bottom + inset
+        : Math.max(inset, bounds.top - offsetHeight - inset);
+      this.menu.style.left = `${left}px`;
+      this.menu.style.top = `${top}px`;
+
+      this.menuEvents = new AbortController();
+      const options = { signal: this.menuEvents.signal, passive: true };
+      document.addEventListener('pointerdown', event => {
+        if (!this.menu.contains(event.target) && !entry.node.contains(event.target)) this.closeMenu();
+      }, options);
+      this.root.closest('.form-panel')?.addEventListener('scroll', () => this.closeMenu(), options);
+      window.addEventListener('resize', () => this.closeMenu(), options);
+    }
     if (focus) {
       const preferred = action && this.menu.querySelector(`[data-media-action="${action}"]:not(:disabled)`);
-      (preferred || this.menu.querySelector('button:not(:disabled)'))?.focus();
+      (preferred || this.menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
     }
   }
 
   closeMenu(focus = false) {
     const toggle = this.menuEntry?.node?.querySelector('[aria-expanded]');
     toggle?.setAttribute('aria-expanded', 'false');
+    this.menuEvents?.abort();
+    this.menuEvents = null;
+    if (typeof this.menu.hidePopover === 'function' && this.menu.matches(':popover-open')) this.menu.hidePopover();
     this.menu.hidden = true;
     this.menuEntry = null;
-    if (focus) toggle?.focus();
+    if (focus) toggle?.focus({ preventScroll: true });
   }
 
   async copyUrl(entry) {

@@ -527,7 +527,7 @@ async function sharedTransitionChecks({ check, page, browser, url }) {
       // Chromium emulation can omit the compatibility click on a later tap.
       const mobileCard = phone.locator('[data-shared-source="wishlist"]');
       await mobileCard.locator('.wish-name').scrollIntoViewIfNeeded();
-      const probe = await observeDetailSource(mobileCard);
+      const probe = await observeDetailSource(mobileCard, { atClick: true });
       await mobileCard.locator('.wish-name').click();
       await phone.locator('.shared-stage-detail').waitFor({state:'attached'});
       await phone.keyboard.press('Escape');

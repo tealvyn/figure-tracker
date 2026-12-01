@@ -83,6 +83,9 @@ export function bindStaticControls() {
   };
 
   document.getElementById('mainTabs')?.addEventListener('click', handleTabClick);
+  document.getElementById('dockExtra')?.addEventListener('click', event => {
+    if (event.currentTarget.hasAttribute('data-mobile-popover')) handleTabClick(event);
+  });
   document.getElementById('catalogDesktopOpen')?.addEventListener('click', () => UI.switchTab('catalog'));
   document.getElementById('marketCenterOpen')?.addEventListener('click', () => UI.switchTab('market'));
   document.getElementById('spendingPlanYear')?.addEventListener('change', UI.renderAnalytics);

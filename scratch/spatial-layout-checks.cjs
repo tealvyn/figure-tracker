@@ -138,7 +138,7 @@ async function inspectNested() {
     if (innerWidth <= 680) {
       const bounds = element => element.getBoundingClientRect();
       const cost = panel.querySelector('.order-cost');
-      const add = panel.querySelector('.order-primary-add');
+      const add = panel.querySelector('[data-order-add]');
       if (bounds(cost).bottom > bounds(figure).top ||
         bounds(figure.querySelector('img')).right > bounds(figure.querySelector('.figure-body')).left ||
         bounds(add).bottom > innerHeight || bounds(add).height < 44 ||

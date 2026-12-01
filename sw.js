@@ -1,10 +1,11 @@
-const CACHE_VERSION = 'figure-tracker-v52-search-sources';
-const RELEASE_QUERY = '?v=search-sources-52';
+const CACHE_VERSION = 'figure-tracker-v55-adaptive-glass';
+const RELEASE_QUERY = '?v=adaptive-glass-55';
 // Match the versioned imports in index.html.
 const RELEASE_MODULES = [
   './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/events.js',
   './js/glass-optics.js', './js/i18n.js', './js/main.js', './js/market-observations.js',
-  './js/market-tracking.js', './js/ui.js', './js/wishlist-view.js'
+  './js/market-tracking.js', './js/ui.js', './js/wishlist-view.js', './js/state.js',
+  './js/product-meta.js', './js/spatial-navigation.js', './js/utils.js', './js/media-manager.js'
 ];
 const releasePaths = new Set(RELEASE_MODULES.map(path => new URL(path, self.location.href).pathname));
 const EVENT_ARTWORK = Object.entries({

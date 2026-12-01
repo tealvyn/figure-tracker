@@ -15,14 +15,14 @@
   <meta name="apple-mobile-web-app-title" content="Figure Tracker">
   <link rel="manifest" href="manifest.json?v=20260630">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=20260630">
-  <link rel="stylesheet" href="styles.css?v=market-watch">
+  <link rel="stylesheet" href="styles.css?v=adaptive-glass-55">
   <link rel="stylesheet" href="animations.css?v=spatial-2">
   <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
   <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
   <link rel="stylesheet" href="gestures.css?v=spatial-2">
-  <link rel="stylesheet" href="spatial.css?v=mobile-layout">
-  <link rel="stylesheet" href="media-manager.css">
-  <link rel="stylesheet" href="event-themes.css?v=event-artwork">
+  <link rel="stylesheet" href="spatial.css?v=adaptive-glass-55">
+  <link rel="stylesheet" href="media-manager.css?v=adaptive-glass-55">
+  <link rel="stylesheet" href="event-themes.css?v=adaptive-glass-55">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -54,6 +54,29 @@
 </head>
 
 <body class="m-0 p-0 overflow-hidden w-screen h-screen select-none text-slate-800 antialiased font-sans bg-transparent">
+  <svg width="0" height="0" class="fct-icon-definitions" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="fct-icon-x" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="fct-icon-pencil" viewBox="0 0 24 24"><path d="m14.622 4.085 5.293 5.293M16 3a2.828 2.828 0 0 1 4 4L8 19l-5 2 2-5Z"/></symbol>
+    <symbol id="fct-icon-package-check" viewBox="0 0 24 24"><path d="M21 11V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14M12 22v-9M3.3 7 12 12l8.7-5M7.5 4.3l9 5.2m0 7.5 2 2 4-4"/></symbol>
+    <symbol id="fct-icon-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16m-4 6 4 4-4 4m4-4H4"/></symbol>
+    <symbol id="fct-icon-trash-2" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-6 4v7m4-7v7"/></symbol>
+    <symbol id="fct-icon-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4a2 2 0 0 1 0-4h6M2 7v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="fct-icon-truck" viewBox="0 0 24 24"><path d="M10 17h4V5H2v12h2m10-9h4l4 4v5h-2m-6 0h0"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></symbol>
+    <symbol id="fct-icon-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="fct-icon-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 22 12a11 11 0 0 1-2.6 3.5M6.6 6.6A11 11 0 0 0 2 12a10.75 10.75 0 0 0 14.5 5.5"/></symbol>
+    <symbol id="fct-icon-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="fct-icon-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="fct-icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 3v9h9"/></symbol>
+    <symbol id="fct-icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="fct-icon-sliders-horizontal" viewBox="0 0 24 24"><path d="M21 4h-7m-4 0H3m18 8h-9m-4 0H3m18 8h-5m-4 0H3m11-18v4m-6 4v4m8 4v4"/></symbol>
+    <symbol id="fct-icon-layout-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="fct-icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="fct-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></symbol>
+    <symbol id="fct-icon-heart-plus" viewBox="0 0 24 24"><path d="M13.5 20.5 12 22l-8.5-8.5a5 5 0 0 1 7-7L12 8l1.5-1.5A5 5 0 0 1 22 10m-3 4v6m-3-3h6"/></symbol>
+    <symbol id="fct-icon-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="fct-icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-2.9-5.6 2.9 1-6.2-4.5-4.4 6.3-.9Z"/></symbol>
+    <symbol id="fct-icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
   <div class="app-background" aria-hidden="true">
     <div id="bg-cover" class="background-frame"></div>
     <div id="bg-layer" class="background-frame"></div>
@@ -96,7 +119,7 @@
         </div>
         </div></div>
         <div class="workspace-tools">
-          <button type="button" id="compactSearchToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-controls="workspaceSearchRow" aria-label="Поиск" data-i18n-aria-label="globalSearch.open" hidden><i data-lucide="search" aria-hidden="true"></i></button>
+          <button type="button" id="compactSearchToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-controls="workspaceSearchRow" aria-label="Поиск" data-i18n-aria-label="globalSearch.open" data-i18n-title="globalSearch.open" hidden><i data-lucide="search" aria-hidden="true"></i></button>
           <button type="button" id="filterToggle" class="spatial-icon" data-material="liquid" data-glass-lens="compact" aria-label="Фильтры" data-i18n-aria-label="spatial.filters" data-i18n-title="spatial.filters" aria-controls="workspaceFilters" aria-expanded="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
           <div class="workspace-more">
             <details id="headerDataMenu">
@@ -252,15 +275,26 @@
         </div>
       </section>
 
-      <!-- Вкладка 7: Настройки -->
       <section id="view-catalog" class="view-pane flex-1 min-h-0 w-full" style="display:none;" aria-labelledby="catalogTitle">
-        <div class="catalog-pane">
-          <form id="catalogSearchForm" class="liquid-glass catalog-search-panel">
-            <h2 id="catalogTitle" data-i18n="catalog.searchTab">Поиск фигурок</h2>
+        <div class="catalog-toolbar" data-no-swipe>
+          <div class="catalog-toolbar-heading">
+            <h1 id="catalogTitle" class="view-heading" data-i18n="catalog.searchTab">Поиск фигурок</h1>
+            <button type="button" class="catalog-icon-button" id="catalogFiltersToggle" aria-expanded="false" aria-controls="catalogFiltersPanel" data-i18n-title="catalog.filters" data-i18n-aria-label="catalog.filters">
+              <svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-sliders-horizontal"/></svg><span id="catalogFilterCount" class="catalog-filter-count" aria-hidden="true" hidden></span>
+            </button>
+          </div>
+          <form id="catalogSearchForm" class="catalog-search-tools">
             <div class="catalog-query">
               <label for="catalogQuery" class="catalog-sr-only" data-i18n="catalog.query">Название фигурки</label>
+              <button type="submit" class="catalog-icon-button" data-i18n-title="catalog.searchAction" data-i18n-aria-label="catalog.searchAction"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-search"/></svg></button>
               <input id="catalogQuery" type="search" maxlength="100" required enterkeyhint="search" data-i18n-placeholder="catalog.query" placeholder="Название фигурки" />
-              <button type="submit" class="btn catalog-action" data-i18n="catalog.searchAction">Найти</button>
+              <button type="button" class="catalog-icon-button" id="catalogQueryClear" data-i18n-title="catalog.clearQuery" data-i18n-aria-label="catalog.clearQuery" hidden><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-x"/></svg></button>
+            </div>
+          </form>
+          <dialog id="catalogFiltersPanel" class="catalog-filter-panel" aria-labelledby="catalogFiltersTitle">
+            <div class="catalog-filter-heading">
+              <h2 id="catalogFiltersTitle" data-i18n="catalog.filterPanel">Фильтры поиска</h2>
+              <button type="button" class="catalog-icon-button" id="catalogFiltersClose" data-i18n-title="common.close" data-i18n-aria-label="common.close"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-x"/></svg></button>
             </div>
             <div id="catalogFilters" class="catalog-filters">
               <label><span data-i18n="catalog.store">Магазин</span>
@@ -281,9 +315,25 @@
               <label><span data-i18n="catalog.priceMin">Цена от, EUR</span><input id="catalogFilterMin" type="number" min="0" step="0.01" inputmode="decimal" /></label>
               <label><span data-i18n="catalog.priceMax">Цена до, EUR</span><input id="catalogFilterMax" type="number" min="0" step="0.01" inputmode="decimal" /></label>
             </div>
-          </form>
-          <p id="catalogSearchStatus" role="status" aria-live="polite" hidden></p>
-          <div id="catalogResults" class="catalog-results"></div>
+          </dialog>
+        </div>
+        <div class="catalog-pane" id="catalogPane" data-workspace-scroll>
+          <div class="catalog-context">
+            <button type="button" class="catalog-quick-filter" id="catalogQuickStore" aria-haspopup="dialog" aria-controls="catalogFiltersPanel">
+              <span>Все магазины</span><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-chevron-down"/></svg>
+            </button>
+            <button type="button" class="catalog-quick-filter" id="catalogQuickPrice" aria-haspopup="dialog" aria-controls="catalogFiltersPanel">
+              <span>Цена до</span><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-chevron-down"/></svg>
+            </button>
+            <button type="button" class="catalog-quick-filter" id="catalogQuickStock" aria-pressed="false" data-i18n="catalog.stock.in_stock">В наличии</button>
+            <div id="catalogFilterChips" class="catalog-filter-chips"></div>
+          </div>
+          <div class="catalog-results-heading">
+            <h2><span data-i18n="catalog.results">Результаты поиска</span> <span id="catalogResultCount" aria-live="polite" hidden></span></h2>
+            <button type="button" class="catalog-icon-button" id="catalogViewToggle" aria-controls="catalogResults" aria-pressed="false"></button>
+          </div>
+          <div id="catalogSearchStatus" class="catalog-search-status" role="status" aria-live="polite"></div>
+          <div id="catalogResults" class="catalog-results" data-view="grid"></div>
           <button type="button" id="catalogSearchNext" class="btn catalog-action" data-i18n="catalog.next" hidden>Ещё в Good Smile Europe</button>
         </div>
       </section>
@@ -428,6 +478,7 @@
        ========================================================================== -->
 
   <!-- Лайтбокс картинок -->
+  <div id="glassOverlayRoot"></div>
   <section id="workspaceFilters" data-material="liquid" aria-labelledby="workspaceFiltersTitle" hidden>
     <header class="filter-heading">
       <h2 id="workspaceFiltersTitle" data-i18n="spatial.filters">Фильтры</h2>
@@ -561,13 +612,12 @@
         </div>
       </div>
 
-      <!-- 2. Плавающая стеклянная панель кнопок сбоку -->
-      <aside class="modal-side-actions flex flex-col gap-2.5 flex-shrink-0 pt-2" data-glass-lens="rail">
-        <button id="modalClose" class="btn icon-action-btn" title="Закрыть" data-i18n-title="common.close" onclick="closeModal()">✕</button>
-        <button id="modalEdit" class="btn icon-action-btn" title="Редактировать" data-i18n-title="common.edit" onclick="editCurrentModalItem()">✎</button>
-        <button id="modalReceive" class="btn icon-action-btn btn-success" title="Получено" data-i18n-title="status.received" onclick="markItemReceived()">✓</button>
-        <button id="modalMove" class="btn icon-action-btn" title="В другой заказ" data-i18n-title="item.moveOrder" onclick="moveItemPrompt()">⇄</button>
-        <button id="modalDelete" class="btn icon-action-btn btn-danger" title="Удалить" data-i18n-title="common.delete" onclick="deleteCurrentModalItem()">🗑</button>
+      <aside class="modal-side-actions detail-action-capsule" data-material="liquid" data-glass-lens="rail" role="group" data-i18n-aria-label="detail.figureActions">
+        <button type="button" id="modalClose" class="detail-action" data-i18n-title="common.close" onclick="closeModal()"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-x"/></svg><span data-i18n="common.close">Закрыть</span></button>
+        <button type="button" id="modalEdit" class="detail-action" data-i18n-title="common.edit" onclick="editCurrentModalItem()"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-pencil"/></svg><span data-i18n="detail.editShort">Изменить</span></button>
+        <button type="button" id="modalReceive" class="detail-action" data-tone="positive" data-i18n-title="status.received" onclick="markItemReceived()"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-package-check"/></svg><span data-i18n="status.received">Получено</span></button>
+        <button type="button" id="modalMove" class="detail-action" data-i18n-title="item.moveOrder" data-i18n-aria-label="item.moveOrder" onclick="moveItemPrompt()"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-arrow-left-right"/></svg><span data-i18n="detail.moveShort">Перенести</span></button>
+        <button type="button" id="modalDelete" class="detail-action" data-tone="danger" data-i18n-title="common.delete" onclick="deleteCurrentModalItem()"><svg class="fct-icon" aria-hidden="true"><use href="#fct-icon-trash-2"/></svg><span data-i18n="common.delete">Удалить</span></button>
       </aside>
     </div>
   </div>
@@ -628,21 +678,26 @@
   <script type="importmap">
     {
       "imports": {
-        "./js/catalog-history.js": "./js/catalog-history.js?v=search-sources-52",
-        "./js/catalog-import.js": "./js/catalog-import.js?v=search-sources-52",
-        "./js/catalog-search.js": "./js/catalog-search.js?v=search-sources-52",
-        "./js/events.js": "./js/events.js?v=search-sources-52",
-        "./js/glass-optics.js": "./js/glass-optics.js?v=search-sources-52",
-        "./js/i18n.js": "./js/i18n.js?v=search-sources-52",
-        "./js/main.js": "./js/main.js?v=search-sources-52",
-        "./js/market-observations.js": "./js/market-observations.js?v=search-sources-52",
-        "./js/market-tracking.js": "./js/market-tracking.js?v=search-sources-52",
-        "./js/ui.js": "./js/ui.js?v=search-sources-52",
-        "./js/wishlist-view.js": "./js/wishlist-view.js?v=search-sources-52"
+        "./js/catalog-history.js": "./js/catalog-history.js?v=adaptive-glass-55",
+        "./js/catalog-import.js": "./js/catalog-import.js?v=adaptive-glass-55",
+        "./js/catalog-search.js": "./js/catalog-search.js?v=adaptive-glass-55",
+        "./js/events.js": "./js/events.js?v=adaptive-glass-55",
+        "./js/glass-optics.js": "./js/glass-optics.js?v=adaptive-glass-55",
+        "./js/i18n.js": "./js/i18n.js?v=adaptive-glass-55",
+        "./js/main.js": "./js/main.js?v=adaptive-glass-55",
+        "./js/market-observations.js": "./js/market-observations.js?v=adaptive-glass-55",
+        "./js/market-tracking.js": "./js/market-tracking.js?v=adaptive-glass-55",
+        "./js/ui.js": "./js/ui.js?v=adaptive-glass-55",
+        "./js/wishlist-view.js": "./js/wishlist-view.js?v=adaptive-glass-55",
+        "./js/state.js": "./js/state.js?v=adaptive-glass-55",
+        "./js/product-meta.js": "./js/product-meta.js?v=adaptive-glass-55",
+        "./js/spatial-navigation.js": "./js/spatial-navigation.js?v=adaptive-glass-55",
+        "./js/utils.js": "./js/utils.js?v=adaptive-glass-55",
+        "./js/media-manager.js": "./js/media-manager.js?v=adaptive-glass-55"
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=search-sources-52"></script>
+  <script type="module" src="js/main.js?v=adaptive-glass-55"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- ДИНАМИЧЕСКИЙ ФОН И ИНИЦИАЛИЗАЦИЯ ИКОНОК -->

@@ -28,12 +28,25 @@
 .media-manager .btn:disabled { opacity: .55; cursor: default; }
 .media-drop-hint, .media-status { margin: 0; color: var(--muted); }
 .media-status:empty, .media-file-status:empty, .media-grid:empty { display: none; }
-.media-url-editor, .media-actions, .media-undo {
+.media-url-editor, .media-undo {
   padding: 8px;
   border: 1px solid var(--liquid-edge);
   border-radius: 10px;
   background: var(--liquid-fill);
 }
+.media-actions { padding: 6px; border-radius: 16px; }
+.media-actions:popover-open {
+  position: fixed;
+  inset: auto;
+  display: grid;
+  width: min(230px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 2px;
+}
+.media-actions:popover-open .btn { min-height: 36px; text-align: start; }
 .media-url-editor { display: grid; gap: 6px; }
 .media-url-editor :is(textarea, select) {
   color: inherit;

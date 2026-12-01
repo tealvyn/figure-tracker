@@ -17,9 +17,8 @@ body[data-theme="dark"][data-event-theme] {
 body[data-event-theme] .app-background::after {
   background:
     radial-gradient(ellipse at var(--event-glow-position),
-      color-mix(in srgb, var(--event-glow) var(--event-strength), transparent), transparent 62%),
-    linear-gradient(var(--event-glow-angle), rgb(var(--ambient) / .94), rgb(var(--ambient) / .71) 47%,
-      color-mix(in srgb, rgb(var(--ambient-iris) / .83) 76%, var(--event-gradient)));
+      color-mix(in srgb, var(--event-glow) calc(var(--event-strength) * .34), transparent), transparent 62%),
+    linear-gradient(var(--event-glow-angle), var(--page-photo-veil), color-mix(in srgb, var(--page-photo-veil) 90%, transparent));
 }
 body[data-event-theme] #liquidNavIndicator {
   background: linear-gradient(140deg, color-mix(in srgb, var(--event-indicator) 43%, transparent),
@@ -27,8 +26,7 @@ body[data-event-theme] #liquidNavIndicator {
   border-color: color-mix(in srgb, var(--event-indicator) 67%, transparent);
   box-shadow: inset 0 1px 0 var(--liquid-edge), 0 2px 8px var(--liquid-edge);
 }
-body[data-event-theme] .glass-optics-layer,
-body[data-event-theme] #liquidNavIndicator .glass-optics-layer { --optics-rim: var(--liquid-edge); }
+body[data-event-theme] :is(#liquidNavIndicator, .archive-indicator) .glass-optics-layer { --optics-rim: var(--liquid-edge); }
 body[data-event-theme] .btn.btn-primary {
   background: var(--action-surface) !important;
   color: var(--action-text) !important;

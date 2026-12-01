@@ -21,11 +21,17 @@ const extra = {
   'js/ui.js': '({ visibleGallery:visibleGallerySliders.size,renderQueue:renderQueue.size,previewScans:window.__perfPreviewScans || 0 })'
 };
 
-async function startServer() {
+async function startServer(fixtures = new Map()) {
   let media;
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     try {
+      if (fixtures.has(pathname)) {
+        const { type, file, body } = fixtures.get(pathname);
+        const data = file ? await fs.readFile(file) : body;
+        res.writeHead(200, { 'Content-Type': type });
+        return res.end(data);
+      }
       if (pathname === '/__perf.webm') {
         if (req.method === 'POST') {
           const pieces = [];
@@ -48,7 +54,7 @@ async function startServer() {
         'export function ensurePreviewVideoControls(root = document) { window.__perfPreviewScans = (window.__perfPreviewScans || 0) + 1;');
       const info = extra[relative];
       if (info) body += `\n(window.__perfInternals ||= {})[${JSON.stringify(relative)}] = () => ${info};\n`;
-      const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.ico': 'image/x-icon' };
+      const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
       res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
       res.end(body);
     } catch {
@@ -76,6 +82,8 @@ async function chromium(url) {
     version: browser.version(),
     evaluate: expression => page.evaluate(expression),
     resize: (width, height) => page.setViewportSize({ width, height }),
+    screenshot: () => page.screenshot(),
+    click: selector => page.locator(selector).click(),
     async memory(collect) {
       if (collect) await cdp.send('HeapProfiler.collectGarbage');
       const heap = await cdp.send('Runtime.getHeapUsage');
@@ -196,6 +204,10 @@ async function floorp(url) {
   }
   return {
     version: session.capabilities.browserVersion, evaluate, memory,
+    async screenshot() {
+      const { data } = await send('browsingContext.captureScreenshot', { context, origin: 'viewport' });
+      return Buffer.from(data, 'base64');
+    },
     resize(width, height) {
       return send('browsingContext.setViewport', { context, viewport: { width, height }, devicePixelRatio: 1 });
     },

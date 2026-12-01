@@ -46,6 +46,26 @@ function clean(value) {
   return value == null ? '' : String(value).trim();
 }
 
+const basicEntities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+let entityDecoder;
+
+export function decodeCatalogText(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/&(?:#[0-9]{1,8}|#x[0-9a-f]{1,8}|[a-z][a-z0-9]{1,31});/gi, entity => {
+    if (typeof document !== 'undefined') {
+      entityDecoder ||= document.createElement('textarea');
+      entityDecoder.innerHTML = entity;
+      return entityDecoder.value;
+    }
+    if (entity.startsWith('&#')) {
+      const code = /^&#x/i.test(entity) ? parseInt(entity.slice(3), 16) : parseInt(entity.slice(2), 10);
+      return code < 1 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? '\ufffd' : String.fromCodePoint(code);
+    }
+    const name = entity.slice(1, -1);
+    return Object.hasOwn(basicEntities, name) ? basicEntities[name] : entity;
+  }).trim();
+}
+
 export function normalizeTag(tag) {
   return String(tag || '').trim().replace(/\s+/g, ' ');
 }
@@ -143,6 +163,9 @@ export function buildSearchText(item = {}) {
     item.source,
     item.sourceUrl,
     item.shopUrl,
+    item.sourceProductId,
+    item.marketTracking?.hint?.variantId,
+    item.marketTracking?.hint?.offerId,
     item.notes,
     item.status,
     item.paymentStatus,

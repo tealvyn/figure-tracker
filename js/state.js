@@ -1,4 +1,7 @@
 // js/state.js
+import { t } from './i18n.js';
+import { parseReleaseDateParts } from './product-meta.js';
+
 export const KEY = 'fctV2';
 
 const DEFAULT_RATES = { EUR: 1, USD: 0.92, JPY: 0.0062, UAH: 0.022, GBP: 1.17, CNY: 0.13 };
@@ -350,20 +353,51 @@ function historyId() {
 }
 
 function emptyEquivalent(value, field) {
-  if (value == null) return '';
+  if (value == null || !['string', 'number'].includes(typeof value) ||
+      typeof value === 'number' && !Number.isFinite(value)) return '';
+  const text = String(value).trim();
+  if (/^(?:undefined|null|nan|[+-]?infinity|—)$/i.test(text)) return '';
   if (['priceOriginal', 'shippingEur', 'deposit'].includes(field)) {
-    const number = Number(value) || 0;
-    return number === 0 ? '' : String(number);
+    const number = Number(value);
+    return Number.isFinite(number) && number !== 0 ? String(number) : '';
   }
-  return String(value).trim();
+  return text;
 }
 
 function historyDisplay(value, field) {
   const normalized = emptyEquivalent(value, field);
-  if (!normalized) return '—';
+  if (!normalized) return t('history.unspecified');
   if (field === 'deposit') return `${normalized} €`;
   if (field === 'shippingEur') return `${normalized} €`;
   return normalized;
+}
+
+const historyFields = {
+  status: 'Статус изменён', priceOriginal: 'Цена изменена', currency: 'Валюта изменена',
+  shippingEur: 'Доставка изменена', deposit: 'Предоплата изменена', releaseDate: 'Дата релиза изменена',
+  tracking: 'Трек номер изменён', store: 'Магазин изменён', orderNumber: 'Номер заказа изменён',
+  orderName: 'Посылка изменена', shopUrl: 'Страница товара изменена'
+};
+
+function releaseMonth(value) {
+  if (!/^(?:\p{L}+\s+\d{4}|\d{4}[-/]\d{1,2})$/u.test(value)) return '';
+  const { month, year } = parseReleaseDateParts(value);
+  return month && year ? `${month} ${year}` : '';
+}
+
+export function displaySystemHistory(text = '') {
+  const match = String(text).match(/^([^:\n]+): (.*?) → (.*)$/);
+  if (!match) return text;
+  const [, label, before, after] = match;
+  let field = Object.keys(historyFields).find(key => historyFields[key] === label);
+  if (!field) return text;
+  const left = emptyEquivalent(before);
+  const right = emptyEquivalent(after);
+  const date = left || right;
+  if (field === 'orderName' && (!left || !right) && releaseMonth(date)) {
+    field = 'releaseDate';
+  }
+  return `${t('history.' + field)}: ${left || t('history.unspecified')} → ${right || t('history.unspecified')}`;
 }
 
 function isFullyPaidStatus(value) {
@@ -401,51 +435,24 @@ export function buildChangeHistoryComments(previous = null, next = {}) {
   if (!previous) return [];
   const createdAt = Date.now();
   const comments = [];
-  const fields = [
-    ['status', 'Статус изменён'],
-    ['priceOriginal', 'Цена изменена'],
-    ['currency', 'Валюта изменена'],
-    ['shippingEur', 'Доставка изменена'],
-    ['deposit', 'Предоплата изменена'],
-    ['releaseDate', 'Дата релиза изменена'],
-    ['tracking', 'Трек номер изменён'],
-    ['store', 'Магазин изменён'],
-    ['orderNumber', 'Номер заказа изменён'],
-    ['orderName', 'Посылка изменена'],
-    ['shopUrl', 'Страница товара изменена']
-  ];
-
-  for (const [field, label] of fields) {
+  for (const field of Object.keys(historyFields)) {
+    if (!Object.hasOwn(next, field)) continue;
     const before = emptyEquivalent(previous[field], field);
     const after = emptyEquivalent(next[field], field);
     if (before === after) continue;
+    if (field === 'releaseDate' && releaseMonth(before) && releaseMonth(before) === releaseMonth(after)) continue;
 
     if (field === 'status' && isFullyPaidStatus(after)) {
-      comments.push(systemHistoryComment('Заказ отмечен как полностью оплаченный', createdAt));
+      comments.push(systemHistoryComment(t('history.paid'), createdAt));
       continue;
     }
 
-    if (field === 'deposit') {
-      comments.push(systemHistoryComment(`Предоплата изменена: ${historyDisplay(previous[field], field)} → ${historyDisplay(next[field], field)}`, createdAt));
+    if (field === 'tracking' && !before) {
+      comments.push(systemHistoryComment(t('history.trackingAdded', { value: after }), createdAt));
       continue;
     }
 
-    if (field === 'tracking') {
-      comments.push(systemHistoryComment(
-        before
-          ? `Трек номер изменён: ${historyDisplay(previous[field], field)} → ${historyDisplay(next[field], field)}`
-          : `Добавлен трек номер: ${historyDisplay(next[field], field)}`,
-        createdAt
-      ));
-      continue;
-    }
-
-    if (field === 'releaseDate') {
-      comments.push(systemHistoryComment(`Дата релиза изменена: ${historyDisplay(previous[field], field)} → ${historyDisplay(next[field], field)}`, createdAt));
-      continue;
-    }
-
-    comments.push(systemHistoryComment(`${label}: ${historyDisplay(previous[field], field)} → ${historyDisplay(next[field], field)}`, createdAt));
+    comments.push(systemHistoryComment(`${t('history.' + field)}: ${historyDisplay(previous[field], field)} → ${historyDisplay(next[field], field)}`, createdAt));
   }
 
   return comments;
