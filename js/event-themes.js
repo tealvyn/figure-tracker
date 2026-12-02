@@ -268,7 +268,7 @@ export function initEventThemes() {
   panel = document.getElementById('eventThemeSettings');
   if (!panel) return;
   panel.innerHTML = `
-    <details class="event-theme-panel">
+    <details class="event-theme-panel glass-section">
       <summary class="form-label" data-i18n="eventThemes.title"></summary>
       <p class="event-theme-status" role="status"></p>
       <div class="event-theme-toggles">
@@ -286,7 +286,7 @@ export function initEventThemes() {
       </div>
       <label class="event-theme-choice"><span data-i18n="eventThemes.theme"></span><select id="eventThemeChoice"></select></label>
       <div class="event-theme-actions">
-        <button class="btn" type="button" data-event-action="preview" aria-pressed="false"></button>
+        <button class="btn glass-pill" type="button" data-event-action="preview" aria-pressed="false"></button>
         <button class="btn" type="button" data-event-action="apply" data-i18n="eventThemes.apply"></button>
         <button class="btn" type="button" data-event-action="automatic" data-i18n="eventThemes.followSchedule"></button>
         <button class="btn" type="button" data-event-action="standard" data-i18n="eventThemes.standard"></button>

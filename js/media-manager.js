@@ -39,16 +39,16 @@ class MediaManager {
     this.removed = [];
     const inputId = `${root.id}Urls`;
     root.innerHTML = `
-      <div class="media-toolbar">
+      <div class="media-toolbar glass-toolbar">
         <strong data-i18n="mediaManager.title">${H(label('title'))}</strong>
         ${button('files', label('files'), 'data-i18n="mediaManager.files"')}
         ${button('urls', label('urls'), 'data-i18n="mediaManager.urls" aria-expanded="false"')}
         <input type="file" accept="${accept}" multiple hidden>
       </div>
-      <div class="media-url-editor" hidden>
+      <div class="media-url-editor glass-section" hidden>
         <label for="${inputId}" data-i18n="mediaManager.urlLabel">${H(label('urlLabel'))}</label>
         <textarea id="${inputId}" rows="2" spellcheck="false" autocapitalize="off" placeholder="https://…"></textarea>
-        <div class="media-toolbar">
+        <div class="media-toolbar glass-actionbar">
           <label class="media-url-kind"><span data-i18n="mediaManager.kind">${H(label('kind'))}</span>
             <select aria-label="${H(label('kind'))}" data-i18n-aria-label="mediaManager.kind">
               <option value="" data-i18n="mediaManager.auto">${H(label('auto'))}</option>
@@ -60,14 +60,14 @@ class MediaManager {
           ${button('cancelUrl', t('common.cancel'), 'data-i18n="common.cancel"')}
         </div>
       </div>
-      <div class="media-actions media-toolbar" data-material="liquid" popover="manual" hidden></div>
+      <div class="media-actions media-toolbar glass-menu" data-material="liquid" popover="manual" hidden></div>
       <p class="media-drop-hint" data-i18n="mediaManager.drop">${H(label('drop'))}</p>
-      <div class="media-toolbar media-selection" hidden>
+      <div class="media-toolbar media-selection glass-actionbar" hidden>
         ${button('selectAll', label('selectAll'))}
         ${button('deleteSelected', label('deleteSelected'))}
       </div>
       <p class="media-status" role="status"></p>
-      <div class="media-undo media-toolbar" hidden><span></span>${button('undo', label('undo'), 'data-i18n="mediaManager.undo"')}</div>
+      <div class="media-undo media-toolbar glass-actionbar" hidden><span></span>${button('undo', label('undo'), 'data-i18n="mediaManager.undo"')}</div>
       <div class="media-grid" aria-label="${H(label('title'))}" data-i18n-aria-label="mediaManager.title"></div>`;
     this.fileInput = root.querySelector('input[type="file"]');
     this.editor = root.querySelector('.media-url-editor');
@@ -172,7 +172,7 @@ class MediaManager {
 
   add(entry, index = this.entries.length) {
     const tile = document.createElement('div');
-    tile.className = 'media-tile';
+    tile.className = 'media-tile glass-section';
     tile.mediaEntry = entry;
     tile.innerHTML = `
       <div class="media-tile-image">

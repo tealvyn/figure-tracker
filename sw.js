@@ -1,8 +1,9 @@
-const CACHE_VERSION = 'figure-tracker-v55-adaptive-glass';
-const RELEASE_QUERY = '?v=adaptive-glass-55';
+const CACHE_VERSION = 'figure-tracker-v56-mobile-glass-system';
+const RELEASE_QUERY = '?v=mobile-glass-56';
 // Match the versioned imports in index.html.
 const RELEASE_MODULES = [
-  './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/events.js',
+  './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/collection-view.js',
+  './js/command-palette.js', './js/events.js', './js/event-themes.js', './js/notifications.js',
   './js/glass-optics.js', './js/i18n.js', './js/main.js', './js/market-observations.js',
   './js/market-tracking.js', './js/ui.js', './js/wishlist-view.js', './js/state.js',
   './js/product-meta.js', './js/spatial-navigation.js', './js/utils.js', './js/media-manager.js'
@@ -28,6 +29,7 @@ const APP_SHELL = [
   './styles.css',
   './animations.css',
   './glass-optics.css',
+  './glass-system.css',
   './shared-transitions.css',
   './gestures.css',
   './spatial.css',

@@ -4,7 +4,6 @@ body[data-event-theme] {
   --action-text: #fff;
   --metric-accent: var(--event-accent-light);
   --liquid-edge: color-mix(in srgb, var(--event-edge) 49%, white);
-  --glass-border: color-mix(in srgb, var(--event-edge) 44%, white);
 }
 body[data-theme="dark"][data-event-theme] {
   --accent: var(--event-accent-dark);
@@ -12,7 +11,10 @@ body[data-theme="dark"][data-event-theme] {
   --action-text: #141925;
   --metric-accent: var(--event-accent-dark);
   --liquid-edge: color-mix(in srgb, var(--event-edge) 40%, transparent);
-  --glass-border: color-mix(in srgb, var(--event-edge) 35%, transparent);
+}
+@media (min-width: 1025px) {
+  body[data-event-theme] { --glass-border: color-mix(in srgb, var(--event-edge) 44%, white); }
+  body[data-theme="dark"][data-event-theme] { --glass-border: color-mix(in srgb, var(--event-edge) 35%, transparent); }
 }
 body[data-event-theme] .app-background::after {
   background:

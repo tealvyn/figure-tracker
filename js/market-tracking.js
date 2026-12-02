@@ -166,7 +166,7 @@ function renderOffer(track) {
   ];
   const history = [...track.priceHistory, ...track.releaseHistory, ...track.availabilityHistory]
     .sort((a, b) => b.observedAt.localeCompare(a.observedAt));
-  return `<article class="market-offer">
+  return `<article class="market-offer glass-section">
     <h4><a href="${H(track.url)}" target="_blank" rel="noopener noreferrer">${H(labelStore(track.source))}</a>${track.label ? ' · ' + H(track.label) : ''}</h4>
     <p class="market-meta">${H(t('market.checked', { date: timeLabel(track.checkedAt) }))}</p>
     <dl class="market-facts">${data.map(([field, value, current]) => `<div><dt>${H(fieldLabel(field))}</dt><dd>${H(value)}
@@ -298,7 +298,7 @@ export function renderMarketCenter({ onlyIfChanged = false } = {}) {
   root.innerHTML = notices.length ? notices.map(({ item, type, entry, source }, index) => {
     const month = monthFor(entry.change);
     const plan = entry.category === 'postponed' && month && isPlanningAvailable(item, type);
-    return `<article class="market-notice liquid-glass-card" ${entry.read ? '' : 'data-unread'}>
+    return `<article class="market-notice glass-panel liquid-glass-card" ${entry.read ? '' : 'data-unread'}>
       <p class="market-meta">${H(dateLabel(entry.date))} · ${H(labelStore(source))}</p>
       <h3>${H(categoriesLabel(entry.category))}</h3><button class="market-item-link" data-market-notice="${index}" data-notice-action="open">${H(item.name || '—')}</button>
       <p>${H(noticeText(entry))}</p>

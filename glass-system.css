@@ -1,0 +1,181 @@
+/* The mobile material classes own paint. Geometry and motion stay with each component. */
+@media (max-width: 1024px) {
+  body {
+    --glass-panel-opacity: .85;
+    --glass-section-bg: rgb(25 26 26 / .035);
+    --glass-active-base: rgb(244 244 242 / .84);
+    --glass-border-strong: rgb(255 255 255 / .54);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / .29);
+    --glass-shadow: 0 8px 26px rgb(18 18 19 / .14);
+    --glass-text-secondary: #303231;
+
+    --glass-panel-bg: rgb(var(--frost-tone) / .985);
+    --glass-floating-bg: var(--frost-fallback);
+    --glass-active-accent: var(--metric-accent);
+    --glass-active-bg: linear-gradient(150deg,
+      color-mix(in srgb, var(--glass-active-accent) 24%, transparent),
+      color-mix(in srgb, var(--glass-active-accent) 11%, transparent)), var(--glass-active-base);
+    --glass-active-edge: color-mix(in srgb, var(--glass-active-accent) 36%, var(--glass-border-strong));
+    --glass-active-shadow: 0 2px 9px color-mix(in srgb, var(--glass-active-accent) 13%, transparent), var(--glass-highlight);
+    --glass-backdrop: none;
+    --glass-text-primary: var(--frost-ink);
+    --glass-control-bg: color-mix(in srgb, var(--glass-text-primary) 8%, transparent);
+    --glass-radius-panel: 20px;
+    --glass-radius-section: 14px;
+    --glass-radius-floating: 30px;
+    --glass-radius-pill: 999px;
+  }
+
+  body[data-glass="clear"] { --glass-panel-opacity: .76; }
+  body[data-theme="dark"] {
+    --glass-panel-opacity: .72;
+    --glass-section-bg: rgb(255 255 255 / .046);
+    --glass-active-base: rgb(27 28 29 / .76);
+    --glass-border-strong: rgb(255 255 255 / .20);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / .09);
+    --glass-shadow: 0 8px 26px rgb(0 0 0 / .24);
+    --glass-text-secondary: #ebebe8;
+  }
+  body[data-theme="dark"][data-glass="clear"] { --glass-panel-opacity: .64; }
+  body[data-event-theme] { --glass-active-accent: var(--event-indicator); }
+  body, body[data-theme], body[data-glass="clear"] {
+    --glass-border: var(--frost-edge);
+    --glass-blur: var(--frost-blur);
+    --glass-saturate: var(--frost-saturation);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    body {
+      --glass-panel-bg: rgb(var(--frost-tone) / var(--glass-panel-opacity));
+      --glass-floating-bg: rgb(var(--frost-tone) / var(--frost-opacity));
+      --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--frost-exposure));
+    }
+  }
+}
+
+/* Important declarations let the shared paint replace legacy utility colours on mobile. */
+@layer mobile-glass {
+  @media (max-width: 1024px) {
+    :is(.glass-panel, .glass-section, .glass-floating, .glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer) {
+      --text: var(--glass-text-primary);
+      --muted: var(--glass-text-secondary);
+      --dock-ink: var(--glass-text-secondary);
+      color: var(--glass-text-primary) !important;
+      background: var(--glass-surface-fill) !important;
+      border: 1px solid var(--glass-surface-edge) !important;
+      border-radius: var(--glass-surface-radius) !important;
+      box-shadow: var(--glass-surface-shadow) !important;
+      backdrop-filter: var(--glass-surface-filter) !important;
+      -webkit-backdrop-filter: var(--glass-surface-filter) !important;
+    }
+
+    :is(.glass-panel, .glass-section) {
+      --glass-surface-fill: var(--glass-panel-bg);
+      --glass-surface-edge: var(--glass-border);
+      --glass-surface-radius: var(--glass-radius-panel);
+      --glass-surface-shadow: var(--glass-shadow), var(--glass-highlight);
+      --glass-surface-filter: none;
+    }
+    .glass-panel[data-glass-backdrop] { --glass-surface-filter: var(--glass-backdrop); }
+    .glass-section {
+      --glass-surface-radius: var(--glass-radius-section);
+      --glass-surface-shadow: var(--glass-highlight);
+    }
+    :where(.glass-panel, .glass-section) .glass-section { --glass-surface-fill: var(--glass-section-bg); }
+
+    :is(.glass-floating, .glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer) {
+      --glass-surface-fill: var(--glass-floating-bg);
+      --glass-surface-edge: var(--glass-border-strong);
+      --glass-surface-radius: var(--glass-radius-floating);
+      --glass-surface-shadow: var(--glass-shadow), var(--glass-highlight);
+      --glass-surface-filter: var(--glass-backdrop);
+    }
+    :is(.glass-menu, .glass-toolbar, .glass-modal-footer) { --glass-surface-radius: var(--glass-radius-panel); }
+    :is(.glass-toolbar, .glass-actionbar, .glass-modal-footer) { padding: 6px; }
+    :where([data-glass-backdrop], .glass-floating, .glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer)
+      :is(.glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer) {
+      --glass-surface-filter: none;
+    }
+    .media-actions.glass-menu {
+      --glass-surface-fill: var(--frost-fallback);
+      --glass-surface-filter: none;
+    }
+    .media-actions.glass-menu:popover-open {
+      --glass-surface-fill: var(--glass-floating-bg);
+      --glass-surface-filter: var(--glass-backdrop);
+    }
+    .toast.glass-floating[data-type="error"] {
+      --glass-surface-edge: color-mix(in srgb, var(--red) 42%, var(--glass-border-strong));
+    }
+    .toast.glass-floating[data-type="success"] {
+      --glass-surface-edge: color-mix(in srgb, var(--metric-accent) 42%, var(--glass-border-strong));
+    }
+    .calendar-month.glass-panel.past { opacity: 1 !important; }
+    .calendar-month.glass-panel.past .month-name { color: var(--glass-text-secondary) !important; }
+    .calendar-month.glass-panel.current .month-name { color: var(--metric-accent) !important; }
+
+    .glass-pill { border-radius: var(--glass-pill-radius, var(--glass-radius-pill)) !important; }
+    :is(.entity-detail-thumb, .global-search-result, .command-palette-item, .dock-extra .nav-tab).glass-pill {
+      --glass-pill-radius: var(--glass-radius-section);
+    }
+    .glass-active,
+    .glass-pill:is(.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]):not(:is(.nav-dock, .archive-segments)[data-nav-indicator] .glass-pill) {
+      color: var(--glass-text-primary) !important;
+      background: var(--glass-active-bg) !important;
+      border-color: var(--glass-active-edge) !important;
+      box-shadow: inset 0 0 0 1px var(--glass-active-edge), var(--glass-active-shadow) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .glass-active .glass-optics-layer { --optics-rim: var(--glass-active-edge) !important; }
+
+    :where(.glass-toolbar, .glass-actionbar, .glass-modal-footer) > .btn:not(.btn-primary, .btn-danger, .glass-pill),
+    :is(.app-video-controls, .lightbox-video-controls).glass-toolbar > button {
+      background: var(--glass-control-bg) !important;
+      border-color: var(--glass-border) !important;
+      color: var(--glass-text-primary) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    :where(.glass-toolbar, .glass-actionbar, .glass-modal-footer) > .btn:not(.btn-primary, .btn-danger, .glass-pill):active,
+    :is(.app-video-controls, .lightbox-video-controls).glass-toolbar > button:active {
+      background: color-mix(in srgb, var(--glass-text-primary) 16%, transparent) !important;
+    }
+    :where(.glass-panel, .glass-section, .glass-toolbar, .glass-menu)
+      :is(input:not(#globalSearchInput, #catalogQuery, [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select) {
+      color: var(--glass-text-primary) !important;
+      background: var(--glass-control-bg) !important;
+      border-color: var(--glass-border) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    :where(.glass-panel, .glass-section, .glass-toolbar, .glass-menu) :is(input, textarea)::placeholder {
+      color: var(--glass-text-secondary) !important;
+      opacity: 1;
+    }
+    :where(.glass-panel, .glass-section, .glass-floating, .glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer)
+      :is(.modal-label, .form-label, .text-slate-400, .text-slate-500, .text-slate-600, .stat-sub, .order-grid-meta) {
+      color: var(--glass-text-secondary) !important;
+    }
+
+    @supports (appearance: base-select) and selector(::picker(select)) {
+      :is(#workspaceFilters, .catalog-filter-panel, .archive-actions, .wish-filters, .media-url-editor) select::picker(select) {
+        color: var(--glass-text-primary) !important;
+        background: var(--glass-floating-bg) !important;
+        border: 1px solid var(--glass-border-strong) !important;
+        border-radius: var(--glass-radius-section) !important;
+        box-shadow: var(--glass-shadow), var(--glass-highlight) !important;
+        backdrop-filter: var(--glass-backdrop) !important;
+        -webkit-backdrop-filter: var(--glass-backdrop) !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is(.glass-panel, .glass-section, .glass-floating, .glass-toolbar, .glass-actionbar, .glass-menu, .glass-modal-footer) {
+        --glass-surface-edge: ButtonBorder;
+      }
+      .glass-active { border-color: Highlight !important; }
+    }
+  }
+}

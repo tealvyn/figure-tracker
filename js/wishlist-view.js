@@ -201,11 +201,11 @@ export function renderWishlist() {
     }, { high: 0, mid: 0, low: 0 });
     const estimated = allWishes.reduce((sum, w) => sum + toEur(w.priceOriginal || 0, w.currency || 'EUR'), 0);
     stats.innerHTML = `
-      <div class="wish-stat liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.total')}</span><strong>${allWishes.length}</strong></div>
-      <div class="wish-stat high liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.definitelyWant')}</span><strong>${counts.high || 0}</strong></div>
-      <div class="wish-stat mid liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.want')}</span><strong>${counts.mid || 0}</strong></div>
-      <div class="wish-stat low liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.ifCheap')}</span><strong>${counts.low || 0}</strong></div>
-      <div class="wish-stat total liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.estimate')}</span><strong>${wrappedEur(estimated)}</strong></div>`;
+      <div class="wish-stat glass-panel liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.total')}</span><strong>${allWishes.length}</strong></div>
+      <div class="wish-stat high glass-panel liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.definitelyWant')}</span><strong>${counts.high || 0}</strong></div>
+      <div class="wish-stat mid glass-panel liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.want')}</span><strong>${counts.mid || 0}</strong></div>
+      <div class="wish-stat low glass-panel liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.ifCheap')}</span><strong>${counts.low || 0}</strong></div>
+      <div class="wish-stat total glass-panel liquid-glass-card rounded-2xl p-3"><span>${t('wishlist.estimate')}</span><strong>${wrappedEur(estimated)}</strong></div>`;
   }
   const grid = document.getElementById('wishGrid');
   if (!grid) return;
@@ -225,7 +225,7 @@ export function renderWishlist() {
     const seller = [wish.store, wish.manufacturer].filter(Boolean).join(' · ');
     const tags = (wish.tags || []).slice(0, 3);
     const extraTags = wish.tags.length - tags.length;
-    return `<div class="wish-card animate-in liquid-glass-card rounded-2xl overflow-hidden p-3.5" data-motion-card="${H(wish.id)}" data-shared-type="wishlist" data-shared-id="${H(wish.id)}" data-shared-source="wishlist" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}',this)">
+    return `<div class="wish-card glass-panel animate-in liquid-glass-card rounded-2xl overflow-hidden p-3.5" data-motion-card="${H(wish.id)}" data-shared-type="wishlist" data-shared-id="${H(wish.id)}" data-shared-source="wishlist" onclick="if(window.isCardOpenBlocked?.(event))return;openEntityDetail('wishlist','${H(wish.id)}',this)">
       <div class="wish-img" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
       <div class="wish-body">
         <div class="wish-name" title="${H(wish.name)}">${H(wish.name)}</div>

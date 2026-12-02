@@ -366,8 +366,8 @@ function createAppVideoElement(src, className = '', wrapClass = '') {
 
   const controls = document.createElement('div');
   controls.className = wrapClass.includes('lightbox')
-    ? 'app-video-controls lightbox-video-controls'
-    : 'app-video-controls';
+    ? 'app-video-controls lightbox-video-controls glass-toolbar'
+    : 'app-video-controls glass-toolbar';
   controls.dataset.noCardOpen = 'true';
   controls.dataset.noSwipe = 'true';
   controls.dataset.noLightboxClose = 'true';
@@ -1020,7 +1020,7 @@ export function renderGlobalSearchResults() {
       ? [item.priority, item.manufacturer, item.store].filter(Boolean).join(' · ')
       : [item.orderNumber || item.orderName, item.status, item.store].filter(Boolean).join(' · ');
     const context = result.context;
-    return `<button class="global-search-result${index === 0 ? ' active' : ''}" type="button" data-result-index="${index}" data-shared-type="${result.type}" data-shared-id="${H(item.id)}" data-shared-source="search">
+    return `<button class="global-search-result glass-pill${index === 0 ? ' active' : ''}" type="button" data-result-index="${index}" data-shared-type="${result.type}" data-shared-id="${H(item.id)}" data-shared-source="search">
       <span class="global-search-result-img" data-card-media${thumb ? '' : ' data-missing-cover'}>${thumb}</span>
       <span class="global-search-result-body">
         <span class="global-search-result-badge">${badge}</span>
@@ -1245,7 +1245,7 @@ export function renderLocalBackups() {
     const items = b.state?.items?.length || 0;
     const wishes = b.state?.wishlist?.length || 0;
     const label = labels[b.reason] || b.reason || t('localBackup.fallback');
-    return `<div class="local-backup-row"><div><div class="local-backup-title">${H(label)} · ${H(date)}</div><div class="local-backup-meta">${t('localBackup.meta', { items, wishes })}</div></div><div class="local-backup-actions"><button class="btn btn-sm" onclick="restoreLocalBackup('${H(b.id)}')">${t('common.restore')}</button><button class="btn btn-sm btn-danger" onclick="deleteLocalBackup('${H(b.id)}')">${t('common.delete')}</button></div></div>`;
+    return `<div class="local-backup-row glass-section"><div><div class="local-backup-title">${H(label)} · ${H(date)}</div><div class="local-backup-meta">${t('localBackup.meta', { items, wishes })}</div></div><div class="local-backup-actions"><button class="btn btn-sm" onclick="restoreLocalBackup('${H(b.id)}')">${t('common.restore')}</button><button class="btn btn-sm btn-danger" onclick="deleteLocalBackup('${H(b.id)}')">${t('common.delete')}</button></div></div>`;
   }).join('');
 }
 
@@ -1583,7 +1583,7 @@ function archiveActions(order) {
   const legacy = order.items.some(item => isReceived(item.status) &&
     (!item.statusBeforeReceipt || !RECEIPT_CORRECTIONS.some(value => normalizeStatus(value) === normalizeStatus(item.statusBeforeReceipt))));
   const number = H(order.orderNumber);
-  return `<div class="detail-action-capsule archive-actions" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
+  return `<div class="detail-action-capsule archive-actions glass-actionbar" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
     ${order.kind === 'cancelled' ? detailAction('rotate-ccw', 'orders.restore', `data-restore-order="${number}"`, { caption: 'common.restore' }) : `
       ${legacy ? `<label>${t('archive.previousStatus')} <select id="receiptCorrectionStatus">${RECEIPT_CORRECTIONS.map(value =>
         `<option value="${H(value)}">${H(value)}</option>`).join('')}</select></label>` : ''}
@@ -1720,7 +1720,7 @@ export function renderSidebar() {
     const thumbs = order.items.slice(0, 4).map(i => i.imageUrl ? `<img class="order-thumb w-9 h-9 object-cover rounded-xl border border-white/80 shadow-2xs" src="${H(i.imageUrl)}" alt="" loading="lazy" onerror="this.style.opacity='.1'">` : `<div class="order-thumb w-9 h-9 flex items-center justify-center bg-white/50 border border-white/80 rounded-xl text-sm">📦</div>`).join('');
     const extra = order.items.length > 4 ? `<div class="order-thumb-more w-9 h-9 flex items-center justify-center bg-white/70 border border-white/80 rounded-xl text-xs font-semibold text-slate-600">+${order.items.length - 4}</div>` : '';
     const isSelected = order.orderNumber === appState.selectedOrder;
-    return `<div class="order-item liquid-glass-row rounded-xl p-3 mb-2.5 transition shadow-2xs cursor-pointer ${isHidden ? 'hidden-order opacity-50' : ''} ${isSelected ? 'active ring-2 ring-emerald-500/40 border-emerald-400/80' : ''}" data-order="${H(order.orderNumber)}">
+    return `<div class="order-item glass-panel liquid-glass-row rounded-xl p-3 mb-2.5 transition shadow-2xs cursor-pointer ${isHidden ? 'hidden-order opacity-50' : ''} ${isSelected ? 'active ring-2 ring-emerald-500/40 border-emerald-400/80' : ''}" data-order="${H(order.orderNumber)}">
       <div class="order-item-top flex justify-between items-start gap-2 mb-2"><div><div class="order-name text-slate-900 font-semibold text-sm leading-snug truncate">${H(order.orderName)}</div><div class="order-meta text-slate-600 text-xs mt-0.5 truncate">#${H(order.orderNumber)} · ${H(order.store || '—')} · ${order.items.length} фиг.</div></div><span class="badge ${badgeClass(status)} flex-shrink-0 text-xs">${H(status)}</span></div>
       <div class="order-thumbs flex gap-1.5 mb-2 overflow-hidden">${thumbs}${extra}</div>
       <div class="order-footer flex justify-between items-center text-xs pt-1.5 border-t border-white/20"><span class="order-total font-extrabold text-slate-900">${eur(c.total)}</span>${c.remaining > 0 ? `<span class="order-remain text-amber-950 font-bold">Остаток: ${eur(c.remaining)}</span>` : '<span class="text-emerald-950 font-bold">✓ Оплачено</span>'}</div>
@@ -1913,7 +1913,7 @@ export function renderDetail({ opening = false } = {}) {
     const priceEur = toEur(item.priceOriginal || 0, item.currency || 'EUR');
     const firstMedia = mediaEntriesOf(item)[0]?.media;
     const cover = renderMediaTag(firstMedia, 'figure-img rounded-xl object-cover w-full aspect-square border border-white/70', item.name);
-    return `<div class="figure-card order-figure-card animate-in liquid-glass-card rounded-2xl p-3.5 transition shadow-sm cursor-pointer" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="figure" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
+    return `<div class="figure-card order-figure-card glass-panel animate-in liquid-glass-card rounded-2xl p-3.5 transition shadow-sm cursor-pointer" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="figure" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
   <div class="order-figure-media" data-card-media${cover ? '' : ' data-missing-cover aria-hidden="true"'}>${cover}</div>
   <div class="figure-body mt-2.5">
     <div class="figure-name text-slate-900 font-bold text-sm leading-snug">${H(item.name)}</div>
@@ -1972,7 +1972,7 @@ export function renderDetail({ opening = false } = {}) {
     </div>
   </div>
 
-  <div class="breakdown order-breakdown liquid-glass-card rounded-2xl p-4">
+  <div class="breakdown order-breakdown glass-panel liquid-glass-card rounded-2xl p-4">
     <div class="order-cost">
       <div><div class="order-cost-label">${t('spatial.orderCost')}</div><strong>${wrappedEur(c.goodsEur)}</strong></div>
       <span class="badge ${badgeClass(status)}">${H(status)}</span>
@@ -1994,7 +1994,7 @@ export function renderDetail({ opening = false } = {}) {
     </details>` : ''}
   </div>
 </div>
-${order.kind ? archiveActions(order) : `<div class="order-action-bar detail-action-capsule" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
+${order.kind ? archiveActions(order) : `<div class="order-action-bar detail-action-capsule glass-actionbar" data-material="liquid" role="group" aria-label="${H(t('spatial.orderActions'))}">
   ${!['Полностью оплачено', 'В пути', 'Получено'].includes(status)
     ? detailAction('wallet', 'detail.payAll', `onclick="payWholeOrder(this.dataset.order)" data-order="${H(order.orderNumber)}"`, { caption: 'detail.payShort' }) : ''}
   ${!allReceived ? detailAction('package-check', 'detail.receiveAll', `onclick="receiveWholeOrder(this.dataset.order)" data-order="${H(order.orderNumber)}"`, { tone: 'positive', caption: 'status.received' }) : ''}
@@ -2526,13 +2526,13 @@ export function renderAnalytics() {
   const summaryEl = document.getElementById('analyticsSummary');
   if (summaryEl) {
     summaryEl.innerHTML = `
-      <div class="analytics-kpi"><span>Всего</span><strong>${wrappedEur(totals.total)}</strong><small>${orders.length} заказов · ${activeItems.length} фигурок</small></div>
-      <div class="analytics-kpi"><span>На полке</span><strong>${received.length}</strong><small>${wrappedEur(received.reduce((s, i) => s + getItemTotalEur(i), 0))}</small></div>
-      <div class="analytics-kpi"><span>В пути</span><strong>${inTransit.length}</strong><small>${inTransit.length ? 'ждёт получения' : 'ничего не едет'}</small></div>
-      <div class="analytics-kpi"><span>Осталось</span><strong>${wrappedEur(totals.remaining)}</strong><small>${unpaid.length} позиций требуют денег</small></div>
-      <div class="analytics-kpi"><span>Топ магазин</span><strong>${H(topStore?.[0] || '—')}</strong><small>${topStore ? wrappedEur(topStore[1]) : 'нет данных'}</small></div>
-      ${importExtraTotal ? `<div class="analytics-kpi"><span>${t('analytics.importExtras')}</span><strong>${wrappedEur(importExtraTotal)}</strong><small>${t('analytics.importGrandTotal')}: ${wrappedEur(importGrandTotal)}</small></div>` : ''}
-      <div class="analytics-kpi"><span>${t('analytics.baseCurrency', { currency: 'EUR' })}</span><strong>${displayCurrency}</strong><small>${t('analytics.displayCurrency', { currency: displayCurrency })}</small></div>`;
+      <div class="analytics-kpi glass-panel"><span>Всего</span><strong>${wrappedEur(totals.total)}</strong><small>${orders.length} заказов · ${activeItems.length} фигурок</small></div>
+      <div class="analytics-kpi glass-panel"><span>На полке</span><strong>${received.length}</strong><small>${wrappedEur(received.reduce((s, i) => s + getItemTotalEur(i), 0))}</small></div>
+      <div class="analytics-kpi glass-panel"><span>В пути</span><strong>${inTransit.length}</strong><small>${inTransit.length ? 'ждёт получения' : 'ничего не едет'}</small></div>
+      <div class="analytics-kpi glass-panel"><span>Осталось</span><strong>${wrappedEur(totals.remaining)}</strong><small>${unpaid.length} позиций требуют денег</small></div>
+      <div class="analytics-kpi glass-panel"><span>Топ магазин</span><strong>${H(topStore?.[0] || '—')}</strong><small>${topStore ? wrappedEur(topStore[1]) : 'нет данных'}</small></div>
+      ${importExtraTotal ? `<div class="analytics-kpi glass-panel"><span>${t('analytics.importExtras')}</span><strong>${wrappedEur(importExtraTotal)}</strong><small>${t('analytics.importGrandTotal')}: ${wrappedEur(importGrandTotal)}</small></div>` : ''}
+      <div class="analytics-kpi glass-panel"><span>${t('analytics.baseCurrency', { currency: 'EUR' })}</span><strong>${displayCurrency}</strong><small>${t('analytics.displayCurrency', { currency: displayCurrency })}</small></div>`;
   }
 
   const forecastEl = document.getElementById('analyticsForecast');
@@ -2540,7 +2540,7 @@ export function renderAnalytics() {
     const upcoming = activeItems.filter(i => !isReceived(i.status) && (i.expectedReceipt || i.releaseDate))
       .sort((a, b) => releaseSortValue({ releaseDate: a.expectedReceipt || a.releaseDate }) -
         releaseSortValue({ releaseDate: b.expectedReceipt || b.releaseDate })).slice(0, 6);
-    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.expectedReceipt || i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
+    forecastEl.innerHTML = `<div class="analytics-forecast-title">Ближайший план</div>${upcoming.length ? upcoming.map(i => `<button type="button" class="glass-section" onclick="openEntityDetail('collection','${H(i.id)}')"><span>${H(i.expectedReceipt || i.releaseDate || '—')}</span><strong>${H(i.name)}</strong><em>${wrappedEur(getItemTotalEur(i))}</em></button>`).join('') : '<div class="dashboard-empty">Нет будущих релизов</div>'}`;
   }
 
   const spendingYearControl = document.getElementById('spendingPlanYear');
@@ -2877,7 +2877,7 @@ grid.innerHTML = visibleItems.map(item => {
     priceEur ? eur(priceEur) : ''
   ].filter(Boolean).map(H).join(' · ');
 
-  return `<div class="gallery-card animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" ${imgs.length > 1 ? `data-gallery-slider="true" data-item-id="${H(item.id)}" data-current-index="0"` : ''} data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="gallery" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
+  return `<div class="gallery-card glass-panel animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" ${imgs.length > 1 ? `data-gallery-slider="true" data-item-id="${H(item.id)}" data-current-index="0"` : ''} data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="gallery" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
       ${mediaHtml}
       <div class="gallery-card-body">
         <div class="gallery-card-title" title="${H(item.name)}">${H(item.name)}</div>
@@ -3276,7 +3276,7 @@ function absoluteMediaUrl(url) {
 
 function productDetailRow(label, value, isHtml = false, extraClass = '') {
   if (value == null || value === '') return '';
-  return `<div class="modal-row entity-detail-row product-detail-row ${extraClass}"><span class="modal-label">${H(label)}</span>${isHtml ? `<span>${value}</span>` : `<span>${H(value)}</span>`}</div>`;
+  return `<div class="modal-row entity-detail-row product-detail-row glass-section ${extraClass}"><span class="modal-label">${H(label)}</span>${isHtml ? `<span>${value}</span>` : `<span>${H(value)}</span>`}</div>`;
 }
 
 function productDetailLink(label, url, text = '') {
@@ -3312,7 +3312,7 @@ function buildImportEstimateBlock(item) {
   ].filter(Boolean).join('');
   const warnings = [...new Set(estimate.warnings || [])].map(importWarningText).filter(Boolean);
   return `
-    <details class="entity-import-estimate">
+    <details class="entity-import-estimate glass-section">
       <summary class="entity-import-estimate-title">${H(t('importEstimate.title'))}</summary>
       <div class="entity-import-estimate-rows">${rows}</div>
       <div class="entity-import-estimate-warning">${H(t('importEstimate.disclaimer'))}</div>
@@ -3399,7 +3399,7 @@ function buildWishlistDetailRows(item, priceEur) {
     productDetailLink(t('modal.productPage'), productLink, t('common.openStore')),
     productDetailRow('Источник импорта', item.source),
     productDetailLink('Ссылка-источник', item.sourceUrl),
-    identifiers ? `<details class="product-identifiers" data-no-swipe>
+    identifiers ? `<details class="product-identifiers glass-section" data-no-swipe>
       <summary>${H(t('productMeta.identifiers'))}</summary><div>${identifiers}</div>
     </details>` : '',
     productDetailRow('Старт предзаказа', item.preorderStart),
@@ -3497,7 +3497,7 @@ function renderEntityNotePanels(panel, type, id, item) {
 function renderEntityTasks(type, id, tasks = []) {
   const active = tasks.filter(task => !task.done);
   const done = tasks.filter(task => task.done);
-  const renderTask = task => `<div class="entity-task${task.done ? ' done' : ''}">
+  const renderTask = task => `<div class="entity-task glass-section${task.done ? ' done' : ''}">
     <label class="entity-task-check">
       <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleEntityTask('${type}','${H(id)}','${H(task.id)}')">
       <span>
@@ -3528,7 +3528,7 @@ function renderEntityComments(type, id, comments = []) {
   if (!comments.length) return '<div class="entity-note-empty">Комментариев пока нет</div>';
   return [...comments].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(comment => {
     const isSystem = comment.type === 'system';
-    return `<div class="entity-comment${isSystem ? ' system' : ''}">
+    return `<div class="entity-comment glass-section${isSystem ? ' system' : ''}">
     <div class="entity-comment-text">${isSystem ? '<span class="entity-comment-badge">auto</span>' : ''}${H(isSystem ? displaySystemHistory(comment.text) : comment.text || '')}</div>
     <div class="entity-comment-meta">${H(formatEntityDate(comment.createdAt))}</div>
     <div class="entity-comment-actions">
@@ -3552,7 +3552,7 @@ function renderEntityNotesPanel(type, id, item) {
       <button class="btn btn-sm" type="button" onclick="fillEntityTaskTemplate('shipping')">Проверить трек</button>
       <button class="btn btn-sm" type="button" onclick="fillEntityTaskTemplate('shop')">Написать магазину</button>
     </div>
-    <div class="entity-note-form" id="entityTaskForm">
+    <div class="entity-note-form glass-section" id="entityTaskForm">
       <input id="entityTaskTitle" type="text" placeholder="Что нужно сделать?">
       <input id="entityTaskDueDate" type="date" placeholder="Срок выполнения">
       <div class="entity-task-date-presets">
@@ -3583,7 +3583,7 @@ function renderEntityCommentsPanel(type, id, item) {
   const { comments } = ensureEntityLists(item);
   return `<div class="entity-comments">
     <div class="entity-notes-head"><strong>История / комментарии</strong><span>${comments.length} записей</span></div>
-    <div class="entity-note-form">
+    <div class="entity-note-form glass-section">
       <textarea id="entityCommentText" rows="3" placeholder="Что произошло?"></textarea>
       <button class="btn btn-sm" type="button" onclick="addEntityComment('${type}','${H(id)}')">Добавить комментарий</button>
     </div>
@@ -3971,7 +3971,7 @@ export function openEntityDetail(type, id, trigger) {
   if (!notesPanel) {
     notesPanel = document.createElement('div');
     notesPanel.id = 'entityNotesPanel';
-    notesPanel.className = 'entity-notes-panel';
+    notesPanel.className = 'entity-notes-panel glass-section';
     modalBox.appendChild(notesPanel);
   }
   // Remove any obsolete separate comments panel
@@ -4301,10 +4301,10 @@ export function renderShelf() {
   const shelfHero = document.getElementById('shelfHero');
   if (shelfHero) {
     shelfHero.innerHTML = `
-      <div class="shelf-hero-cell"><span>На полке</span><strong>${received.length}</strong><small>полученных фигурок</small></div>
-      <div class="shelf-hero-cell"><span>Стоимость</span><strong>${eur(totalSpent)}</strong><small>с доставкой и налогами</small></div>
-      <div class="shelf-hero-cell"><span>Топ производитель</span><strong>${H(makerTop?.[0] || '—')}</strong><small>${makerTop ? `${makerTop[1]} шт.` : 'пока нет данных'}</small></div>
-      <div class="shelf-hero-cell"><span>Показано</span><strong>${items.length}</strong><small>по текущему фильтру</small></div>`;
+      <div class="shelf-hero-cell glass-panel"><span>На полке</span><strong>${received.length}</strong><small>полученных фигурок</small></div>
+      <div class="shelf-hero-cell glass-panel"><span>Стоимость</span><strong>${eur(totalSpent)}</strong><small>с доставкой и налогами</small></div>
+      <div class="shelf-hero-cell glass-panel"><span>Топ производитель</span><strong>${H(makerTop?.[0] || '—')}</strong><small>${makerTop ? `${makerTop[1]} шт.` : 'пока нет данных'}</small></div>
+      <div class="shelf-hero-cell glass-panel"><span>Показано</span><strong>${items.length}</strong><small>по текущему фильтру</small></div>`;
   }
   const stats = document.getElementById('shelfStats');
   if (stats) stats.innerHTML = `<span style="color:var(--green);font-weight:700;">${received.length} фигурок</span> · итого <span style="color:var(--green);font-weight:700;">${eur(totalSpent)}</span>`;
@@ -4324,7 +4324,7 @@ export function renderShelf() {
             <button class="icon-action-btn media-open-btn" type="button" title="${t('common.open')}" onclick="event.stopPropagation();openItemLightbox('collection','${H(item.id)}','${H(first.url)}',0,this.closest('.gallery-video-wrap')?.querySelector('video'))">⛶</button>
           </div>`;
     return `
-    <div class="gallery-card animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="shelf" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
+    <div class="gallery-card glass-panel animate-in liquid-glass-card rounded-2xl overflow-hidden" data-motion-card="${H(item.id)}" data-shared-type="collection" data-shared-id="${H(item.id)}" data-shared-source="shelf" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('collection','${H(item.id)}',this)">
       <div class="gallery-img-wrap" data-card-media${first ? '' : ' data-missing-cover'}>
         ${mediaHtml}
         <div class="gallery-overlay"><div class="gallery-name" title="${H(item.name)}">${H(item.name)}</div><div class="gallery-price">${wrappedEur(item.totalPaid)}</div></div>
@@ -4506,7 +4506,7 @@ export function renderCalendar() {
   let html = '';
   for (let m = 0; m < 12; m++) {
     const itemsInMonth = yearItems.filter(item => parseReleaseDate(item.releaseDate).month === m);
-    let classes = 'calendar-month';
+    let classes = 'calendar-month glass-panel';
     if (appState.currentCalendarYear === currentYear && m === currentMonth) classes += ' current';
     else if (appState.currentCalendarYear < currentYear || (appState.currentCalendarYear === currentYear && m < currentMonth)) classes += ' past';
     const cards = itemsInMonth.map(item => {
@@ -4514,7 +4514,7 @@ export function renderCalendar() {
       const cover = itemCoverMedia(item);
       const thumbnail = first?.kind === 'image' ? renderClickableMedia(cover, 'figure-img', item.name, item.id)
         : renderMediaTag(cover, 'figure-img', item.name);
-      return `<div class="calendar-item" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type}','${H(item.id)}',this)">
+      return `<div class="calendar-item glass-section" data-shared-type="${item._type}" data-shared-id="${H(item.id)}" data-shared-source="calendar" onclick="if(isCardOpenBlocked(event))return;openEntityDetail('${item._type}','${H(item.id)}',this)">
         <div class="figure-img" data-card-media${thumbnail ? '' : ' data-missing-cover aria-hidden="true"'}>${thumbnail}</div>
         <div class="calendar-item-info"><div class="calendar-item-name">${H(item.name)}</div><div class="calendar-item-type">${item._type === 'collection' ? '📦 В коллекции/Предзаказ' : '⭐ Вишлист'}</div></div>
       </div>`;

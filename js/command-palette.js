@@ -798,7 +798,7 @@ export function renderResults(query = '') {
       currentIndex++;
 
       html += `
-        <div class="command-palette-item flex items-center justify-between gap-3 px-3 py-2 rounded-2xl cursor-pointer transition select-none ${isSelected ? 'bg-emerald-300/40 border border-emerald-400/60 shadow-xs command-palette-item-selected font-medium text-emerald-950' : 'hover:bg-white/50 border border-transparent text-slate-700'}"
+        <div class="command-palette-item glass-pill flex items-center justify-between gap-3 px-3 py-2 rounded-2xl cursor-pointer transition select-none ${isSelected ? 'bg-emerald-300/40 border border-emerald-400/60 shadow-xs command-palette-item-selected font-medium text-emerald-950' : 'hover:bg-white/50 border border-transparent text-slate-700'}"
              data-palette-index="${flatIndex}"
              role="option"
              aria-selected="${isSelected ? 'true' : 'false'}">
@@ -877,8 +877,8 @@ export function ensureOverlay() {
   };
 
   overlay.innerHTML = `
-    <div class="command-palette-box max-w-xl w-full liquid-glass rounded-3xl p-4 shadow-2xl border border-white/80 flex flex-col gap-3 max-h-[80vh]" onclick="event.stopPropagation()">
-      <div class="flex items-center gap-2.5 px-3.5 py-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-emerald-400/50 transition">
+    <div class="command-palette-box glass-menu max-w-xl w-full liquid-glass rounded-3xl p-4 shadow-2xl border border-white/80 flex flex-col gap-3 max-h-[80vh]" onclick="event.stopPropagation()">
+      <div class="glass-section flex items-center gap-2.5 px-3.5 py-2.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-emerald-400/50 transition">
         <span class="text-slate-500 font-bold text-sm select-none">⌘</span>
         <input id="commandPaletteInput" type="text" class="flex-1 bg-transparent text-xs md:text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none" placeholder="Введите команду или название фигурки... (Alt+K)" autocomplete="off" />
         <kbd class="px-2 py-0.5 rounded-lg bg-white/80 hover:bg-white text-[10px] font-bold text-slate-500 border border-slate-200 shadow-xs cursor-pointer select-none transition" onclick="closeCommandPalette()">ESC</kbd>

@@ -127,7 +127,7 @@ function renderDetails(product) {
     ['catalog.manufacturer', figure.manufacturer], ['form.scale', variant?.scale], ['catalog.release', variant?.release?.value]
   ].filter(([, value]) => value).map(([key, value]) => `<div><dt>${H(t(key))}</dt><dd>${H(value)}</dd></div>`);
   const images = [...new Set((product.images ?? []).map(img => httpsImage(img?.url)).filter(Boolean))].slice(0, 5);
-  return `<div class="catalog-details">
+  return `<div class="catalog-details glass-section">
     ${figure.title ? `<p class="catalog-detail-name">${H(figure.title)}</p>` : ''}
     ${cells.length ? `<dl>${cells.join('')}</dl>` : ''}
     ${images.length ? `<div class="catalog-detail-photos">${images.map(url =>
@@ -286,7 +286,7 @@ export function bindCatalogSearch(startImport) {
       let card = resultCards.get(row.url);
       if (!card) {
         card = document.createElement('article');
-        card.className = 'catalog-result';
+        card.className = 'catalog-result glass-panel';
         resultCards.set(row.url, card);
       }
       if (card.catalogMarkup !== markup) {
@@ -308,11 +308,13 @@ export function bindCatalogSearch(startImport) {
     chips.innerHTML = active.filter(([key, field]) => key !== 'stock' || field.value !== 'in_stock').map(([key, field]) => {
       const value = field.selectedOptions ? field.selectedOptions[0].textContent : field.value;
       const label = `${t('catalog.' + filterLabels[key])} · ${value}`;
-      return `<button type="button" data-catalog-clear="${key}" aria-label="${H(t('catalog.clearFilter', { filter: label }))}">${H(label)}${iconMarkup('x')}</button>`;
+      return `<button type="button" class="glass-pill glass-active" data-catalog-clear="${key}" aria-label="${H(t('catalog.clearFilter', { filter: label }))}">${H(label)}${iconMarkup('x')}</button>`;
     }).join('');
     chipCount.textContent = String(active.length);
     chipCount.hidden = !active.length;
     quickStock.setAttribute('aria-pressed', String(stock.value === 'in_stock'));
+    quickStore.classList.toggle('glass-active', Boolean(store.value));
+    quickPrice.classList.toggle('glass-active', Boolean(max.value));
     quickStore.querySelector('span').textContent = store.value ? catalogStores[store.value].label : t('common.allStores');
     quickPrice.querySelector('span').textContent = max.value
       ? t('catalog.priceCeiling', { price: priceLabel({ amount: Number(max.value), currency: 'EUR' }) })

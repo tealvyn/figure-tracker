@@ -134,7 +134,7 @@ function renderChoices(target, choices, choose) {
   if (!status) return false;
   const box = document.createElement('div');
   box.id = `${target}CatalogChoices`;
-  box.className = 'catalog-choices';
+  box.className = 'catalog-choices glass-section';
   const select = document.createElement('select');
   select.setAttribute('aria-label', t('catalog.selection'));
   select.add(new Option(t('catalog.selection'), '', true, true));

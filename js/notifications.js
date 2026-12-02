@@ -3,7 +3,7 @@ import { animateMotion, getMotionQuality } from './animations.js';
 
 export function toast(message, options = {}) {
   const el = document.createElement('div');
-  el.className = 'toast';
+  el.className = 'toast glass-floating';
   if (options.type) el.dataset.type = options.type;
   el.setAttribute?.('role', 'status');
   el.textContent = message;
