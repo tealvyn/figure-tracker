@@ -1,4 +1,6 @@
-import { animateMotion, cancelMotion, createSpring, getMotionQuality, onMotionChange } from './animations.js';
+import {
+  animateMotion, cancelMotion, createSpring, getElasticProfile, getMotionQuality, onElasticChange, onMotionChange
+} from './animations.js';
 
 const NATIVE_NAME = 'figure-shared-photo';
 let active;
@@ -31,6 +33,7 @@ function parkCard(element) {
 
 const mix = (a, b, p) => a + (b - a) * p;
 const unit = n => Math.min(1, Math.max(0, n));
+const limit = (n, maximum) => Math.max(-maximum, Math.min(maximum, n));
 const ramp = (p, start, end) => unit((p - start) / (end - start));
 const boxOf = ({ left, top, width, height }) => [left, top, width, height];
 const mixBox = (first, last, p) => first.map((value, i) => mix(value, last[i], p));
@@ -199,6 +202,104 @@ function styleSkin(material, skin) {
     border: skin.border, boxShadow: skin.shadow, backdropFilter: skin.filter });
 }
 
+// A single spring carries the shared progress and the remaining momentum when
+// a gesture or a reversed flight gives the surface a new destination.
+function geometryMorph(from, to, previous) {
+  const profile = getElasticProfile()?.morph;
+  if (!profile) return null;
+  const [dx, dy, dw, dh] = to.map((value, i) => value - from[i]);
+  const path = [dx + dw / 2, dy + dh / 2, dw, dh];
+  const incoming = previous?.velocity ?? [0, 0, 0, 0];
+  const distance = path[0] ** 2 + path[1] ** 2 + (dw ** 2 + dh ** 2) / 4;
+  const speed = limit((path[0] * incoming[0] + path[1] * incoming[1] +
+    (dw * incoming[2] + dh * incoming[3]) / 4) / (distance || 1), 8);
+  const span = profile.stretch;
+  const sides = previous?.sides ?? [0, 0, 0, 0];
+  const edgeSpeed = previous?.edgeSpeed ?? [0, 0, 0, 0];
+  let lastSides = sides;
+  let lastTime = performance.now();
+
+  return {
+    start(spring) {
+      spring.snap([0, 0, 0, ...sides.map(px => px / span)]);
+      spring.moveTo([1, 0, 0, 0, 0, 0, 0], [
+        speed, ...incoming.slice(0, 2).map((v, i) => limit(v - path[i] * speed, 1800) / span),
+        ...edgeSpeed.map(v => limit(v / span, 12))
+      ], [profile.spring]);
+    },
+    frame([value, ox, oy, ...carried], speedNow, moving) {
+      const progress = unit(value);
+      const handoff = previous ? ramp(Math.abs(value), 0, .16) : 1;
+      const retarget = Math.max(-.075, Math.min(1, value));
+      const offset = [limit(ox * span, 28), limit(oy * span, 28)];
+      const box = mixBox(from, to, retarget);
+      box[0] += offset[0];
+      box[1] += offset[1];
+      box[2] = Math.max(8, box[2]);
+      box[3] = Math.max(8, box[3]);
+      const progressSpeed = value === retarget ? speedNow[0] : 0;
+      const velocity = !moving && value === 0 ? incoming : path.map((axis, i) =>
+        axis * progressSpeed + (i < 2 && Math.abs(offset[i]) < 28 ? speedNow[i + 1] * span : 0));
+      const [vx, vy] = velocity;
+      const speedLength = Math.hypot(vx, vy);
+      const lead = Math.min(span, speedLength * profile.leadTime) * handoff;
+      const expandX = Math.min(span * .42, Math.abs(velocity[2]) * profile.leadTime * .22) * handoff;
+      const expandY = Math.min(span * .42, Math.abs(velocity[3]) * profile.leadTime * .22) * handoff;
+      const x = lead * vx / (speedLength || 1);
+      const y = lead * vy / (speedLength || 1);
+      const rebound = Math.max(0, value - 1);
+      const edges = [-dx, -dy, dx + dw, dy + dh];
+      const stretch = [expandX + Math.max(-x, x * .22), expandY + Math.max(-y, y * .22),
+        expandX + Math.max(x, -x * .22), expandY + Math.max(y, -y * .22)];
+      const sides = moving
+        ? stretch.map((amount, i) => carried[i] * span + amount * (1 - ramp(progress, .92, 1)) +
+          limit(edges[i] * rebound, profile.rebound))
+        : carried.map(part => part * span);
+      const now = performance.now();
+      const dt = Math.max(.009, (now - lastTime) / 1000);
+      const edgeSpeed = moving ? sides.map((edge, i) => (edge - lastSides[i]) / dt) : previous?.edgeSpeed;
+      lastTime = now;
+      lastSides = sides;
+      return { box, progress, retarget, offset, deformation: { sides, velocity, edgeSpeed },
+        rebound: unit(rebound * 26) };
+    }
+  };
+}
+
+function paintMorphSkin(node, sides, radius, sx, sy, box) {
+  const [left, top, right, bottom] = sides.map((value, i) => Math.max(value, -box[i % 2 + 2] * .18));
+  node.style.inset = `${-top / sy}px ${-right / sx}px ${-bottom / sy}px ${-left / sx}px`;
+  const corners = [left + top, right + top, right + bottom, left + bottom].map(amount =>
+    Math.min(Math.min(box[2], box[3]) * .49, Math.max(2, radius + amount * .46)));
+  node.style.borderRadius = `${corners.map(value => value / sx + 'px').join(' ')} / ${corners.map(value => value / sy + 'px').join(' ')}`;
+}
+
+function morphSkin(parent, before, bounds, skin) {
+  const origin = boxOf(parent.getBoundingClientRect());
+  const local = [bounds[0] - origin[0], bounds[1] - origin[1], bounds[2], bounds[3]];
+  const frame = frameNode(parent, 'shared-frame shared-morph-skin', local);
+  frame.inert = true;
+  frame.setAttribute('aria-hidden', 'true');
+  parent.insertBefore(frame, before);
+  const material = layer(frame, 'shared-skin');
+  styleSkin(material, skin);
+  return {
+    frame,
+    paint(box, radius, sides) {
+      const localBox = [box[0] - origin[0], box[1] - origin[1], box[2], box[3]];
+      const [sx, sy] = paintFrame(frame, local, localBox, radius);
+      paintMorphSkin(material, sides, radius, sx, sy, box);
+    }
+  };
+}
+
+function fitContent(box, bounds) {
+  const scale = Math.min(box[2] / bounds[2], box[3] / bounds[3]);
+  const x = box[0] - bounds[0] + (box[2] - bounds[2] * scale) / 2;
+  const y = box[1] - bounds[1];
+  return { scale, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` };
+}
+
 function makeCardSurface(stage, source, skin, sharedImages) {
   const rect = source.getBoundingClientRect();
   const base = [rect.left, rect.top, source.offsetWidth, source.offsetHeight];
@@ -223,8 +324,9 @@ function makeCardSurface(stage, source, skin, sharedImages) {
   return { shell, material, mediaSpace, face, labels, base };
 }
 
-function paintCardSurface(surface, box, radius, progress) {
+function paintCardSurface(surface, box, radius, progress, sides) {
   const [sx, sy] = paintFrame(surface.shell, surface.base, box, radius);
+  if (sides) paintMorphSkin(surface.material, sides, radius, sx, sy, box);
   surface.face.style.opacity = 1 - ramp(progress, .25, .79);
   const uniform = Math.min(sx, sy, 1.22);
   for (const label of surface.labels) {
@@ -252,9 +354,24 @@ function paintPhoto(nodes, base, photo) {
     scale(${w / base.picture[2] / sx},${h / base.picture[3] / sy})`;
 }
 
-function movedPhoto(from, to, p) {
-  return { ...to, frame: mixBox(from.frame, to.frame, p), picture: mixBox(from.picture, to.picture, p),
-    radius: mix(from.radius, to.radius, p) };
+function movedPhoto(from, to, p, offset) {
+  if (p < 0) {
+    for (const key of ['frame', 'picture']) {
+      for (const i of [2, 3]) {
+        const growth = to[key][i] - from[key][i];
+        if (growth > 0) p = Math.max(p, (1 - from[key][i]) / growth);
+      }
+    }
+  }
+  const frame = mixBox(from.frame, to.frame, p);
+  const picture = mixBox(from.picture, to.picture, p);
+  if (offset) {
+    frame[0] += offset[0];
+    picture[0] += offset[0];
+    frame[1] += offset[1];
+    picture[1] += offset[1];
+  }
+  return { ...to, frame, picture, radius: mix(from.radius, to.radius, unit(p)) };
 }
 
 function nativeSuitable(from, to) {
@@ -299,6 +416,7 @@ export function initSharedTransitions() {
     settle();
     if (quality !== 'full') releaseSharedCard();
   });
+  onElasticChange(() => { if (active?.elastic) settle(); });
 }
 
 // The order viewport keeps its own scrolling and event handlers during FLIP.
@@ -323,9 +441,21 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
   stage.inert = true;
   stage.setAttribute('aria-hidden', 'true');
   const surface = makeCardSurface(stage, source, card.shell, new Set(pairs.map(pair => pair.thumb.element)));
-  const targetSkin = layer(surface.shell, 'shared-skin shared-order-skin');
-  surface.shell.insertBefore(targetSkin, surface.shell.querySelector('.shared-card-clip'));
-  styleSkin(targetSkin, { ...header, filter: 'none' });
+  const initial = pose?.progress ?? Number(closing);
+  const fromBox = pose?.box ?? (closing ? panelBox : card.shell.box);
+  const toBox = closing ? card.shell.box : panelBox;
+  const fromRadius = pose?.radius ?? (closing ? header.radius : card.shell.radius);
+  const toRadius = closing ? card.shell.radius : header.radius;
+  const morph = geometryMorph(fromBox, toBox, pose?.deformation);
+  const material = morph && captureSharedActor(panel.querySelector('.order-breakdown'))?.shell;
+  const elasticSkin = morph && morphSkin(workspace, panel, panelBox, { ...(material || header), filter: 'none' });
+  let targetSkin;
+  if (!elasticSkin) {
+    targetSkin = layer(surface.shell, 'shared-skin shared-order-skin');
+    surface.shell.insertBefore(targetSkin, surface.shell.querySelector('.shared-card-clip'));
+    styleSkin(targetSkin, { ...header, filter: 'none' });
+  }
+  if (elasticSkin) elasticSkin.frame.style.opacity = '0';
 
   for (const pair of pairs) {
     const previous = pose?.photos.get(pair.id);
@@ -335,34 +465,43 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
     pair.photo = pair.from;
   }
 
-  const initial = pose?.progress ?? Number(closing);
-  const fromBox = pose?.box ?? (closing ? panelBox : card.shell.box);
-  const toBox = closing ? card.shell.box : panelBox;
-  const fromRadius = pose?.radius ?? (closing ? header.radius : card.shell.radius);
-  const toRadius = closing ? card.shell.radius : header.radius;
   let ended = false;
   let parked = false;
-  let visual = { box: fromBox, radius: fromRadius, progress: initial };
+  let visual = { box: fromBox, radius: fromRadius, progress: initial, deformation: pose?.deformation };
   const observer = new MutationObserver(() => { if (!source.isConnected || !panel.contains(header.element)) finish(); });
   observer.observe(workspace, { childList: true, subtree: true });
-  const spring = createSpring(([value], _velocity, moving) => {
-    const p = unit(value);
+  const spring = createSpring((position, velocity, moving) => {
+    const shape = morph?.frame(position, velocity, moving);
+    const p = shape?.progress ?? unit(position[0]);
     const progress = mix(initial, closing ? 0 : 1, p);
-    const box = mixBox(fromBox, toBox, p);
+    const box = shape?.box ?? mixBox(fromBox, toBox, p);
     const radius = mix(fromRadius, toRadius, p);
-    visual = { box, radius, progress };
-    paintCardSurface(surface, box, radius, progress);
+    const sides = shape?.deformation.sides;
+    visual = { box, radius, progress, deformation: shape?.deformation };
+    paintCardSurface(surface, box, radius, progress, sides);
     const content = ramp(progress, .14, .77);
     surface.material.style.opacity = 1 - content;
-    targetSkin.style.opacity = ramp(progress, .10, .57) * (1 - ramp(progress, .58, 1));
+    const baseAlpha = ramp(progress, .10, .57) * (1 - ramp(progress, .58, 1));
+    if (elasticSkin) {
+      const alpha = unit(baseAlpha + (!closing ? shape.rebound * .32 : 0));
+      visual.skinAlpha = mix(pose?.skinAlpha ?? alpha, alpha, ramp(Math.abs(position[0]), 0, .22));
+      elasticSkin.frame.style.opacity = visual.skinAlpha;
+      elasticSkin.paint(box, Math.max(radius, progress * (material?.radius || 18)), sides);
+    } else targetSkin.style.opacity = baseAlpha;
     panel.style.opacity = content;
     home.style.opacity = 1 - ramp(progress, .12, .93);
-    const sx = box[2] / panelBox[2];
-    const sy = box[3] / panelBox[3];
-    panel.style.transform = `translate3d(${box[0] - panelBox[0]}px,${box[1] - panelBox[1]}px,0) scale(${sx},${sy})`;
-    panel.style.clipPath = `inset(0 round ${radius / sx}px / ${radius / sy}px)`;
+    if (shape) {
+      const { transform, scale } = fitContent(box, panelBox);
+      panel.style.transform = transform;
+      panel.style.clipPath = `inset(0 round ${radius / scale}px)`;
+    } else {
+      const sx = box[2] / panelBox[2];
+      const sy = box[3] / panelBox[3];
+      panel.style.transform = `translate3d(${box[0] - panelBox[0]}px,${box[1] - panelBox[1]}px,0) scale(${sx},${sy})`;
+      panel.style.clipPath = `inset(0 round ${radius / sx}px / ${radius / sy}px)`;
+    }
     for (const pair of pairs) {
-      pair.photo = movedPhoto(pair.from, pair.to, p);
+      pair.photo = movedPhoto(pair.from, pair.to, shape?.retarget ?? p, shape?.offset);
       paintPhoto(pair.nodes, pair.to, pair.photo);
     }
     if (!moving && p === 1) finish();
@@ -379,12 +518,14 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
     for (const property of ['transform', 'clip-path', 'opacity']) panel.style.removeProperty(property);
     home.style.removeProperty('opacity');
     delete workspace.dataset.orderFlight;
+    elasticSkin?.frame.remove();
     stage.remove();
     onFinish();
   }
 
   active = {
     overlay: workspace,
+    elastic: Boolean(morph),
     finish,
     // A scroll event can be delivered after the already-scrolled card was measured.
     didScroll: target => scrollOrigins.has(target) && target.scrollTop !== scrollOrigins.get(target),
@@ -398,8 +539,11 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
     source.dataset.sharedParked = '';
     for (const pair of pairs) pair.full.element.dataset.sharedHidden = '';
     stage.style.removeProperty('visibility');
-    spring.snap([0]);
-    spring.moveTo([1]);
+    if (morph) morph.start(spring);
+    else {
+      spring.snap([0]);
+      spring.moveTo([1]);
+    }
   };
   const pending = pairs.filter(({ nodes: { image } }) => !image.complete || !image.naturalWidth);
   if (pending.length) {
@@ -469,6 +613,17 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
   const railStart = from.gesture?.rail;
   const railEnd = railStart && actionRail?.getBoundingClientRect();
   const detailBounds = detailBox && boxOf(detailBox.getBoundingClientRect());
+  const carried = from.deformation || (from.gesture && {
+    sides: from.gesture.sides, velocity: [0, from.gesture.velocity * 1000, 0, 0]
+  });
+  const morph = shellPair && geometryMorph(from.shell.box, to.shell.box, carried);
+  const detailSkin = morph && (from.detailSkin || (closing ? from.gesture?.skin || from.shell : to.shell));
+  const elasticSkin = morph && morphSkin(overlay, panel, detailBounds, detailSkin);
+  if (elasticSkin) {
+    elasticSkin.frame.style.opacity = '0';
+    visual.detailSkin = detailSkin;
+    visual.deformation = carried;
+  }
   const cardSkin = shellPair && (from.cardSkin || (closing ? to.shell : from.shell));
   const surface = shellPair && makeCardSurface(stage, source, cardSkin, new Set(photoPair ? [sharedCardPhoto(source)] : []));
   const photo = photoPair ? makePhoto(surface ? surface.mediaSpace : stage, from.photo, to.photo, from.sharedImage) : null;
@@ -494,6 +649,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
     for (const element of hidden) delete element.dataset.sharedHidden;
     if (detailBox) {
       delete detailBox.dataset.sharedDetailBox;
+      delete detailBox.dataset.sharedMorphBox;
       detailBox.style.removeProperty('--shared-detail-transform');
       detailBox.style.removeProperty('--shared-detail-radius');
     }
@@ -509,6 +665,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
       element.style.opacity = opacity;
     }
     scrim.remove();
+    elasticSkin?.frame.remove();
     stage.remove();
     onFinish();
   }
@@ -516,8 +673,9 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
   const initialDim = visual.dim;
   const initialContent = visual.content;
   const initialProgress = visual.progress ?? initialDim;
-  function paint([position], _velocity, moving) {
-    const p = unit(position);
+  function paint(position, velocity, moving) {
+    const shape = morph && morph.frame(position, velocity, moving);
+    const p = shape ? shape.progress : unit(position[0]);
     visual.dim = mix(initialDim, closing ? 0 : 1, p);
     visual.progress = mix(initialProgress, closing ? 0 : 1, p);
     visual.content = surface ? ramp(visual.progress, .15, .79) :
@@ -525,25 +683,37 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
     scrim.style.opacity = visual.dim;
     for (const { element } of content) element.style.opacity = visual.content;
     if (surface) {
-      visual.shell = { ...to.shell, box: mixBox(from.shell.box, to.shell.box, p),
+      visual.shell = { ...to.shell, box: shape ? shape.box : mixBox(from.shell.box, to.shell.box, p),
         radius: mix(from.shell.radius, to.shell.radius, p) };
       const box = visual.shell.box;
-      paintCardSurface(surface, box, visual.shell.radius, visual.progress);
+      const sides = shape ? shape.deformation.sides : null;
+      paintCardSurface(surface, box, visual.shell.radius, visual.progress, sides);
       surface.material.style.opacity = 1 - visual.content;
+      if (elasticSkin) {
+        visual.deformation = shape.deformation;
+        elasticSkin.paint(box, visual.shell.radius, sides);
+        elasticSkin.frame.style.opacity = visual.content;
+      }
       if (actionRail) actionRail.style.opacity = ramp(visual.progress, .76, 1);
       if (railEnd?.width && railEnd.height) {
         actionRail.style.transformOrigin = '0 0';
         actionRail.style.transform = `translate(${(railStart.left - railEnd.left) * (1 - p)}px,${(railStart.top - railEnd.top) * (1 - p)}px)
           scale(${mix(railStart.width / railEnd.width, 1, p)},${mix(railStart.height / railEnd.height, 1, p)})`;
       }
-      const dx = box[2] / detailBounds[2];
-      const dy = box[3] / detailBounds[3];
-      detailBox.style.setProperty('--shared-detail-transform',
-        `translate(${box[0]-detailBounds[0]}px,${box[1]-detailBounds[1]}px) scale(${dx},${dy})`);
-      detailBox.style.setProperty('--shared-detail-radius', `${visual.shell.radius / dx}px / ${visual.shell.radius / dy}px`);
+      if (shape) {
+        const { transform, scale } = fitContent(box, detailBounds);
+        detailBox.style.setProperty('--shared-detail-transform', transform);
+        detailBox.style.setProperty('--shared-detail-radius', `${visual.shell.radius / scale}px`);
+      } else {
+        const dx = box[2] / detailBounds[2];
+        const dy = box[3] / detailBounds[3];
+        detailBox.style.setProperty('--shared-detail-transform',
+          `translate(${box[0]-detailBounds[0]}px,${box[1]-detailBounds[1]}px) scale(${dx},${dy})`);
+        detailBox.style.setProperty('--shared-detail-radius', `${visual.shell.radius / dx}px / ${visual.shell.radius / dy}px`);
+      }
     }
     if (photo) {
-      visual.photo = movedPhoto(from.photo, to.photo, p);
+      visual.photo = movedPhoto(from.photo, to.photo, shape ? shape.retarget : p, shape ? shape.offset : undefined);
       paintPhoto(photo, to.photo, visual.photo);
     }
     if (!moving && p === 1) finish();
@@ -553,13 +723,17 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
     delete document.documentElement.dataset.sharedNative;
     if (photo) photo.frame.style.viewTransitionName = '';
     spring = createSpring(paint, { positionTolerance: .0015, velocityTolerance: .025 });
+    if (morph) {
+      morph.start(spring);
+      return;
+    }
     spring.snap([0]);
     const distance = from.gesture && Math.hypot(to.shell.box[0] - from.shell.box[0],
       to.shell.box[1] - from.shell.box[1], to.shell.box[2] - from.shell.box[2]);
     spring.moveTo([1], distance ? [Math.min(8, from.gesture.velocity * 1000 / distance)] : undefined);
   }
 
-  active = { overlay, finish, snapshot: () => {
+  active = { overlay, elastic: Boolean(morph), finish, snapshot: () => {
     if (nativeRunning) {
       const current = nativeFrame(from.photo);
       if (current) return { ...visual, photo: current, dim: Number(getComputedStyle(scrim).opacity),
@@ -601,6 +775,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
       parkCard(source);
       if (photo) conceal(overlay.querySelector('#modalImg'));
       detailBox.dataset.sharedDetailBox = '';
+      if (morph) detailBox.dataset.sharedMorphBox = '';
       stage.style.visibility = '';
       startFlip();
     };

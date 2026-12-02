@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { H, uuid } from './utils.js';
 import { t } from './i18n.js';
+import { animatePopover, cancelMotion } from './animations.js';
 import {
   cacheMediaBlob, extractDriveFileId, getCachedMediaBlobUrl, getDriveThumbnailUrl, getMediaKind, getMediaUrl,
   getUploadMediaType, isDriveUrl, isGifLikeMedia, refreshTelegramMediaUrl, uploadImage
@@ -570,7 +571,7 @@ class MediaManager {
 
   openMenu(entry, focus = true, action = '') {
     if (!entry?.node) return;
-    this.closeMenu();
+    if (this.menu.dataset.elasticPopover !== 'closing') this.closeMenu();
     if (focus) this.closeEditor();
     this.menuEntry = entry;
     const index = this.entries.indexOf(entry);
@@ -587,12 +588,13 @@ class MediaManager {
       button('closeMenu', t('common.close'))
     ].join('');
     this.menu.hidden = false;
+    this.menu.inert = false;
     this.menu.id ||= `${this.root.id}Actions`;
     const toggle = entry.node.querySelector('[aria-expanded]');
     toggle.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-controls', this.menu.id);
     if (typeof this.menu.showPopover === 'function') {
-      this.menu.showPopover();
+      if (!this.menu.matches(':popover-open')) this.menu.showPopover();
       const bounds = toggle.getBoundingClientRect();
       const { offsetWidth, offsetHeight } = this.menu;
       const inset = 8;
@@ -606,26 +608,35 @@ class MediaManager {
       this.menuEvents = new AbortController();
       const options = { signal: this.menuEvents.signal, passive: true };
       document.addEventListener('pointerdown', event => {
-        if (!this.menu.contains(event.target) && !entry.node.contains(event.target)) this.closeMenu();
+        if (!this.menu.contains(event.target) && !entry.node.contains(event.target)) this.closeMenu(false, true);
       }, options);
       this.root.closest('.form-panel')?.addEventListener('scroll', () => this.closeMenu(), options);
       window.addEventListener('resize', () => this.closeMenu(), options);
     }
+    animatePopover(this.menu, toggle, true);
     if (focus) {
       const preferred = action && this.menu.querySelector(`[data-media-action="${action}"]:not(:disabled)`);
       (preferred || this.menu.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
     }
   }
 
-  closeMenu(focus = false) {
+  closeMenu(focus = false, animate = focus) {
     const toggle = this.menuEntry?.node?.querySelector('[aria-expanded]');
     toggle?.setAttribute('aria-expanded', 'false');
     this.menuEvents?.abort();
     this.menuEvents = null;
-    if (typeof this.menu.hidePopover === 'function' && this.menu.matches(':popover-open')) this.menu.hidePopover();
-    this.menu.hidden = true;
     this.menuEntry = null;
     if (focus) toggle?.focus({ preventScroll: true });
+    const finish = () => {
+      if (typeof this.menu.hidePopover === 'function' && this.menu.matches(':popover-open')) this.menu.hidePopover();
+      this.menu.hidden = true;
+      this.menu.inert = false;
+    };
+    if (animate && !this.menu.hidden && animatePopover(this.menu, toggle, false, finish)) this.menu.inert = true;
+    else {
+      cancelMotion(this.menu);
+      finish();
+    }
   }
 
   async copyUrl(entry) {

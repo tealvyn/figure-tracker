@@ -111,7 +111,7 @@ export function bindStaticControls() {
   const dataMenuTrigger = dataMenu?.querySelector('summary');
   const syncDataMenu = () => {
     if (!dataMenu.open && dataActions?.contains(document.activeElement)) dataMenuTrigger?.focus();
-    setMotionVisible(dataActions, dataMenu.open, { hide: 'hidden', preset: 'menu' });
+    setMotionVisible(dataActions, dataMenu.open, { hide: 'hidden', preset: 'menu', anchor: dataMenuTrigger });
   };
   const setDataMenuOpen = open => {
     if (dataMenu.open === open) return;

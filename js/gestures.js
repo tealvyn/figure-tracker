@@ -1,4 +1,8 @@
-import { cancelMotionFrame, createSpring, isMotionVisible, onMotionChange, getMotionQuality, scheduleMotionFrame } from './animations.js';
+import {
+  cancelMotionFrame, createSpring, getElasticProfile, getMotionQuality, isMotionVisible,
+  onElasticChange, onMotionChange, scheduleMotionFrame
+} from './animations.js';
+import { captureSharedActor } from './shared-transitions.js';
 
 const MOBILE = '(max-width: 1024px)';
 const HAPTICS_KEY = 'fctGestureHaptics';
@@ -32,7 +36,7 @@ function frameWriter(paint) {
 }
 
 // All completions share the motion queue. Only the full mode uses the spring solver.
-function settle(from, to, paint, finish, velocity) {
+function settle(from, to, paint, finish, velocity, physics) {
   const quality = getMotionQuality();
   if (quality === 'off' || from.every((value, index) => value === to[index])) {
     paint(to);
@@ -47,7 +51,7 @@ function settle(from, to, paint, finish, velocity) {
     let atTarget = false;
     spring.snap(from);
     atTarget = true;
-    spring.moveTo(to, velocity);
+    spring.moveTo(to, velocity, physics);
     return () => spring.stop();
   }
   let remaining = .12;
@@ -168,20 +172,42 @@ export function bindDetailDrag(overlay, close) {
   let displayed = 0;
   let dim = 1;
   let height = 1;
+  let scale = 1;
+  let strain = 0;
+  let skin;
   let finishDismiss;
-  const writer = frameWriter(paint);
+  const writer = frameWriter(([y, contour]) => paint(y, contour));
 
-  function paint(y) {
+  function paint(y, contour = 0) {
     const quality = getMotionQuality();
     if (quality === 'off') return;
     displayed = y;
     const progress = clamp(y / height, 0, 1);
-    const scale = quality === 'full' ? 1 - .14 * progress : 1;
+    scale = quality === 'full' ? 1 - .14 * progress : 1;
     dim = 1 - .8 * progress;
     overlay.dataset.detailDrag = '';
     overlay.style.setProperty('--detail-y', `${y}px`);
     overlay.style.setProperty('--detail-scale', scale);
     overlay.style.setProperty('--detail-dim', dim);
+    const profile = quality === 'full' && getElasticProfile()?.morph;
+    if (!profile || (!contour && !skin)) return;
+    if (!skin) {
+      skin = captureSharedActor(box)?.shell;
+      if (!skin) return;
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = box;
+      panel.style.setProperty('--detail-morph-width', `${offsetWidth}px`);
+      panel.style.setProperty('--detail-morph-height', `${offsetHeight}px`);
+      panel.style.setProperty('--detail-morph-left', `${offsetLeft}px`);
+      panel.style.setProperty('--detail-morph-top', `${offsetTop}px`);
+      panel.style.setProperty('--detail-morph-fill', `${skin.image} ${skin.background}`);
+      panel.style.setProperty('--detail-morph-border', skin.border);
+      panel.style.setProperty('--detail-morph-shadow', skin.shadow);
+      panel.style.setProperty('--detail-morph-filter', skin.filter || 'none');
+      panel.style.setProperty('--detail-morph-radius', `${skin.radius}px`);
+      overlay.dataset.detailMorph = '';
+    }
+    strain = clamp(contour, -profile.drag * .5, profile.drag);
+    panel.style.setProperty('--detail-morph-strain', `${strain}px`);
   }
 
   function clear() {
@@ -190,8 +216,15 @@ export function bindDetailDrag(overlay, close) {
     writer.clear();
     displayed = 0;
     dim = 1;
+    scale = 1;
+    strain = 0;
+    skin = null;
     delete overlay.dataset.detailDrag;
+    delete overlay.dataset.detailMorph;
     for (const prop of ['--detail-y', '--detail-scale', '--detail-dim']) overlay.style.removeProperty(prop);
+    for (const name of ['width', 'height', 'left', 'top', 'fill', 'border', 'shadow', 'filter', 'radius', 'strain']) {
+      panel.style.removeProperty(`--detail-morph-${name}`);
+    }
     const finish = finishDismiss;
     finishDismiss = null;
     finish?.();
@@ -199,7 +232,10 @@ export function bindDetailDrag(overlay, close) {
 
   function returnToRest(velocity = 0) {
     writer.clear();
-    stop = settle([displayed], [0], ([y]) => paint(Math.max(0, y)), clear, [velocity * 1000]);
+    const profile = skin && getElasticProfile()?.morph;
+    stop = settle([displayed, strain], [0, 0], ([y, contour]) => paint(Math.max(0, y), contour),
+      clear, [velocity * 1000, profile ? clamp(velocity * 22, -30, 30) : 0],
+      profile ? [profile.spring] : undefined);
   }
 
   function start(event) {
@@ -213,12 +249,15 @@ export function bindDetailDrag(overlay, close) {
     const current = drag;
 
     return {
-      move({ dx, dy }) {
+      move({ dx, dy, vy }) {
         if (drag !== current) return false;
         current.intent ||= direction(dx, dy);
         if (current.intent !== 'y' || (dy < 0 && !current.y)) return false;
         current.y = Math.max(0, startY + dy);
-        writer.queue(current.y);
+        const profile = getMotionQuality() === 'full' && getElasticProfile()?.morph;
+        current.contour = profile ? clamp(current.y * .04 + vy * profile.leadTime * 420,
+          -profile.drag * .5, profile.drag) : 0;
+        writer.queue([current.y, current.contour]);
         if (!current.ticked && current.y >= height * .25) {
           current.ticked = true;
           pulse();
@@ -230,8 +269,9 @@ export function bindDetailDrag(overlay, close) {
         const dismiss = current.intent === 'y' && (current.y >= height * .25 || (current.y > 12 && vy >= FLICK_SPEED));
         drag = null;
         if (dismiss) {
+          if (!displayed) paint(current.y, current.contour);
           pulse();
-          close(Math.max(0, vy));
+          close(skin ? vy : Math.max(0, vy));
         } else returnToRest(vy);
         return Boolean(current.intent && current.y);
       },
@@ -239,18 +279,20 @@ export function bindDetailDrag(overlay, close) {
     };
   }
 
+  onElasticChange(() => { if (skin) clear(); });
   return {
     start, clear,
     take(velocity = 0) {
-      return displayed ? { dim, velocity, y: displayed } : null;
+      return displayed ? { dim, velocity, y: displayed, scale, skin, strain,
+        sides: [0, strain * scale * .22, 0, strain * scale] } : null;
     },
-    dismiss({ y, velocity, dim: startDim }, finish) {
+    dismiss({ y, velocity, dim: startDim, strain: startContour }, finish) {
       finishDismiss = finish;
-      stop = settle([y, startDim], [innerHeight, 0], ([offset, opacity]) => {
-        paint(offset);
+      stop = settle([y, startDim, startContour], [innerHeight, 0, 0], ([offset, opacity, contour]) => {
+        paint(offset, contour);
         dim = clamp(opacity, 0, 1);
         overlay.style.setProperty('--detail-dim', dim);
-      }, clear, [velocity * 1000, 0]);
+      }, clear, [velocity * 1000, 0, 0]);
     }
   };
 }

@@ -9,6 +9,25 @@
   transition: none;
 }
 
+#modalOverlay[data-detail-morph] .modal-wrap::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: var(--detail-morph-left);
+  top: calc(var(--detail-morph-top) - var(--detail-morph-strain) * .22);
+  width: var(--detail-morph-width);
+  height: calc(var(--detail-morph-height) + var(--detail-morph-strain) * 1.22);
+  background: var(--detail-morph-fill);
+  border: var(--detail-morph-border);
+  border-radius: calc(var(--detail-morph-radius) + var(--detail-morph-strain) * .1012)
+    calc(var(--detail-morph-radius) + var(--detail-morph-strain) * .1012)
+    calc(var(--detail-morph-radius) + var(--detail-morph-strain) * .46)
+    calc(var(--detail-morph-radius) + var(--detail-morph-strain) * .46);
+  box-shadow: var(--detail-morph-shadow);
+  backdrop-filter: var(--detail-morph-filter);
+  -webkit-backdrop-filter: var(--detail-morph-filter);
+}
+
 #lightboxOverlay {
   overflow: hidden;
   touch-action: pan-y;

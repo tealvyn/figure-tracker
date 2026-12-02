@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'figure-tracker-v56-mobile-glass-system';
-const RELEASE_QUERY = '?v=mobile-glass-56';
+const CACHE_VERSION = 'figure-tracker-v58-elastic-morphing';
+const RELEASE_QUERY = '?v=elastic-morphing-58';
 // Match the versioned imports in index.html.
 const RELEASE_MODULES = [
+  './js/animations.js', './js/glass-glare.js', './js/liquid-glass.js', './js/shared-transitions.js', './js/gestures.js',
   './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/collection-view.js',
   './js/command-palette.js', './js/events.js', './js/event-themes.js', './js/notifications.js',
   './js/glass-optics.js', './js/i18n.js', './js/main.js', './js/market-observations.js',

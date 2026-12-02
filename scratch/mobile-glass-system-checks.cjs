@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { startServer } = require('./performance-stress.cjs');
 const installProbe = require('./performance-probe.cjs');
 
-const settle = page => page.waitForFunction(() => !document.querySelector('.shared-stage, [data-motion-phase]'));
+const settle = page => page.waitForFunction(() => !document.querySelector('.shared-stage, [data-motion-phase], [data-elastic-popover]'));
 const tab = (page, name) => page.evaluate(name => switchTab(name, { animate: false }), name);
 const panelClass = /\bglass-(?:panel|section)\b/;
 const floatingClass = /\bglass-(?:floating|toolbar|actionbar|menu|modal-footer)\b/;
@@ -166,6 +166,7 @@ async function menusAndForms(page) {
   const stockRest = await surface(page, '#catalogQuickStock', /\bglass-pill\b/);
   await page.locator('#catalogFiltersToggle').tap();
   const filters = page.locator('#catalogFiltersPanel');
+  await settle(page);
   floating(await surface(page, '#catalogFiltersPanel', floatingClass), dock);
   assert.equal(await filters.evaluate(node => node.matches(':modal')), true);
   await page.locator('#catalogFilterStock').selectOption('in_stock');
@@ -190,6 +191,7 @@ async function menusAndForms(page) {
   });
   await page.locator('#figureMedia [data-media-action="menu"][aria-expanded]').tap();
   const mediaMenu = '#figureMediaActions';
+  await settle(page);
   floating(await surface(page, mediaMenu, floatingClass), dock);
   assert.equal(await page.locator(mediaMenu).evaluate(node => node.matches(':popover-open')), true);
   await page.locator(`${mediaMenu} [data-media-action="closeMenu"]`).tap();

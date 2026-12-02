@@ -157,7 +157,9 @@ async function motionChecks({ check, page, browser, url }) {
     await page.mouse.down();
     await page.waitForFunction(() => {
       const card = document.querySelector('.gallery-card');
-      return Number(card.style.getPropertyValue('--glass-glare-strength')) > .95 && Number(getComputedStyle(card).scale) < .999;
+      const shell = Number.parseFloat(card.style.getPropertyValue('--elastic-axes'));
+      return Number(card.style.getPropertyValue('--glass-glare-strength')) > .95 &&
+        shell < .999 && getComputedStyle(card).scale === 'none';
     });
     await page.mouse.move(5, 5);
     await page.mouse.up();
@@ -247,12 +249,18 @@ async function motionChecks({ check, page, browser, url }) {
       const errors = [];
       phone.on('pageerror', error => errors.push(error.message));
       await phone.goto(url, { waitUntil: 'networkidle' });
+      const wishTab = phone.locator('#mainTabs > [data-tab="wishlist"]');
+      await wishTab.tap();
+      await phone.waitForFunction(() => appState.currentTab === 'wishlist');
+      await phone.waitForFunction(indicatorSettled);
       const input = await mobile.newCDPSession(phone);
       await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 335, y: 265 }] });
       await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 105, y: 267 }] });
       await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await phone.waitForFunction(() => appState.currentTab === 'wishlist');
+      await phone.waitForFunction(() => appState.currentTab === 'gallery');
       await phone.waitForFunction(indicatorSettled);
+      assert(await wishTab.evaluate(node => !node.matches('.active, [aria-current], [data-motion-press]') &&
+        !node.style.getPropertyValue('--glass-glare-strength') && getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)'));
       const active = phone.locator('.nav-tab.active');
       await active.dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 21, isPrimary: true, button: 0, clientX: 90, clientY: 140 });
       await phone.waitForFunction(() => document.querySelector('.nav-tab.active').hasAttribute('data-motion-press'));

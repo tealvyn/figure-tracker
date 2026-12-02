@@ -15,15 +15,15 @@
   <meta name="apple-mobile-web-app-title" content="Figure Tracker">
   <link rel="manifest" href="manifest.json?v=20260630">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=20260630">
-  <link rel="stylesheet" href="styles.css?v=mobile-glass-56">
-  <link rel="stylesheet" href="animations.css?v=spatial-2">
+  <link rel="stylesheet" href="styles.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="animations.css?v=elastic-morphing-58">
   <link rel="stylesheet" href="glass-optics.css?v=spatial-2">
-  <link rel="stylesheet" href="shared-transitions.css?v=order-transitions">
-  <link rel="stylesheet" href="gestures.css?v=spatial-2">
-  <link rel="stylesheet" href="spatial.css?v=mobile-glass-56">
-  <link rel="stylesheet" href="media-manager.css?v=mobile-glass-56">
-  <link rel="stylesheet" href="event-themes.css?v=mobile-glass-56">
-  <link rel="stylesheet" href="glass-system.css?v=mobile-glass-56">
+  <link rel="stylesheet" href="shared-transitions.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="gestures.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="spatial.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="media-manager.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="event-themes.css?v=elastic-morphing-58">
+  <link rel="stylesheet" href="glass-system.css?v=elastic-morphing-58">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -401,6 +401,14 @@
                 <p id="motionReducedNote" class="text-xs" data-i18n="settings.motionReduced" hidden>Движение отключено системной настройкой.</p>
               </div>
               <div class="form-group">
+                <label for="sElasticMotion" class="form-label text-xs font-semibold text-slate-600 mb-1" data-i18n="settings.elasticMotion">Эластичность интерфейса</label>
+                <select id="sElasticMotion" class="w-full p-2 rounded-xl text-xs">
+                  <option value="off" data-i18n="settings.elasticOff">Выключена</option>
+                  <option value="soft" data-i18n="settings.elasticSoft" selected>Мягкая</option>
+                  <option value="expressive" data-i18n="settings.elasticExpressive">Выраженная</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label class="text-xs font-semibold flex items-center gap-2">
                   <input id="sGestureHaptics" type="checkbox">
                   <span data-i18n="settings.gestureHaptics">Тактильный отклик жестов</span>
@@ -679,30 +687,35 @@
   <script type="importmap">
     {
       "imports": {
-        "./js/catalog-history.js": "./js/catalog-history.js?v=mobile-glass-56",
-        "./js/catalog-import.js": "./js/catalog-import.js?v=mobile-glass-56",
-        "./js/catalog-search.js": "./js/catalog-search.js?v=mobile-glass-56",
-        "./js/collection-view.js": "./js/collection-view.js?v=mobile-glass-56",
-        "./js/command-palette.js": "./js/command-palette.js?v=mobile-glass-56",
-        "./js/events.js": "./js/events.js?v=mobile-glass-56",
-        "./js/event-themes.js": "./js/event-themes.js?v=mobile-glass-56",
-        "./js/notifications.js": "./js/notifications.js?v=mobile-glass-56",
-        "./js/glass-optics.js": "./js/glass-optics.js?v=mobile-glass-56",
-        "./js/i18n.js": "./js/i18n.js?v=mobile-glass-56",
-        "./js/main.js": "./js/main.js?v=mobile-glass-56",
-        "./js/market-observations.js": "./js/market-observations.js?v=mobile-glass-56",
-        "./js/market-tracking.js": "./js/market-tracking.js?v=mobile-glass-56",
-        "./js/ui.js": "./js/ui.js?v=mobile-glass-56",
-        "./js/wishlist-view.js": "./js/wishlist-view.js?v=mobile-glass-56",
-        "./js/state.js": "./js/state.js?v=mobile-glass-56",
-        "./js/product-meta.js": "./js/product-meta.js?v=mobile-glass-56",
-        "./js/spatial-navigation.js": "./js/spatial-navigation.js?v=mobile-glass-56",
-        "./js/utils.js": "./js/utils.js?v=mobile-glass-56",
-        "./js/media-manager.js": "./js/media-manager.js?v=mobile-glass-56"
+        "./js/animations.js": "./js/animations.js?v=elastic-morphing-58",
+        "./js/glass-glare.js": "./js/glass-glare.js?v=elastic-morphing-58",
+        "./js/liquid-glass.js": "./js/liquid-glass.js?v=elastic-morphing-58",
+        "./js/shared-transitions.js": "./js/shared-transitions.js?v=elastic-morphing-58",
+        "./js/gestures.js": "./js/gestures.js?v=elastic-morphing-58",
+        "./js/catalog-history.js": "./js/catalog-history.js?v=elastic-morphing-58",
+        "./js/catalog-import.js": "./js/catalog-import.js?v=elastic-morphing-58",
+        "./js/catalog-search.js": "./js/catalog-search.js?v=elastic-morphing-58",
+        "./js/collection-view.js": "./js/collection-view.js?v=elastic-morphing-58",
+        "./js/command-palette.js": "./js/command-palette.js?v=elastic-morphing-58",
+        "./js/events.js": "./js/events.js?v=elastic-morphing-58",
+        "./js/event-themes.js": "./js/event-themes.js?v=elastic-morphing-58",
+        "./js/notifications.js": "./js/notifications.js?v=elastic-morphing-58",
+        "./js/glass-optics.js": "./js/glass-optics.js?v=elastic-morphing-58",
+        "./js/i18n.js": "./js/i18n.js?v=elastic-morphing-58",
+        "./js/main.js": "./js/main.js?v=elastic-morphing-58",
+        "./js/market-observations.js": "./js/market-observations.js?v=elastic-morphing-58",
+        "./js/market-tracking.js": "./js/market-tracking.js?v=elastic-morphing-58",
+        "./js/ui.js": "./js/ui.js?v=elastic-morphing-58",
+        "./js/wishlist-view.js": "./js/wishlist-view.js?v=elastic-morphing-58",
+        "./js/state.js": "./js/state.js?v=elastic-morphing-58",
+        "./js/product-meta.js": "./js/product-meta.js?v=elastic-morphing-58",
+        "./js/spatial-navigation.js": "./js/spatial-navigation.js?v=elastic-morphing-58",
+        "./js/utils.js": "./js/utils.js?v=elastic-morphing-58",
+        "./js/media-manager.js": "./js/media-manager.js?v=elastic-morphing-58"
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=mobile-glass-56"></script>
+  <script type="module" src="js/main.js?v=elastic-morphing-58"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- ДИНАМИЧЕСКИЙ ФОН И ИНИЦИАЛИЗАЦИЯ ИКОНОК -->

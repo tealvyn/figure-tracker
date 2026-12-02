@@ -13,7 +13,7 @@ const engine = args.engine || 'floorp';
 const checkpoints = (args.cycles || '0,10,50,100,200').split(',').map(Number);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const extra = {
-  'js/animations.js': '({ jobs:frameJobs.size,effects:effects.size })',
+  'js/animations.js': '({ jobs:frameJobs.size,effects:effects.size,popovers:popoverEffects.size })',
   'js/shared-transitions.js': '({ running:Boolean(active),parked:Boolean(parkedCard) })',
   'js/glass-glare.js': '({ lights:lights.size,detached:[...lights.keys()].filter(node=>!node.isConnected).length,scales:scales.size,pressed:pressed.size,pending:pending.size })',
   'js/glass-optics.js': '({ surfaces:surfaces.size,maps:maps.size,photoMoving })',

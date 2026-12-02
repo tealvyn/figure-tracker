@@ -88,7 +88,7 @@ function updateDock() {
 export function closeDockMore() {
   if (!narrow?.matches || !isMotionVisible(extra)) return false;
   more.setAttribute('aria-expanded', 'false');
-  setMotionVisible(extra, false, { hide: 'hidden', preset: 'menu', focus: '.nav-tab' });
+  setMotionVisible(extra, false, { hide: 'hidden', preset: 'menu', anchor: more, focus: '.nav-tab' });
   return true;
 }
 
@@ -165,7 +165,7 @@ export function initSpatialNavigation() {
   more.addEventListener('click', () => {
     if (closeDockMore()) return;
     more.setAttribute('aria-expanded', 'true');
-    setMotionVisible(extra, true, { hide: 'hidden', preset: 'menu', focus: '.nav-tab' });
+    setMotionVisible(extra, true, { hide: 'hidden', preset: 'menu', anchor: more, focus: '.nav-tab' });
   });
   document.addEventListener('click', event => {
     if (dock.contains(event.target) || extra.contains(event.target)) return;

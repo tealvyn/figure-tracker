@@ -258,7 +258,7 @@ body[data-glass="clear"] .app-background::after { opacity: .87; }
   stroke-width: 1.8;
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.nav-dock, .dock-extra[data-mobile-popover]) :is(.nav-tab, .dock-more, .dock-expand):not(.active):hover { background: var(--control-surface); }
+  body:not([data-touch-nav]) :is(.nav-dock, .dock-extra[data-mobile-popover]) :is(.nav-tab, .dock-more, .dock-expand):not(.active):hover { background: var(--control-surface); }
 }
 .nav-dock :is(.nav-tab, .dock-more).active { color: var(--frost-ink); }
 .nav-dock:not([data-nav-indicator]) :is(.nav-tab, .dock-more).active,

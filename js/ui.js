@@ -21,6 +21,7 @@ import {
   setMotionVisible, switchMotionPane
 } from './animations.js';
 import { syncArchiveIndicator, syncLiquidNavigation } from './liquid-glass.js';
+import { clearDockGlare } from './glass-glare.js';
 import { bindDetailDrag, bindLightboxDrag, initPointerGestures } from './gestures.js';
 import { closeDockMore, syncWorkspaceNavigation } from './spatial-navigation.js';
 import {
@@ -995,7 +996,7 @@ function refreshVisibleEntitySearch() {
 export function hideGlobalSearchResults() {
   const box = document.getElementById('globalSearchResults');
   if (!box || box.hasAttribute('data-search-detail')) return;
-  setMotionVisible(box, false, { ...searchMotion, onHidden: () => { box.innerHTML = ''; } });
+  setMotionVisible(box, false, { ...searchMotion, anchor: document.getElementById('globalSearchInput'), onHidden: () => { box.innerHTML = ''; } });
   appState.globalSearchResults = [];
   if (appState.historyLayer === 'search') appState.historyLayer = null;
 }
@@ -1032,7 +1033,7 @@ export function renderGlobalSearchResults() {
   }).join('');
   updateGlobalSearchDropdownTop();
   if (!isMotionVisible(box)) pushUiHistory('search');
-  setMotionVisible(box, true, searchMotion);
+  setMotionVisible(box, true, { ...searchMotion, anchor: document.getElementById('globalSearchInput') });
 }
 
 export function openGlobalSearchResult(index = 0, trigger) {
@@ -2389,7 +2390,8 @@ export function toggleOrderHidden(orderNumber) {
 }
 
 export function updateSuggestions() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const input = document.getElementById('searchInput');
+  const q = input.value.trim().toLowerCase();
   const box = document.getElementById('searchSuggestions');
   if (!q) { hideSidebarSuggestions(); return; }
   const hits = [];
@@ -2409,11 +2411,12 @@ export function updateSuggestions() {
     const highlighted = H(h.slice(0, idx)) + '<mark>' + H(h.slice(idx, idx + q.length)) + '</mark>' + H(h.slice(idx + q.length));
     return `<div class="search-suggestion" onmousedown="applySuggestion('${H(h)}')">${highlighted}</div>`;
   }).join('');
-  setMotionVisible(box, true, searchMotion);
+  setMotionVisible(box, true, { ...searchMotion, anchor: input });
 }
 
 export function hideSidebarSuggestions() {
-  setMotionVisible(document.getElementById('searchSuggestions'), false, searchMotion);
+  setMotionVisible(document.getElementById('searchSuggestions'), false,
+    { ...searchMotion, anchor: document.getElementById('searchInput') });
 }
 
 export function applySuggestion(val) {
@@ -4121,6 +4124,7 @@ export function closeEntityDetail(velocity = 0) {
     from.dim = gesture.dim;
     from.progress = 1;
     from.gesture = gesture;
+    if (gesture.skin) from.shell.radius = gesture.skin.radius * gesture.scale;
     gesture.rail = overlay.querySelector('.modal-side-actions')?.getBoundingClientRect();
   }
   detailDrag?.clear();
@@ -4621,7 +4625,7 @@ export function toggleFilters(force) {
   }
   else if (appState.historyLayer === 'menu') appState.historyLayer = null;
   btn.setAttribute('aria-expanded', String(shouldOpen));
-  setMotionVisible(panel, shouldOpen, { hide: 'hidden', preset: 'menu', focus: '.filter-heading button' });
+  setMotionVisible(panel, shouldOpen, { hide: 'hidden', preset: 'menu', anchor: btn, focus: '.filter-heading button' });
 }
 
 export function closeFilters() {
@@ -4648,10 +4652,15 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
   const tab = String(tabId || 'collection').replace(/^view-/, '');
   try { localStorage.setItem('activeTab', tab); localStorage.setItem('currentTab', tab); } catch (e) {}
   const previousTab = appState.currentTab;
-  if (previousTab === 'catalog' && tab !== 'catalog') closeCatalogFilters({ restoreFocus: false });
+  if (previousTab === 'catalog' && tab !== 'catalog') closeCatalogFilters({ restoreFocus: false, animate: false });
+  if (previousTab !== tab) clearDockGlare();
   if (previousTab !== tab && appState.selectedOrder && [previousTab, tab].includes('cancelled')) discardOrderScreen();
   const collection = document.getElementById('view-collection');
   if (previousTab === 'collection' && tab !== previousTab && collection) interruptSharedTransition(collection);
+  if (previousTab !== tab) {
+    interruptSharedTransition(document.getElementById('modalOverlay'));
+    if (previousTab === 'cancelled') interruptSharedTransition(document.getElementById('view-cancelled'));
+  }
   if (STANDALONE_TABS.has(tab) && previousTab !== tab && !appState.standaloneTabHistory) {
     pushUiHistory('tab');
     appState.standaloneTabHistory = true;

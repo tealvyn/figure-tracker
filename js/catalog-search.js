@@ -3,6 +3,7 @@ import { catalogProductAddress, catalogStores } from './catalog-sources.js';
 import { getLang, t } from './i18n.js';
 import { H, iconMarkup } from './utils.js';
 import { decodeCatalogText } from './product-meta.js';
+import { animatePopover, cancelMotion } from './animations.js';
 
 const stockBucket = value => ['preorder', 'in_stock'].includes(value) ? value
   : ['out_of_stock', 'sold_out', 'preorder_closed', 'discontinued', 'backorder'].includes(value) ? 'out_of_stock' : 'unknown';
@@ -10,14 +11,24 @@ const invalidResponse = () => Object.assign(new Error('Invalid catalog search re
 let prepareSearchSources;
 const VIEW_KEY = 'fctCatalogView';
 
-export function closeCatalogFilters({ restoreFocus = true } = {}) {
+export function closeCatalogFilters({ restoreFocus = true, animate = true } = {}) {
   const panel = document.getElementById('catalogFiltersPanel');
   if (!panel?.open) return false;
-  panel.close();
   const toggle = document.getElementById('catalogFiltersToggle');
+  const opener = panel.catalogOpener || toggle;
+  const finish = () => {
+    panel.close();
+    panel.inert = false;
+    panel.catalogOpener = null;
+    if (restoreFocus && opener.isConnected) opener.focus({ preventScroll: true });
+  };
   toggle.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) (panel.catalogOpener || toggle).focus({ preventScroll: true });
-  panel.catalogOpener = null;
+  if (animate && panel.dataset.elasticPopover === 'closing') return true;
+  if (animate && animatePopover(panel, opener, false, finish)) panel.inert = true;
+  else {
+    cancelMotion(panel);
+    finish();
+  }
   return true;
 }
 
@@ -427,11 +438,18 @@ export function bindCatalogSearch(startImport) {
     render();
   });
   function openFilters(opener, field) {
-    if (closeCatalogFilters()) return;
+    if (filtersPanel.open && filtersPanel.dataset.elasticPopover !== 'closing') {
+      closeCatalogFilters();
+      return;
+    }
     filtersPanel.catalogOpener = opener;
-    if (mobile.matches) filtersPanel.showModal();
-    else filtersPanel.show();
+    filtersPanel.inert = false;
+    if (!filtersPanel.open) {
+      if (mobile.matches) filtersPanel.showModal();
+      else filtersPanel.show();
+    }
     filtersToggle.setAttribute('aria-expanded', 'true');
+    animatePopover(filtersPanel, opener, true);
     field?.focus({ preventScroll: true });
   }
   filtersToggle.addEventListener('click', () => openFilters(filtersToggle));
@@ -443,7 +461,7 @@ export function bindCatalogSearch(startImport) {
     if (!filtersPanel.open || filtersToggle.contains(event.target) || filtersPanel.catalogOpener?.contains(event.target)) return;
     if (event.target === filtersPanel || !filtersPanel.contains(event.target)) closeCatalogFilters({ restoreFocus: mobile.matches });
   });
-  mobile.addEventListener('change', () => closeCatalogFilters());
+  mobile.addEventListener('change', () => closeCatalogFilters({ restoreFocus: false, animate: false }));
   chips.addEventListener('click', event => {
     const chip = event.target.closest('[data-catalog-clear]');
     if (!chip) return;
