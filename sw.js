@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'figure-tracker-v58-elastic-morphing';
-const RELEASE_QUERY = '?v=elastic-morphing-58';
+const CACHE_VERSION = 'figure-tracker-v59-elastic-smoothness';
+const RELEASE_QUERY = '?v=elastic-smoothness-59';
 // Match the versioned imports in index.html.
 const RELEASE_MODULES = [
   './js/animations.js', './js/glass-glare.js', './js/liquid-glass.js', './js/shared-transitions.js', './js/gestures.js',

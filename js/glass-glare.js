@@ -110,7 +110,7 @@ function clearElasticPress(element) {
   updateOpticsPress(element, 1);
 }
 
-function elasticPress(contact, releasing, cancelled = false) {
+function elasticPress(contact, releasing) {
   const { control, profile, vx, vy } = contact;
   let spring = scales.get(control);
   if (!spring) {
@@ -130,9 +130,11 @@ function elasticPress(contact, releasing, cancelled = false) {
         clearElasticPress(control);
         return;
       }
-      control.dataset.motionPress = '';
-      control.dataset.elasticPress = '';
-      const depth = clamp(pressure, -profile.rebound, .067);
+      if (!control.hasAttribute('data-elastic-press')) {
+        control.dataset.motionPress = '';
+        control.dataset.elasticPress = '';
+      }
+      const depth = pressure < 0 ? profile.rebound * Math.tanh(pressure / profile.rebound) : pressure;
       const dx = biasX / PRESS_DIRECTION_UNIT;
       const dy = biasY / PRESS_DIRECTION_UNIT;
       const x = clamp(1 - depth * (1 + Math.abs(dx) * .32 - Math.abs(dy) * .30), .938, 1 + profile.rebound);
@@ -149,8 +151,7 @@ function elasticPress(contact, releasing, cancelled = false) {
   }
   const speed = Math.min(1, Math.hypot(vx, vy) / .95);
   if (releasing) {
-    spring.moveTo([0, 0, 0], undefined, [profile.release],
-      cancelled ? undefined : [-profile.impulse * (1 + speed * .42), 0, 0]);
+    spring.moveTo([0, 0, 0], undefined, [profile.release]);
   } else {
     const { biasX, biasY } = contact;
     const depth = profile.depth * (control.matches(BUTTON) ? 1 : .68);
@@ -164,7 +165,7 @@ function release(event, allowHover = false) {
   if (!contact) return;
   pressed.delete(event.pointerId);
   if (contact.control && scales.has(contact.control)) {
-    if (contact.profile) elasticPress(contact, true, !allowHover);
+    if (contact.profile) elasticPress(contact, true);
     else pressScale(contact.control, 1);
   }
   if (!contact.card) return;

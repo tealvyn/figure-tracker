@@ -156,6 +156,11 @@ function syncPhotos() {
 function readSurface(surface, measuring) {
   if (!measuring && !surface.dirty) return;
   surface.dirty = false;
+  if (surface.nextGeometry) {
+    surface.geometry = surface.nextGeometry;
+    surface.nextGeometry = null;
+    return;
+  }
   const box = surface.element.getBoundingClientRect();
   const { clientLeft, clientTop, clientWidth, clientHeight, offsetWidth, offsetHeight } = surface.element;
   if (!clientWidth || !clientHeight || !box.width || !box.height) {
@@ -208,12 +213,14 @@ function paintSurface(surface, frameBox, anchor, updatePhoto, changed) {
   }
 }
 
+let backgroundGeometry;
 function paintOptics() {
   if (!svg) return false;
   const updatePhoto = photoDirty || photoMoving;
   if (updatePhoto) syncPhotos();
   photoDirty = false;
-  const modalMoving = Boolean(modal?.dataset.motionPhase);
+  // FLIP owns the rail's geometry and invalidates it when the pose changes.
+  const modalMoving = Boolean(modal?.dataset.motionPhase && !modal.hasAttribute('data-shared-flight'));
   const needed = [];
   for (const surface of surfaces.values()) {
     const measuring = layoutDirty || (modalMoving && modal?.contains(surface.element));
@@ -221,13 +228,17 @@ function paintOptics() {
     readSurface(surface, measuring);
     if (changed || updatePhoto) needed.push({ surface, changed });
   }
-  layoutDirty = false;
   if (needed.length) {
-    const frameBox = frames[0].getBoundingClientRect();
-    const position = getComputedStyle(frames[0]).backgroundPosition.split(' ');
-    const anchor = [0, 1].map(index => position[index]?.endsWith('%') ? parseFloat(position[index]) / 100 : .5);
+    if (!backgroundGeometry || layoutDirty || updatePhoto) {
+      const frameBox = frames[0].getBoundingClientRect();
+      const position = getComputedStyle(frames[0]).backgroundPosition.split(' ');
+      const anchor = [0, 1].map(index => position[index]?.endsWith('%') ? parseFloat(position[index]) / 100 : .5);
+      backgroundGeometry = { frameBox, anchor };
+    }
+    const { frameBox, anchor } = backgroundGeometry;
     for (const { surface, changed } of needed) paintSurface(surface, frameBox, anchor, updatePhoto, changed);
   }
+  layoutDirty = false;
   return photoMoving || modalMoving;
 }
 
@@ -242,7 +253,7 @@ function startOptics() {
   listeners = new AbortController();
   const layoutChanged = () => {
     layoutDirty = true;
-    scheduleMotionFrame(paintOptics);
+    scheduleMotionFrame(paintOptics, true);
   };
   const options = { passive: true, signal: listeners.signal };
   window.addEventListener('resize', layoutChanged, options);
@@ -256,7 +267,7 @@ function startOptics() {
       if (surface) surface.dirty = true;
       else layoutDirty = true;
     }
-    scheduleMotionFrame(paintOptics);
+    scheduleMotionFrame(paintOptics, true);
   });
   document.querySelectorAll('[data-glass-lens]').forEach((element, index) => {
     surfaces.set(element, { element, kind: element.dataset.glassLens, index, stretch: 0, presses: new Map(), dirty: true });
@@ -268,13 +279,13 @@ function startOptics() {
       if (frames.includes(target)) photoDirty = true;
       else layoutDirty = true;
     }
-    scheduleMotionFrame(paintOptics);
+    scheduleMotionFrame(paintOptics, true);
   });
   for (const frame of frames) mutationObserver.observe(frame, { attributes: true, attributeFilter: ['style'] });
   if (sidebar) mutationObserver.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
   if (modal) mutationObserver.observe(modal, { attributes: true, attributeFilter: ['style', 'data-motion-phase'] });
   photoDirty = layoutDirty = true;
-  scheduleMotionFrame(paintOptics);
+  scheduleMotionFrame(paintOptics, true);
 }
 
 function stopOptics() {
@@ -289,14 +300,23 @@ function stopOptics() {
   svg = null;
   photos = [];
   photoMoving = false;
+  backgroundGeometry = null;
 }
 
-export function updateOpticsStretch(element, amount) {
+export function updateOpticsStretch(element, amount, geometry) {
   const surface = surfaces.get(element);
   if (!surface) return;
   surface.stretch = amount;
+  surface.nextGeometry = geometry;
   surface.dirty = true;
-  scheduleMotionFrame(paintOptics);
+  scheduleMotionFrame(paintOptics, true);
+}
+
+export function updateOpticsLayout(element) {
+  const surface = surfaces.get(element);
+  if (!surface) return;
+  surface.dirty = true;
+  scheduleMotionFrame(paintOptics, true);
 }
 
 export function updateOpticsPress(control, scale) {
@@ -316,7 +336,7 @@ export function updateOpticsPress(control, scale) {
     surface.presses.set(control, Math.min(1, (1 - scale) / .03));
   }
   surface.dirty = true;
-  scheduleMotionFrame(paintOptics);
+  scheduleMotionFrame(paintOptics, true);
 }
 
 export function initGlassOptics() {

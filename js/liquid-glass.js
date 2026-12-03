@@ -13,35 +13,42 @@ function createIndicator(root, indicator, findActive, elastic = false) {
   let destination;
   let horizontal = true;
   let direction = 1;
+  let layout;
   const spring = createSpring(([x, y, width, height, leadX, leadY], [dx, dy], moving) => {
     const profile = elastic && getElasticProfile();
-    if (profile && moving) {
+    if (profile && layout) {
       const gap = horizontal ? leadX - x : leadY - y;
       const along = horizontal ? width : height;
       const cross = horizontal ? height : width;
       const headDirection = Math.sign(gap) || direction;
       const distance = Math.abs(horizontal ? x - destination[0] : y - destination[1]);
-      const receding = headDirection === direction ? 0 : clamp(1 - distance / (along * .18), 0, 1);
-      const extension = Math.min(Math.abs(gap), profile.stretch) * (1 - receding) -
-        Math.min(Math.abs(gap), 5, along * .07) * receding;
+      const returnPhase = clamp(1 - distance / (along * .20), 0, 1);
+      const receding = headDirection === direction ? 0 : returnPhase ** 2 * (3 - 2 * returnPhase);
+      const stretch = profile.stretch * Math.tanh(Math.abs(gap) / profile.stretch);
+      const extension = stretch * (1 - receding) - stretch * .28 * receding;
       const taper = extension / profile.stretch;
-      const crossDelta = taper * Math.min(cross * .085, 4);
+      const crossDelta = taper * Math.min(cross * .055, 2.5);
       const start = headDirection < 0 ? -extension : 0;
       const left = horizontal ? x + start : x + crossDelta / 2;
       const top = horizontal ? y + crossDelta / 2 : y + start;
       const w = Math.max(1, horizontal ? width + extension : width - crossDelta);
       const h = Math.max(1, horizontal ? height - crossDelta : height + extension);
       const dome = Math.min(w, h) / 2;
-      const head = dome * (1 + Math.max(0, taper) * .28);
-      const tail = dome * (1 - Math.max(0, taper) * .23);
+      const head = dome * (1 + Math.max(0, taper) * .16);
+      const tail = dome * (1 - Math.max(0, taper) * .14);
       const corners = horizontal
         ? (headDirection > 0 ? [tail, head, head, tail] : [head, tail, tail, head])
         : (headDirection > 0 ? [tail, tail, head, head] : [head, head, tail, tail]);
-      indicator.style.borderRadius = corners.map(radius => `${radius.toFixed(2)}px`).join(' ');
-      indicator.style.transform = `translate3d(${left}px,${top}px,0)`;
-      indicator.style.width = `${w}px`;
-      indicator.style.height = `${h}px`;
-      updateOpticsStretch(indicator, clamp(Math.abs(taper), 0, 1));
+      const sx = w / layout.width;
+      const sy = h / layout.height;
+      if (moving) {
+        indicator.style.borderRadius = corners.map(radius => `${(radius / sx).toFixed(2)}px`).join(' ') +
+          ' / ' + corners.map(radius => `${(radius / sy).toFixed(2)}px`).join(' ');
+      } else indicator.style.removeProperty('border-radius');
+      indicator.style.transform = `translate3d(${left}px,${top}px,0) scale(${sx},${sy})`;
+      updateOpticsStretch(indicator, clamp(Math.abs(taper), 0, 1), {
+        x: layout.x + left + layout.borderLeft * sx, y: layout.y + top + layout.borderTop * sy, sx, sy, profile: 'nav'
+      });
       return;
     }
     indicator.style.removeProperty('border-radius');
@@ -77,10 +84,20 @@ function createIndicator(root, indicator, findActive, elastic = false) {
     }
     const target = elastic ? [x, y, width, height, x, y] : [x, y, width, height];
     const profile = elastic && getElasticProfile();
+    if (profile) {
+      const style = getComputedStyle(indicator);
+      layout = {
+        x: rootBox.left + root.clientLeft, y: rootBox.top + root.clientTop, width, height,
+        borderLeft: parseFloat(style.borderLeftWidth) || 0, borderTop: parseFloat(style.borderTopWidth) || 0
+      };
+      indicator.style.transformOrigin = '0 0';
+      indicator.style.width = `${width}px`;
+      indicator.style.height = `${height}px`;
+    } else layout = null;
+    destination = target;
     if (jumpToTarget || (!profile && getMotionQuality() !== 'full')) spring.snap(target);
     else spring.moveTo(target, undefined, profile ?
       [profile.trail, profile.trail, profile.lead, profile.lead, profile.lead, profile.lead] : undefined);
-    destination = target;
     root.dataset.navIndicator = '';
     jumpToTarget = false;
     return false;

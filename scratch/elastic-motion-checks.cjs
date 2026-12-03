@@ -41,7 +41,7 @@ async function testPress(mode) {
   pointer('down');
   await qaWait(28);
   pointer('move', 8);
-  await qaWait(110);
+  await qaWait(184);
   const compressed = axes();
   const pushed = getComputedStyle(control, '::before').scale;
   const hit = control.getBoundingClientRect();
@@ -74,7 +74,7 @@ async function testIndicator(size) {
   const root = document.getElementById('appSidebar');
   const bubble = document.getElementById('liquidNavIndicator');
   const original = root.querySelector('.nav-tab.active');
-  const length = node => size === 'mobile' ? node.offsetWidth : node.offsetHeight;
+  const length = node => node.getBoundingClientRect()[size === 'mobile' ? 'width' : 'height'];
   const rest = length(bubble);
   switchTab('gallery');
   let asymmetric = false;
@@ -87,7 +87,7 @@ async function testIndicator(size) {
   switchTab('wishlist');
   await qaWait(35);
   switchTab('collection');
-  await qaWait(600);
+  await qaWait(800);
   const atRest = bubble.getBoundingClientRect();
   const target = original.getBoundingClientRect();
   return { asymmetric, peak, rest, reset: !bubble.style.borderRadius &&
@@ -110,10 +110,10 @@ async function testMenu(size) {
   const clip = getComputedStyle(menu).clipPath;
   trigger.click();
   const retarget = getComputedStyle(menu).clipPath;
-  await qaWait(570);
+  await qaWait(850);
   const settled = getComputedStyle(menu).clipPath;
   trigger.click();
-  await qaWait(520);
+  await qaWait(800);
   return { initial, origin, content: children.length, closing, samePose: clip === retarget, settled,
     hidden: menu.hidden, inert: menu.inert, pending: Boolean(menu.dataset.elasticPopover) };
 }
@@ -140,11 +140,11 @@ async function check(browser, name) {
   await browser.resize(390, 844);
   await runIn(browser, seed);
   assert.equal(await browser.evaluate('document.body.dataset.elastic'), 'soft');
-  for (const [mode, cap] of [['soft', 1.024], ['expressive', 1.035]]) {
+  for (const [mode, cap] of [['soft', 1.006], ['expressive', 1.012]]) {
     const result = await runIn(browser, testPress, mode);
     assert(result.stableHit && result.idle && result.pushed !== 'none', JSON.stringify(result));
-    assert(Math.min(...result.compressed) < .973 && Math.abs(result.compressed[0] - result.compressed[1]) > .004, JSON.stringify(result));
-    assert(result.rebound > 1.009 && result.rebound <= cap && result.settled < 510, JSON.stringify(result));
+    assert(Math.min(...result.compressed) < .981 && Math.abs(result.compressed[0] - result.compressed[1]) > .0015, JSON.stringify(result));
+    assert(result.rebound > (mode === 'soft' ? .998 : 1) && result.rebound <= cap && result.settled < 620, JSON.stringify(result));
     assert.deepEqual(result.before, result.continued);
     console.log(`PASS ${name} ${mode} press ${JSON.stringify(result)}`);
   }
@@ -180,7 +180,8 @@ async function check(browser, name) {
     await browser.resize(width, height);
     await runIn(browser, ([theme, glass]) => { applyUiTheme(theme); applyGlassStyle(glass); }, [theme, glass]);
     const shape = await runIn(browser, testIndicator, mode);
-    assert(shape.asymmetric && shape.peak >= shape.rest + 7 && shape.reset && shape.active === 1, JSON.stringify(shape));
+    assert(shape.asymmetric && shape.peak >= shape.rest + 2 && shape.peak <= shape.rest + 13.1 &&
+      shape.reset && shape.active === 1, JSON.stringify(shape));
     const menu = await runIn(browser, testMenu, mode);
     assert(menu.initial.includes('inset(') && menu.content >= 3 && menu.samePose && menu.closing === 'closing' &&
       menu.settled === 'none' && menu.hidden && !menu.inert && !menu.pending, JSON.stringify(menu));

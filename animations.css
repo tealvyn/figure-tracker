@@ -131,8 +131,8 @@ body:is([data-elastic="soft"], [data-elastic="expressive"], [data-motion="off"])
   body:is([data-elastic="soft"], [data-elastic="expressive"])
     :is(#workspaceFilters, .catalog-filter-panel, .archive-actions, .wish-filters, .media-url-editor) select::picker(select) {
     opacity: 0;
-    scale: .98;
-    translate: 0 -4px;
+    scale: .995;
+    translate: 0 -3px;
     transform-origin: top left;
     transition: opacity 160ms ease, scale 190ms var(--motion-ease), translate 190ms var(--motion-ease),
       display 190ms allow-discrete, overlay 190ms allow-discrete;
@@ -142,14 +142,14 @@ body:is([data-elastic="soft"], [data-elastic="expressive"], [data-motion="off"])
     opacity: 1;
     scale: 1;
     translate: 0 0;
-    transition-timing-function: ease, cubic-bezier(.2, .8, .26, 1.24), cubic-bezier(.2, .8, .26, 1.24), ease, ease;
+    transition-timing-function: ease, cubic-bezier(.23, .72, .28, 1.08), cubic-bezier(.23, .72, .28, 1.08), ease, ease;
   }
   @starting-style {
     body:is([data-elastic="soft"], [data-elastic="expressive"])
       :is(#workspaceFilters, .catalog-filter-panel, .archive-actions, .wish-filters, .media-url-editor) select:open::picker(select) {
       opacity: 0;
-      scale: .98;
-      translate: 0 -4px;
+      scale: .995;
+      translate: 0 -3px;
     }
   }
 }

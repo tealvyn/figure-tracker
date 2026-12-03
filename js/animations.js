@@ -3,12 +3,12 @@ const ELASTIC_KEY = 'fctElasticMotion';
 const QUALITIES = ['off', 'simple', 'full'];
 const ELASTIC_MODES = ['off', 'soft', 'expressive'];
 const ELASTIC_PROFILES = {
-  soft: { press: [465, 29], release: [520, 26], depth: .042, rebound: .023, impulse: 1.75,
-    lead: [510, 34], trail: [335, 30], stretch: 16, popover: [410, 27],
-    morph: { spring: [365, 25], stretch: 11, rebound: 6, leadTime: .020, drag: 7 } },
-  expressive: { press: [510, 28], release: [565, 24], depth: .058, rebound: .034, impulse: 2.15,
-    lead: [575, 32], trail: [310, 27], stretch: 23, popover: [450, 24],
-    morph: { spring: [390, 23], stretch: 19, rebound: 11, leadTime: .029, drag: 12 } }
+  soft: { press: [300, 31], release: [320, 32], depth: .033, rebound: .006,
+    lead: [340, 33], trail: [280, 31], stretch: 9, popover: [280, 30], closePopover: [330, 34],
+    morph: { spring: [250, 27], stretch: 6, rebound: 3, leadTime: .013, drag: 4 } },
+  expressive: { press: [345, 32], release: [365, 26], depth: .047, rebound: .012,
+    lead: [365, 32], trail: [305, 30], stretch: 13, popover: [315, 30], closePopover: [360, 34],
+    morph: { spring: [285, 27], stretch: 10, rebound: 6, leadTime: .018, drag: 7 } }
 };
 const EASING = 'cubic-bezier(.22, 1, .36, 1)';
 const DURATIONS = { fast: 140, normal: 240, slow: 700 };
@@ -21,9 +21,9 @@ let initialized = false;
 const changeListeners = new Set();
 const elasticityListeners = new Set();
 const effects = new Map();
-const frameJobs = new Set();
+const frameJobs = new Map();
 let frameId = 0;
-let frameTime = 0;
+let frameTime = null;
 
 export function getMotionQuality() {
   return effectiveQuality;
@@ -115,18 +115,29 @@ function durationOf(tokens, speed) {
 
 function runFrame(time) {
   frameId = 0;
-  const dt = frameTime ? Math.min((time - frameTime) / 1000, .032) : 1 / 60;
   frameTime = time;
-  for (const job of [...frameJobs]) {
-    if (frameJobs.has(job) && !job(dt)) frameJobs.delete(job);
+  const run = afterGeometry => {
+    for (const [job, entry] of [...frameJobs]) {
+      if (entry.afterGeometry !== afterGeometry || frameJobs.get(job) !== entry) continue;
+      const elapsed = Math.max(0, time - entry.time);
+      entry.time = Math.max(time, entry.time);
+      // Spend the normal interval in full, then ease towards a 27 ms step after stalls.
+      const dt = (elapsed <= 20 ? elapsed : 20 - 7 * Math.expm1(-(elapsed - 20) / 7)) / 1000;
+      if (!job(dt, time) && frameJobs.get(job) === entry) frameJobs.delete(job);
+    }
+  };
+  try {
+    run(false);
+    run(true);
+  } finally {
+    frameTime = null;
+    if (frameJobs.size && !frameId) frameId = requestAnimationFrame(runFrame);
   }
-  if (frameJobs.size && !frameId) frameId = requestAnimationFrame(runFrame);
-  if (!frameJobs.size) frameTime = 0;
 }
 
-export function scheduleMotionFrame(job) {
-  frameJobs.add(job);
-  if (!frameId) frameId = requestAnimationFrame(runFrame);
+export function scheduleMotionFrame(job, afterGeometry = false) {
+  if (!frameJobs.has(job)) frameJobs.set(job, { time: frameTime ?? performance.now(), afterGeometry });
+  if (!frameId && frameTime === null) frameId = requestAnimationFrame(runFrame);
 }
 
 export function cancelMotionFrame(job) {
@@ -134,38 +145,62 @@ export function cancelMotionFrame(job) {
   if (frameJobs.size) return;
   if (frameId) cancelAnimationFrame(frameId);
   frameId = 0;
-  frameTime = 0;
+}
+
+// Exact damped spring step for mass 1. The coefficients map displacement and
+// velocity at any frame interval without changing how much damping is applied.
+function springStep(stiffness, damping, dt) {
+  const half = damping / 2;
+  const discriminant = half * half - stiffness;
+  const decay = Math.exp(-half * dt);
+  let c;
+  let s;
+  if (Math.abs(discriminant) < 1e-8) {
+    c = decay;
+    s = decay * dt;
+  } else {
+    const root = Math.sqrt(Math.abs(discriminant));
+    if (discriminant < 0) {
+      c = decay * Math.cos(root * dt);
+      s = decay * Math.sin(root * dt) / root;
+    } else {
+      const slow = Math.exp((root - half) * dt);
+      const fast = Math.exp((-root - half) * dt);
+      c = (slow + fast) / 2;
+      s = (slow - fast) / (2 * root);
+    }
+  }
+  return [c + half * s, s, -stiffness * s, c - half * s];
 }
 
 export function createSpring(update, { positionTolerance = .25, velocityTolerance = 4, allowSimple = false } = {}) {
   let value;
   let goal;
   let velocity;
-  let stiffness;
-  let damping;
+  let defaultPhysics;
   let tuning;
 
-  function step(dt) {
-    const count = Math.max(1, Math.ceil(dt * 120));
-    const slice = dt / count;
-    const defaultPhysics = tuning?.[0];
-    for (let substep = 0; substep < count; substep++) {
-      for (let i = 0; i < value.length; i++) {
-        const physics = tuning?.[i] || defaultPhysics;
-        const k = physics ? physics[0] : stiffness;
-        const d = physics ? physics[1] : damping;
-        velocity[i] += ((goal[i] - value[i]) * k - velocity[i] * d) * slice;
-        value[i] += velocity[i] * slice;
-      }
+  function step(dt, time) {
+    let previousPhysics;
+    let matrix;
+    for (let i = 0; i < value.length; i++) {
+      const physics = tuning?.[i] || tuning?.[0] || defaultPhysics;
+      if (physics !== previousPhysics) matrix = springStep(physics[0], physics[1], dt);
+      previousPhysics = physics;
+      const displacement = value[i] - goal[i];
+      const speed = velocity[i];
+      value[i] = goal[i] + matrix[0] * displacement + matrix[1] * speed;
+      velocity[i] = matrix[2] * displacement + matrix[3] * speed;
     }
     const moving = value.some((n, i) => (
-      Math.abs(n - goal[i]) > positionTolerance || Math.abs(velocity[i]) > velocityTolerance
+      Math.abs(n - goal[i]) > (positionTolerance[i] ?? positionTolerance) ||
+      Math.abs(velocity[i]) > (velocityTolerance[i] ?? velocityTolerance)
     ));
     if (!moving) {
       value = [...goal];
       velocity.fill(0);
     }
-    update(value, velocity, moving);
+    update(value, velocity, moving, dt, time);
     return moving;
   }
 
@@ -174,7 +209,7 @@ export function createSpring(update, { positionTolerance = .25, velocityToleranc
     goal = [...target];
     value = [...target];
     velocity = target.map(() => 0);
-    update(value, velocity, false);
+    update(value, velocity, false, 0, frameTime ?? performance.now());
   }
 
   return {
@@ -185,10 +220,10 @@ export function createSpring(update, { positionTolerance = .25, velocityToleranc
         return;
       }
       if (!initialVelocity && !velocityDelta && target.every((n, i) => n === goal[i])) return;
-      if (!stiffness) {
+      if (!defaultPhysics && !physics) {
         const tokens = motionTokens();
-        stiffness = Number(tokens.getPropertyValue('--spring-stiffness')) || 365;
-        damping = Number(tokens.getPropertyValue('--spring-damping')) || 32;
+        defaultPhysics = [Number(tokens.getPropertyValue('--spring-stiffness')) || 365,
+          Number(tokens.getPropertyValue('--spring-damping')) || 32];
       }
       goal = [...target];
       tuning = physics;
@@ -239,6 +274,7 @@ export function cancelMotion(element) {
 
 const popoverEffects = new Map();
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const smoothStep = value => value * value * (3 - 2 * value);
 
 function finishPopovers() {
   for (const effect of [...popoverEffects.values()]) effect.finish();
@@ -265,16 +301,17 @@ export function animatePopover(surface, opener, visible, onFinish) {
         effect.finish();
         return;
       }
-      const remainder = 1 - clamp(value, 0, 1);
-      const pull = Math.min(1, remainder / .88);
-      const bleed = 2 + 28 * (1 - clamp(remainder / .22, 0, 1));
+      const progress = clamp((value - .10) / .90, 0, 1);
+      const remainder = 1 - smoothStep(progress);
+      const pull = remainder;
+      const bleed = 2 + 28 * smoothStep(1 - clamp(remainder / .22, 0, 1));
       const clip = [y, box.width - x, box.height - y, x].map(edge =>
         `${edge * remainder - bleed}px`).join(' ');
-      surface.style.setProperty('--elastic-clip', value >= 1 ? 'none' :
-        `inset(${clip} round ${Math.max(8, radius - radius * .4 * remainder)}px)`);
-      surface.style.setProperty('--elastic-popover-opacity', clamp(.28 + value * 1.55, .28, 1));
+      surface.style.setProperty('--elastic-clip', `inset(${clip} round ${Math.max(8, radius - radius * .4 * remainder)}px)`);
+      surface.style.setProperty('--elastic-popover-opacity', smoothStep(clamp(progress / .75, 0, 1)));
       surface.style.setProperty('--elastic-popover-translate', `${pullX * pull}px ${pullY * pull}px`);
-      surface.style.setProperty('--elastic-popover-scale', clamp(.99 + value * .01 + Math.max(0, value - 1) * .19, .99, 1.014));
+      surface.style.setProperty('--elastic-popover-scale',
+        1 - remainder * .004 + Math.min(profile.rebound * .35, Math.max(0, value - 1) * .14));
     }, { positionTolerance: .002, velocityTolerance: .035, allowSimple: true });
     const cancel = () => {
       spring.stop();
@@ -292,7 +329,7 @@ export function animatePopover(surface, opener, visible, onFinish) {
   }
   surface.dataset.elasticPopover = visible ? 'opening' : 'closing';
   effect.onFinish = onFinish;
-  effect.spring.moveTo([visible ? 1 : .10], undefined, [visible ? profile.popover : [530, 34]]);
+  effect.spring.moveTo([visible ? 1 : .10], undefined, [visible ? profile.popover : profile.closePopover]);
   return true;
 }
 

@@ -66,11 +66,13 @@
   inset: 0;
   border: 1px solid transparent;
   border-radius: inherit;
+  transform-origin: 0 0;
 }
 
 .shared-morph-skin { z-index: 0; pointer-events: none !important; }
 
 @layer shared-material {
+  [data-shared-commit] { transition: none !important; }
   #modalOverlay [data-shared-morph-box],
   #modalOverlay[data-detail-morph] .modal-box {
     background: transparent !important;

@@ -9,6 +9,7 @@ const installProbe = require('./performance-probe.cjs');
 
 const root = path.resolve(__dirname, '..');
 const args = Object.fromEntries(process.argv.slice(2).map(arg => arg.replace(/^--/, '').split('=')));
+const headed = Object.hasOwn(args, 'headed');
 const engine = args.engine || 'floorp';
 const checkpoints = (args.cycles || '0,10,50,100,200').split(',').map(Number);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -68,7 +69,8 @@ async function startServer(fixtures = new Map()) {
 
 async function chromium(url) {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.QA_BROWSER, args: ['--disable-renderer-backgrounding'] });
+  const browser = await chromium.launch({ headless: !headed, executablePath: process.env.QA_BROWSER,
+    args: ['--disable-renderer-backgrounding'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   await page.addInitScript(installProbe);
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -84,6 +86,12 @@ async function chromium(url) {
     resize: (width, height) => page.setViewportSize({ width, height }),
     screenshot: () => page.screenshot(),
     click: selector => page.locator(selector).click(),
+    async styleMetrics() {
+      await cdp.send('Performance.enable');
+      const { metrics } = await cdp.send('Performance.getMetrics');
+      return Object.fromEntries(metrics.filter(metric => ['RecalcStyleDuration', 'LayoutDuration'].includes(metric.name))
+        .map(metric => [metric.name, metric.value * 1000]));
+    },
     async memory(collect) {
       if (collect) await cdp.send('HeapProfiler.collectGarbage');
       const heap = await cdp.send('Runtime.getHeapUsage');
@@ -102,7 +110,7 @@ async function floorp(url) {
   await new Promise(resolve => socket.close(resolve));
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'figure-performance-'));
   const binary = process.env.QA_FLOORP || 'C:/Program Files/Ablaze Floorp/floorp.exe';
-  const display = args.headed ? [] : ['--headless'];
+  const display = headed ? [] : ['--headless'];
   const proc = spawn(binary, [...display, '--no-remote', '--profile', profile, '--remote-debugging-port', String(port), 'about:blank'],
     { windowsHide: true, stdio: 'ignore', env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } });
   const stop = () => proc.kill();
@@ -376,7 +384,7 @@ async function main() {
     const fixture = await evaluate(`(${setup})(${args.video !== 'none'})`);
     assert.equal(fixture.motion, 'full');
     const result = { engine, version: browser.version, fixture, checkpoints: [] };
-    if (args.headed && browser.graphics) {
+    if (headed && browser.graphics) {
       result.graphics = await browser.graphics();
       console.log(engine, 'graphics', JSON.stringify(result.graphics));
     }

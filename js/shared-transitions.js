@@ -1,6 +1,8 @@
 import {
-  animateMotion, cancelMotion, createSpring, getElasticProfile, getMotionQuality, onElasticChange, onMotionChange
+  animateMotion, cancelMotion, createSpring, getElasticProfile, getMotionQuality, onElasticChange, onMotionChange,
+  scheduleMotionFrame
 } from './animations.js';
+import { updateOpticsLayout } from './glass-optics.js';
 
 const NATIVE_NAME = 'figure-shared-photo';
 let active;
@@ -15,13 +17,16 @@ export function releaseSharedCard() {
 }
 
 function unparkCard(source) {
-  // Keep a card's normal hover transition from fading it back in after the handoff.
-  const transition = source.style.getPropertyValue('transition');
-  const priority = source.style.getPropertyPriority('transition');
-  source.style.setProperty('transition', 'none', 'important');
+  commitSharedPaint(source);
   delete source.dataset.sharedParked;
-  if (source.isConnected) void source.offsetWidth;
-  source.style.setProperty('transition', transition, priority);
+}
+
+function commitSharedPaint(element) {
+  if (!element.isConnected || document.hidden || element.hasAttribute('data-shared-commit')) return;
+  element.dataset.sharedCommit = '';
+  // Keep the final paint free of hover/material transitions for one render
+  // without forcing layout while the temporary surface is being removed.
+  scheduleMotionFrame(() => { delete element.dataset.sharedCommit; });
 }
 
 function parkCard(element) {
@@ -35,7 +40,14 @@ const mix = (a, b, p) => a + (b - a) * p;
 const unit = n => Math.min(1, Math.max(0, n));
 const limit = (n, maximum) => Math.max(-maximum, Math.min(maximum, n));
 const ramp = (p, start, end) => unit((p - start) / (end - start));
+const smoothRamp = (p, start, end) => {
+  const t = ramp(p, start, end);
+  return t * t * (3 - 2 * t);
+};
+const softLimit = (value, peak) => peak * Math.tanh(value / peak);
 const boxOf = ({ left, top, width, height }) => [left, top, width, height];
+const px = value => value.toFixed(2) + 'px';
+const factor = value => value.toFixed(4);
 const mixBox = (first, last, p) => first.map((value, i) => mix(value, last[i], p));
 const almost = (a, b, error = .03) => Math.abs(a - b) < error;
 
@@ -151,8 +163,8 @@ function frameNode(parent, className, box) {
 function paintFrame(node, base, box, radius) {
   const sx = box[2] / base[2];
   const sy = box[3] / base[3];
-  node.style.transform = `translate3d(${box[0] - base[0]}px,${box[1] - base[1]}px,0) scale(${sx},${sy})`;
-  node.style.borderRadius = `${radius / sx}px / ${radius / sy}px`;
+  node.style.transform = `translate3d(${px(box[0] - base[0])},${px(box[1] - base[1])},0) scale(${factor(sx)},${factor(sy)})`;
+  node.style.borderRadius = `${px(radius / sx)} / ${px(radius / sy)}`;
   return [sx, sy];
 }
 
@@ -214,12 +226,18 @@ function geometryMorph(from, to, previous) {
   const speed = limit((path[0] * incoming[0] + path[1] * incoming[1] +
     (dw * incoming[2] + dh * incoming[3]) / 4) / (distance || 1), 8);
   const span = profile.stretch;
+  const edges = [-dx, -dy, dx + dw, dy + dh];
+  const extent = Math.max(1, ...edges.map(Math.abs));
   const sides = previous?.sides ?? [0, 0, 0, 0];
   const edgeSpeed = previous?.edgeSpeed ?? [0, 0, 0, 0];
   let lastSides = sides;
-  let lastTime = performance.now();
+  let lastEdgeSpeed = edgeSpeed;
 
   return {
+    tolerances: {
+      positionTolerance: [Math.min(.0015, .15 / extent), ...Array(6).fill(.15 / span)],
+      velocityTolerance: [Math.min(.025, 4 / extent), ...Array(6).fill(4 / span)]
+    },
     start(spring) {
       spring.snap([0, 0, 0, ...sides.map(px => px / span)]);
       spring.moveTo([1, 0, 0, 0, 0, 0, 0], [
@@ -227,51 +245,53 @@ function geometryMorph(from, to, previous) {
         ...edgeSpeed.map(v => limit(v / span, 12))
       ], [profile.spring]);
     },
-    frame([value, ox, oy, ...carried], speedNow, moving) {
+    frame([value, ox, oy, ...carried], speedNow, moving, dt) {
       const progress = unit(value);
-      const handoff = previous ? ramp(Math.abs(value), 0, .16) : 1;
-      const retarget = Math.max(-.075, Math.min(1, value));
-      const offset = [limit(ox * span, 28), limit(oy * span, 28)];
+      const handoff = previous ? smoothRamp(Math.abs(value), 0, .16) : 1;
+      const tail = ramp(value, .91, 1);
+      const retarget = value < 0 ? softLimit(value, .06) :
+        value <= .91 ? value : .91 + .09 * (tail + tail * tail * (1 - tail));
+      const slope = value < 0 ? 1 - (retarget / .06) ** 2 : 1 + 2 * tail - 3 * tail * tail;
+      const offset = [softLimit(ox * span, 24), softLimit(oy * span, 24)];
       const box = mixBox(from, to, retarget);
       box[0] += offset[0];
       box[1] += offset[1];
       box[2] = Math.max(8, box[2]);
       box[3] = Math.max(8, box[3]);
-      const progressSpeed = value === retarget ? speedNow[0] : 0;
+      const progressSpeed = speedNow[0] * slope;
       const velocity = !moving && value === 0 ? incoming : path.map((axis, i) =>
-        axis * progressSpeed + (i < 2 && Math.abs(offset[i]) < 28 ? speedNow[i + 1] * span : 0));
+        axis * progressSpeed + (i < 2 ? speedNow[i + 1] * span * (1 - (offset[i] / 24) ** 2) : 0));
       const [vx, vy] = velocity;
       const speedLength = Math.hypot(vx, vy);
-      const lead = Math.min(span, speedLength * profile.leadTime) * handoff;
-      const expandX = Math.min(span * .42, Math.abs(velocity[2]) * profile.leadTime * .22) * handoff;
-      const expandY = Math.min(span * .42, Math.abs(velocity[3]) * profile.leadTime * .22) * handoff;
+      const lead = softLimit(speedLength * profile.leadTime, span) * handoff;
+      const expandX = softLimit(Math.abs(velocity[2]) * profile.leadTime * .22, span * .36) * handoff;
+      const expandY = softLimit(Math.abs(velocity[3]) * profile.leadTime * .22, span * .36) * handoff;
       const x = lead * vx / (speedLength || 1);
       const y = lead * vy / (speedLength || 1);
       const rebound = Math.max(0, value - 1);
-      const edges = [-dx, -dy, dx + dw, dy + dh];
+      const recoil = rebound * smoothRamp(rebound, 0, .002);
       const stretch = [expandX + Math.max(-x, x * .22), expandY + Math.max(-y, y * .22),
         expandX + Math.max(x, -x * .22), expandY + Math.max(y, -y * .22)];
       const sides = moving
-        ? stretch.map((amount, i) => carried[i] * span + amount * (1 - ramp(progress, .92, 1)) +
-          limit(edges[i] * rebound, profile.rebound))
+        ? stretch.map((amount, i) => carried[i] * span + amount * (1 - smoothRamp(progress, .87, 1)) +
+          softLimit(edges[i] * recoil, profile.rebound))
         : carried.map(part => part * span);
-      const now = performance.now();
-      const dt = Math.max(.009, (now - lastTime) / 1000);
-      const edgeSpeed = moving ? sides.map((edge, i) => (edge - lastSides[i]) / dt) : previous?.edgeSpeed;
-      lastTime = now;
+      if (dt > 0) lastEdgeSpeed = sides.map((edge, i) => (edge - lastSides[i]) / dt);
       lastSides = sides;
-      return { box, progress, retarget, offset, deformation: { sides, velocity, edgeSpeed },
-        rebound: unit(rebound * 26) };
+      return { box, progress, retarget, offset, deformation: { sides, velocity, edgeSpeed: lastEdgeSpeed },
+        rebound: smoothRamp(rebound, 0, .018) };
     }
   };
 }
 
 function paintMorphSkin(node, sides, radius, sx, sy, box) {
   const [left, top, right, bottom] = sides.map((value, i) => Math.max(value, -box[i % 2 + 2] * .18));
-  node.style.inset = `${-top / sy}px ${-right / sx}px ${-bottom / sy}px ${-left / sx}px`;
+  const stretchX = (box[2] + left + right) / box[2];
+  const stretchY = (box[3] + top + bottom) / box[3];
+  node.style.transform = `translate3d(${px(-left / sx)},${px(-top / sy)},0) scale(${factor(stretchX)},${factor(stretchY)})`;
   const corners = [left + top, right + top, right + bottom, left + bottom].map(amount =>
     Math.min(Math.min(box[2], box[3]) * .49, Math.max(2, radius + amount * .46)));
-  node.style.borderRadius = `${corners.map(value => value / sx + 'px').join(' ')} / ${corners.map(value => value / sy + 'px').join(' ')}`;
+  node.style.borderRadius = `${corners.map(value => px(value / (sx * stretchX))).join(' ')} / ${corners.map(value => px(value / (sy * stretchY))).join(' ')}`;
 }
 
 function morphSkin(parent, before, bounds, skin) {
@@ -297,7 +317,7 @@ function fitContent(box, bounds) {
   const scale = Math.min(box[2] / bounds[2], box[3] / bounds[3]);
   const x = box[0] - bounds[0] + (box[2] - bounds[2] * scale) / 2;
   const y = box[1] - bounds[1];
-  return { scale, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` };
+  return { scale, transform: `translate3d(${px(x)},${px(y)},0) scale(${factor(scale)})` };
 }
 
 function makeCardSurface(stage, source, skin, sharedImages) {
@@ -327,12 +347,12 @@ function makeCardSurface(stage, source, skin, sharedImages) {
 function paintCardSurface(surface, box, radius, progress, sides) {
   const [sx, sy] = paintFrame(surface.shell, surface.base, box, radius);
   if (sides) paintMorphSkin(surface.material, sides, radius, sx, sy, box);
-  surface.face.style.opacity = 1 - ramp(progress, .25, .79);
+  surface.face.style.opacity = 1 - (sides ? smoothRamp(progress, .25, .79) : ramp(progress, .25, .79));
   const uniform = Math.min(sx, sy, 1.22);
   for (const label of surface.labels) {
-    label.style.transform = `scale(${uniform / sx},${uniform / sy})`;
+    label.style.transform = `scale(${factor(uniform / sx)},${factor(uniform / sy)})`;
   }
-  surface.mediaSpace.style.transform = `scale(${1 / sx},${1 / sy}) translate(${-box[0]}px,${-box[1]}px)`;
+  surface.mediaSpace.style.transform = `scale(${factor(1 / sx)},${factor(1 / sy)}) translate(${px(-box[0])},${px(-box[1])})`;
 }
 
 function makePhoto(stage, from, to, previousImage) {
@@ -350,8 +370,8 @@ function makePhoto(stage, from, to, previousImage) {
 function paintPhoto(nodes, base, photo) {
   const [sx, sy] = paintFrame(nodes.frame, base.frame, photo.frame, photo.radius);
   const [x, y, w, h] = photo.picture;
-  nodes.image.style.transform = `translate3d(${(x - photo.frame[0]) / sx}px,${(y - photo.frame[1]) / sy}px,0)
-    scale(${w / base.picture[2] / sx},${h / base.picture[3] / sy})`;
+  nodes.image.style.transform = `translate3d(${px((x - photo.frame[0]) / sx)},${px((y - photo.frame[1]) / sy)},0)
+    scale(${factor(w / base.picture[2] / sx)},${factor(h / base.picture[3] / sy)})`;
 }
 
 function movedPhoto(from, to, p, offset) {
@@ -470,8 +490,8 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
   let visual = { box: fromBox, radius: fromRadius, progress: initial, deformation: pose?.deformation };
   const observer = new MutationObserver(() => { if (!source.isConnected || !panel.contains(header.element)) finish(); });
   observer.observe(workspace, { childList: true, subtree: true });
-  const spring = createSpring((position, velocity, moving) => {
-    const shape = morph?.frame(position, velocity, moving);
+  const spring = createSpring((position, velocity, moving, dt) => {
+    const shape = morph?.frame(position, velocity, moving, dt);
     const p = shape?.progress ?? unit(position[0]);
     const progress = mix(initial, closing ? 0 : 1, p);
     const box = shape?.box ?? mixBox(fromBox, toBox, p);
@@ -479,12 +499,13 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
     const sides = shape?.deformation.sides;
     visual = { box, radius, progress, deformation: shape?.deformation };
     paintCardSurface(surface, box, radius, progress, sides);
-    const content = ramp(progress, .14, .77);
+    const fade = shape ? smoothRamp : ramp;
+    const content = fade(progress, .14, .77);
     surface.material.style.opacity = 1 - content;
-    const baseAlpha = ramp(progress, .10, .57) * (1 - ramp(progress, .58, 1));
+    const baseAlpha = fade(progress, .10, .57) * (1 - fade(progress, .58, 1));
     if (elasticSkin) {
-      const alpha = unit(baseAlpha + (!closing ? shape.rebound * .32 : 0));
-      visual.skinAlpha = mix(pose?.skinAlpha ?? alpha, alpha, ramp(Math.abs(position[0]), 0, .22));
+      const alpha = unit(baseAlpha + (!closing ? shape.rebound * .14 : 0));
+      visual.skinAlpha = mix(pose?.skinAlpha ?? alpha, alpha, smoothRamp(Math.abs(position[0]), 0, .22));
       elasticSkin.frame.style.opacity = visual.skinAlpha;
       elasticSkin.paint(box, Math.max(radius, progress * (material?.radius || 18)), sides);
     } else targetSkin.style.opacity = baseAlpha;
@@ -505,7 +526,7 @@ export function playOrderTransition({ workspace, home, panel, source, card, pose
       paintPhoto(pair.nodes, pair.to, pair.photo);
     }
     if (!moving && p === 1) finish();
-  }, { positionTolerance: .0015, velocityTolerance: .025 });
+  }, morph?.tolerances ?? { positionTolerance: .0015, velocityTolerance: .025 });
 
   function finish() {
     if (ended) return;
@@ -648,6 +669,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
     }
     for (const element of hidden) delete element.dataset.sharedHidden;
     if (detailBox) {
+      commitSharedPaint(detailBox);
       delete detailBox.dataset.sharedDetailBox;
       delete detailBox.dataset.sharedMorphBox;
       detailBox.style.removeProperty('--shared-detail-transform');
@@ -657,6 +679,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
       actionRail.style.opacity = railOpacity;
       actionRail.style.transform = railTransform;
       actionRail.style.transformOrigin = railOrigin;
+      if (railStart) updateOpticsLayout(actionRail);
     }
     delete overlay.dataset.sharedFlight;
     if (fixedBackdrop) overlay.style.removeProperty('--shared-overlay-filter');
@@ -673,12 +696,13 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
   const initialDim = visual.dim;
   const initialContent = visual.content;
   const initialProgress = visual.progress ?? initialDim;
-  function paint(position, velocity, moving) {
-    const shape = morph && morph.frame(position, velocity, moving);
+  function paint(position, velocity, moving, dt) {
+    const shape = morph && morph.frame(position, velocity, moving, dt);
     const p = shape ? shape.progress : unit(position[0]);
     visual.dim = mix(initialDim, closing ? 0 : 1, p);
     visual.progress = mix(initialProgress, closing ? 0 : 1, p);
-    visual.content = surface ? ramp(visual.progress, .15, .79) :
+    const fade = shape ? smoothRamp : ramp;
+    visual.content = surface ? fade(visual.progress, .15, .79) :
       closing ? mix(initialContent, 0, ramp(p, 0, .40)) : mix(initialContent, 1, ramp(p, .51, 1));
     scrim.style.opacity = visual.dim;
     for (const { element } of content) element.style.opacity = visual.content;
@@ -694,16 +718,20 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
         elasticSkin.paint(box, visual.shell.radius, sides);
         elasticSkin.frame.style.opacity = visual.content;
       }
-      if (actionRail) actionRail.style.opacity = ramp(visual.progress, .76, 1);
+      if (actionRail) actionRail.style.opacity = fade(visual.progress, .76, 1);
       if (railEnd?.width && railEnd.height) {
+        const transform = `translate(${px((railStart.left - railEnd.left) * (1 - p))},${px((railStart.top - railEnd.top) * (1 - p))})
+          scale(${factor(mix(railStart.width / railEnd.width, 1, p))},${factor(mix(railStart.height / railEnd.height, 1, p))})`;
         actionRail.style.transformOrigin = '0 0';
-        actionRail.style.transform = `translate(${(railStart.left - railEnd.left) * (1 - p)}px,${(railStart.top - railEnd.top) * (1 - p)}px)
-          scale(${mix(railStart.width / railEnd.width, 1, p)},${mix(railStart.height / railEnd.height, 1, p)})`;
+        if (p < 1 || actionRail.style.transform !== 'none') {
+          actionRail.style.transform = p < 1 ? transform : 'none';
+          updateOpticsLayout(actionRail);
+        }
       }
       if (shape) {
         const { transform, scale } = fitContent(box, detailBounds);
         detailBox.style.setProperty('--shared-detail-transform', transform);
-        detailBox.style.setProperty('--shared-detail-radius', `${visual.shell.radius / scale}px`);
+        detailBox.style.setProperty('--shared-detail-radius', px(visual.shell.radius / scale));
       } else {
         const dx = box[2] / detailBounds[2];
         const dy = box[3] / detailBounds[3];
@@ -722,7 +750,7 @@ export function playSharedTransition({ overlay, panel, from, to, source, closing
     nativeRunning = false;
     delete document.documentElement.dataset.sharedNative;
     if (photo) photo.frame.style.viewTransitionName = '';
-    spring = createSpring(paint, { positionTolerance: .0015, velocityTolerance: .025 });
+    spring = createSpring(paint, morph?.tolerances ?? { positionTolerance: .0015, velocityTolerance: .025 });
     if (morph) {
       morph.start(spring);
       return;

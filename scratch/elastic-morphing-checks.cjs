@@ -54,7 +54,10 @@ async function inspectFlight(kind) {
   let hasPhoto = false;
   let shaped = false;
   let tapered = false;
+  const path = [];
+  let finalSkin;
   await morphUntil(() => document.querySelector(stageSelector));
+  const started = performance.now();
   while (document.querySelector(stageSelector)) {
     const stage = document.querySelector(stageSelector);
     const shell = stage.querySelector('.shared-shell');
@@ -69,7 +72,17 @@ async function inspectFlight(kind) {
       material.right - frame.right, material.bottom - frame.bottom];
     if (+face.style.opacity > .15) faceText = face.textContent;
     hasPhoto ||= Boolean(image?.naturalWidth);
-    shaped ||= Boolean(document.querySelector('.shared-morph-skin'));
+    const targetSkin = document.querySelector('.shared-morph-skin .shared-skin');
+    shaped ||= Boolean(targetSkin);
+    const sample = { at: performance.now() - started, box: [frame.x, frame.y, frame.width, frame.height] };
+    path.push(sample);
+    if (targetSkin) {
+      const style = getComputedStyle(targetSkin);
+      const rect = targetSkin.getBoundingClientRect();
+      finalSkin = { box: [rect.x, rect.y, rect.width, rect.height], opacity: +targetSkin.parentElement.style.opacity,
+        material: [style.backgroundColor, style.backgroundImage, style.borderTopColor, style.backdropFilter] };
+      if (finalSkin.opacity > .04) sample.skin = finalSkin.box;
+    }
     tapered ||= skin.style.borderRadius.split(' / ')[0].split(' ').length > 1;
     maxStretch = Math.max(maxStretch, ...edge.map(Math.abs));
     if (frame.width >= live.offsetWidth - 1 && frame.height >= live.offsetHeight - 1)
@@ -84,7 +97,22 @@ async function inspectFlight(kind) {
     }
     await morphPause(12);
   }
-  return { maxStretch, overshoot, distortion, photoError, faceText, hasPhoto, shaped, tapered };
+  const live = document.querySelector(liveSelector);
+  const rect = live.getBoundingClientRect();
+  const rest = [rect.x, rect.y, rect.width, rect.height];
+  const error = box => Math.max(...box.map((value, i) => Math.abs(value - rest[i])));
+  const meaningful = path.findLast(frame => error(frame.box) > 1 || (frame.skin && error(frame.skin) > 1))?.at ?? 0;
+  let handoff;
+  if (kind === 'detail' && finalSkin) {
+    const style = getComputedStyle(live);
+    const material = [style.backgroundColor, style.backgroundImage, style.borderTopColor, style.backdropFilter];
+    handoff = {
+      geometry: error(finalSkin.box), opacity: finalSkin.opacity,
+      sameMaterial: material.every((part, i) => part === finalSkin.material[i]),
+      transition: live.getAnimations().some(animation => /^(background|box-shadow|border)/.test(animation.transitionProperty || ''))
+    };
+  }
+  return { maxStretch, overshoot, distortion, photoError, faceText, hasPhoto, shaped, tapered, meaningful, handoff };
 }
 
 async function check(browser, engine) {
@@ -134,12 +162,18 @@ async function check(browser, engine) {
       assert(sample.hasPhoto && sample.faceText.includes(text) && sample.faceText.includes('125') &&
         sample.faceText.includes('Test shop'), JSON.stringify(sample));
       assert.equal(sample.shaped, mode !== 'off');
-      if (mode !== 'off') assert(sample.tapered && sample.maxStretch >= 3 && sample.overshoot > .1 &&
-        sample.distortion < .001 && sample.photoError < .01, JSON.stringify(sample));
+      if (mode !== 'off') {
+        assert(sample.tapered && sample.maxStretch >= 2 && sample.overshoot > .1 &&
+          sample.overshoot <= (mode === 'soft' ? 3.2 : 6.2) && sample.distortion < .001 &&
+          sample.photoError < .01, JSON.stringify(sample));
+        if (sample.handoff) assert(sample.handoff.geometry < .7 && sample.handoff.opacity > .99 &&
+          sample.handoff.sameMaterial && !sample.handoff.transition, JSON.stringify(sample.handoff));
+      }
     }
     console.log(`PASS ${engine} ${width}px ${mode} ${theme}/${glass} order, figure and Lightbox ${JSON.stringify({
       order: result.order.maxStretch, detail: result.detail.maxStretch,
-      rebound: [result.order.overshoot, result.detail.overshoot]
+      rebound: [result.order.overshoot, result.detail.overshoot], detailHandoff: result.detail.handoff,
+      significantMotionMs: [result.order.meaningful, result.detail.meaningful]
     })}`);
   }
 
@@ -174,7 +208,7 @@ async function check(browser, engine) {
     pointer('up', 225);
     const shell = document.querySelector('.shared-stage-detail .shared-shell');
     const first = shell.getBoundingClientRect();
-    const strain = parseFloat(shell.querySelector('.shared-skin').style.inset.split(' ')[2]);
+    const strain = first.bottom - shell.querySelector('.shared-skin').getBoundingClientRect().bottom;
     await morphIdle();
     return { deformed, strain, reset: Math.abs(recovered.top - rest.top) < .5 && Math.abs(recovered.height - rest.height) < .5,
       handoff: Math.abs(before.top - first.top) < .5 && Math.abs(before.width - first.width) < .5,
