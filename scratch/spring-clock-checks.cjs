@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 let clock = 0;
 let sequence = 0;
 const frames = new Map();
+let changeElasticMode;
+const elasticity = { addEventListener(_type, change) { changeElasticMode = change; } };
 global.performance = { now: () => clock };
 global.requestAnimationFrame = callback => {
   frames.set(++sequence, callback);
@@ -12,7 +14,8 @@ global.cancelAnimationFrame = id => frames.delete(id);
 global.window = { matchMedia: () => ({ matches: false }), addEventListener() {} };
 Object.defineProperty(global, 'localStorage', { value: { getItem: () => null }, configurable: true });
 global.document = {
-  body: { dataset: {} }, getElementById: () => null, addEventListener() {}, querySelectorAll: () => []
+  body: { dataset: {} }, getElementById: id => id === 'sElasticMotion' ? elasticity : null,
+  addEventListener() {}, querySelectorAll: () => []
 };
 
 function tick(when) {
@@ -23,10 +26,15 @@ function tick(when) {
 }
 
 async function main() {
-  const { createSpring, initMotion, scheduleMotionFrame } = await import('../js/animations.js');
+  const { createSpring, getElasticProfile, initMotion, scheduleMotionFrame } = await import('../js/animations.js');
   initMotion();
   const rates = [60, 90, 120, 144, 180];
-  const physics = [[250, 27], [256, 32], [280, 36]];
+  const soft = getElasticProfile();
+  elasticity.value = 'expressive';
+  changeElasticMode();
+  const expressive = getElasticProfile();
+  const physics = [soft, expressive].flatMap(profile =>
+    [profile.morph.spring, profile.press, profile.release, profile.lead, profile.trail, profile.popover, profile.rubberBand.spring]);
   const options = { positionTolerance: 1e-10, velocityTolerance: 1e-10 };
   let baseline;
   let error = 0;
@@ -34,8 +42,8 @@ async function main() {
     let sample;
     const spring = createSpring((value, velocity) => { sample = [...value, ...velocity]; }, options);
     const start = clock;
-    spring.snap([0, 0, 0]);
-    spring.moveTo([1, 1, 1], undefined, physics);
+    spring.snap(physics.map(() => 0));
+    spring.moveTo(physics.map(() => 1), undefined, physics);
     const history = [];
     for (let frame = 1; frame <= hz / 2; frame++) {
       tick(start + frame * 1000 / hz);

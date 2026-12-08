@@ -1,8 +1,8 @@
-const CACHE_VERSION = 'figure-tracker-v59-elastic-smoothness';
-const RELEASE_QUERY = '?v=elastic-smoothness-59';
+const CACHE_VERSION = 'figure-tracker-v61-elastic-final';
+const RELEASE_QUERY = '?v=elastic-final-61';
 // Match the versioned imports in index.html.
 const RELEASE_MODULES = [
-  './js/animations.js', './js/glass-glare.js', './js/liquid-glass.js', './js/shared-transitions.js', './js/gestures.js',
+  './js/animations.js', './js/glass-glare.js', './js/liquid-glass.js', './js/shared-transitions.js', './js/gestures.js', './js/rubber-band.js',
   './js/catalog-history.js', './js/catalog-import.js', './js/catalog-search.js', './js/collection-view.js',
   './js/command-palette.js', './js/events.js', './js/event-themes.js', './js/notifications.js',
   './js/glass-optics.js', './js/i18n.js', './js/main.js', './js/market-observations.js',
@@ -55,6 +55,7 @@ const APP_SHELL = [
   './js/glass-optics.js',
   './js/shared-transitions.js',
   './js/gestures.js',
+  './js/rubber-band.js',
   './js/spatial-navigation.js',
   './js/i18n.js',
   './js/item-media.js',

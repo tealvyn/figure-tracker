@@ -226,7 +226,8 @@ function paintOptics() {
     const measuring = layoutDirty || (modalMoving && modal?.contains(surface.element));
     const changed = measuring || surface.dirty;
     readSurface(surface, measuring);
-    if (changed || updatePhoto) needed.push({ surface, changed });
+    if (changed || updatePhoto || surface.pressDirty) needed.push({ surface, changed });
+    surface.pressDirty = false;
   }
   if (needed.length) {
     if (!backgroundGeometry || layoutDirty || updatePhoto) {
@@ -258,20 +259,26 @@ function startOptics() {
   const options = { passive: true, signal: listeners.signal };
   window.addEventListener('resize', layoutChanged, options);
   window.addEventListener('fct:language-change', layoutChanged, options);
-  modal?.addEventListener('scroll', layoutChanged, options);
+  document.addEventListener('scroll', event => {
+    if (event.target instanceof Element) invalidateOpticsWithin(event.target);
+  }, { ...options, capture: true });
   // Width changes already notify the observer. Polling a paused width transition
   // would keep the frame scheduler alive even while its geometry is constant.
   resizeObserver = new ResizeObserver(entries => {
     for (const { target } of entries) {
       const surface = surfaces.get(target);
       if (surface) surface.dirty = true;
-      else layoutDirty = true;
+      else if (target === sidebar) layoutDirty = true;
+      else invalidateOpticsWithin(target);
     }
     scheduleMotionFrame(paintOptics, true);
   });
   document.querySelectorAll('[data-glass-lens]').forEach((element, index) => {
     surfaces.set(element, { element, kind: element.dataset.glassLens, index, stretch: 0, presses: new Map(), dirty: true });
     resizeObserver.observe(element);
+    // Header collapse can move a scrollport with no change to the lens size.
+    const scrollport = element.closest('[data-workspace-scroll]');
+    if (scrollport) resizeObserver.observe(scrollport);
   });
   if (sidebar) resizeObserver.observe(sidebar);
   mutationObserver = new MutationObserver(records => {
@@ -319,7 +326,17 @@ export function updateOpticsLayout(element) {
   scheduleMotionFrame(paintOptics, true);
 }
 
-export function updateOpticsPress(control, scale) {
+export function invalidateOpticsWithin(container) {
+  let affected = false;
+  for (const surface of surfaces.values()) {
+    if (!container.contains(surface.element)) continue;
+    surface.dirty = true;
+    affected = true;
+  }
+  if (affected) scheduleMotionFrame(paintOptics, true);
+}
+
+export function updateOpticsPress(control, scale, movesControl = false) {
   if (!svg) return;
   let target = pressSources.get(control);
   if (scale >= .9995) pressSources.delete(control);
@@ -330,12 +347,12 @@ export function updateOpticsPress(control, scale) {
   }
   const surface = surfaces.get(target);
   if (!surface) return;
-  if (scale >= .9995) {
-    surface.presses.delete(control);
-  } else {
-    surface.presses.set(control, Math.min(1, (1 - scale) / .03));
-  }
-  surface.dirty = true;
+  const pressure = scale >= .9995 ? 0 : Math.min(1, (1 - scale) / .03);
+  if (pressure === (surface.presses.get(control) || 0) && !movesControl) return;
+  if (pressure) surface.presses.set(control, pressure);
+  else surface.presses.delete(control);
+  if (movesControl && control === surface.element) surface.dirty = true;
+  surface.pressDirty = true;
   scheduleMotionFrame(paintOptics, true);
 }
 

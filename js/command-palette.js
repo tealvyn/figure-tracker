@@ -834,7 +834,7 @@ export function renderResults(query = '') {
     }
   }
 
-  resultsContainer.innerHTML = html;
+  resultsContainer.innerHTML = `<div class="flex flex-col gap-1" role="presentation" data-rubber-list>${html}</div>`;
 
   // Bind mouse events on rendered items
   const itemEls = resultsContainer.querySelectorAll('.command-palette-item');
@@ -883,7 +883,7 @@ export function ensureOverlay() {
         <input id="commandPaletteInput" type="text" class="flex-1 bg-transparent text-xs md:text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none" placeholder="Введите команду или название фигурки... (Alt+K)" autocomplete="off" />
         <kbd class="px-2 py-0.5 rounded-lg bg-white/80 hover:bg-white text-[10px] font-bold text-slate-500 border border-slate-200 shadow-xs cursor-pointer select-none transition" onclick="closeCommandPalette()">ESC</kbd>
       </div>
-      <div id="commandPaletteResults" class="flex-1 overflow-y-auto max-h-[55vh] flex flex-col gap-1 pr-1 custom-scroll" role="listbox"></div>
+      <div id="commandPaletteResults" class="flex-1 overflow-y-auto max-h-[55vh] pr-1 custom-scroll" role="listbox" data-rubber-scroll></div>
       <div class="flex items-center justify-between pt-2 border-t border-white/40 text-[11px] font-semibold text-slate-500 px-1 select-none">
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-white/60 border border-white/80 text-[10px]">↑</kbd><kbd class="px-1.5 py-0.5 rounded bg-white/60 border border-white/80 text-[10px]">↓</kbd> Навигация</span>

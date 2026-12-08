@@ -4,6 +4,7 @@ import * as UI from './ui.js';
 import * as API from './api.js';
 import { getOrders } from './ui.js';
 import { isMotionVisible, setMotionVisible } from './animations.js';
+import { wasRubberBandTouch } from './rubber-band.js';
 
 const debounce = (fn, delay = 120) => {
   let timer;
@@ -364,6 +365,7 @@ function bindTabSwipeGesture() {
     tabSwipeTouchStartX = null;
     tabSwipeTouchStartY = null;
 
+    if (wasRubberBandTouch(e)) return;
     if (Math.abs(dx) < SWIPE_MIN_X) return;                   // too short
     if (Math.abs(dy) / Math.abs(dx) > SWIPE_MAX_RATIO) return; // too vertical
 

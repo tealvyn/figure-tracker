@@ -83,7 +83,7 @@ function pressScale(element, target) {
   let spring = scales.get(element);
   if (!spring) {
     spring = createSpring(([scale], _velocity, moving) => {
-      updateOpticsPress(element, scale);
+      updateOpticsPress(element, scale, true);
       if (!moving && scale === 1) {
         element.style.removeProperty('--motion-press-scale');
         delete element.dataset.motionPress;

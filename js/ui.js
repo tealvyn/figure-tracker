@@ -23,6 +23,7 @@ import {
 import { syncArchiveIndicator, syncLiquidNavigation } from './liquid-glass.js';
 import { clearDockGlare } from './glass-glare.js';
 import { bindDetailDrag, bindLightboxDrag, initPointerGestures } from './gestures.js';
+import { initRubberBand, resetRubberBand, wasRubberBandTouch } from './rubber-band.js';
 import { closeDockMore, syncWorkspaceNavigation } from './spatial-navigation.js';
 import {
   captureSharedActor, interruptSharedTransition, playOrderTransition, playSharedTransition, releaseSharedCard, rememberSharedSource,
@@ -1012,7 +1013,7 @@ export function renderGlobalSearchResults() {
     return;
   }
 
-  box.innerHTML = results.map((result, index) => {
+  const rows = results.map((result, index) => {
     const item = result.item || {};
     const isWish = result.type === 'wishlist';
     const thumb = renderMediaTag(itemCoverMedia(item), 'global-search-result-img');
@@ -1031,6 +1032,7 @@ export function renderGlobalSearchResults() {
       </span>
     </button>`;
   }).join('');
+  box.innerHTML = `<div data-rubber-list>${rows}</div>`;
   updateGlobalSearchDropdownTop();
   if (!isMotionVisible(box)) pushUiHistory('search');
   setMotionVisible(box, true, { ...searchMotion, anchor: document.getElementById('globalSearchInput') });
@@ -1040,7 +1042,7 @@ export function openGlobalSearchResult(index = 0, trigger) {
   const position = Number(index);
   const result = appState.globalSearchResults?.[position];
   if (!result?.item?.id) return;
-  const card = trigger || document.getElementById('globalSearchResults')?.children[position];
+  const card = trigger || document.querySelectorAll('#globalSearchResults [data-result-index]')[position];
   openEntityDetail(result.type, result.item.id, card);
 }
 
@@ -1826,6 +1828,7 @@ export function openOrder(number, trigger) {
   orderSharedOrigin = rememberSharedSource(trigger) || (reversing ? previousOrigin : null);
   const source = resolveSharedSource(orderSharedOrigin);
   const card = getMotionQuality() === 'full' && captureSharedActor(source, null, { clipped: true });
+  resetRubberBand();
   renderDetail({ opening: Boolean(view) });
   closeFilters();
   syncOrderSelection();
@@ -1834,6 +1837,7 @@ export function openOrder(number, trigger) {
 }
 
 export function backToOrders() {
+  resetRubberBand();
   const view = orderView();
   const hadOrder = appState.selectedOrder && view && !view.panel.hidden;
   const pose = view && interruptSharedTransition(view.workspace);
@@ -1955,7 +1959,7 @@ export function renderDetail({ opening = false } = {}) {
             : `https://t.17track.net/en#nums=${trackingCode}`
     : null;
   pane.innerHTML = `
-<header class="detail-header order-heading">
+<header class="detail-header order-heading" data-rubber-fixed>
   <button type="button" class="spatial-icon mobile-back" data-material="liquid" aria-label="${H(t('spatial.backToOrders'))}" title="${H(t('spatial.backToOrders'))}" onclick="backToOrders()"><span aria-hidden="true">←</span></button>
   <div class="order-heading-copy">
     <h1 class="detail-title">${H(order.orderName)}</h1>
@@ -3876,7 +3880,7 @@ export function onEntityMediaTouchStart(event) {
 }
 
 export function onEntityMediaTouchEnd(event) {
-  if (isEntitySwipeBlocked(event)) {
+  if (wasRubberBandTouch(event) || isEntitySwipeBlocked(event)) {
     appState.entityDetailTouchStartX = null;
     appState.entityDetailTouchStartY = null;
     return;
@@ -3917,6 +3921,7 @@ export function openEntityDetail(type, id, trigger) {
   const openingActor = getMotionQuality() === 'full'
     ? (returning && pose) || captureSharedActor(card, sharedCardPhoto(card), { clipped: true }) || (changingEntity && pose)
     : null;
+  resetRubberBand();
   if (changingEntity) releaseSharedCard();
   detailSharedOrigin = anchor || (previousOrigin?.sharedId === String(id) &&
     previousOrigin.sharedType === ownerType ? previousOrigin : null);
@@ -4120,6 +4125,7 @@ export function closeEntityDetail(velocity = 0) {
   const target = captureSharedActor(card, sharedCardPhoto(card), { clipped: true });
   const from = target && (pose || captureSharedActor(overlay.querySelector('.modal-box'),
     document.getElementById('modalImg'), { reference: target.photo, clipPhoto: true }));
+  resetRubberBand();
   if (gesture && from?.shell) {
     from.dim = gesture.dim;
     from.progress = 1;
@@ -4352,6 +4358,7 @@ export function openLightbox(src, context = 'gallery') {
   const sourcePhoto = context?.sourcePhoto;
   const from = getMotionQuality() === 'full'
     ? pose || captureSharedActor(sourcePhoto, sourcePhoto, { clipped: true, photoOnly: true }) : null;
+  resetRubberBand();
   const sourceVideo = context?.sourceVideo;
   const videoState = captureAppVideoState(sourceVideo) || context?.videoState || null;
   if (sourceVideo?.tagName === 'VIDEO') sourceVideo.pause();
@@ -4481,6 +4488,7 @@ export function closeLightbox() {
 }
 
 export function initInteractiveGestures() {
+  initRubberBand();
   detailDrag = bindDetailDrag(document.getElementById('modalOverlay'), closeEntityDetail);
   lightboxDrag = bindLightboxDrag(document.getElementById('lightboxOverlay'), dir => {
     const next = appState.lightboxItems?.[appState.lightboxIndex + dir];
@@ -4652,6 +4660,7 @@ export function switchTab(tabId = 'collection', { animate = true } = {}) {
   const tab = String(tabId || 'collection').replace(/^view-/, '');
   try { localStorage.setItem('activeTab', tab); localStorage.setItem('currentTab', tab); } catch (e) {}
   const previousTab = appState.currentTab;
+  if (previousTab !== tab) resetRubberBand();
   if (previousTab === 'catalog' && tab !== 'catalog') closeCatalogFilters({ restoreFocus: false, animate: false });
   if (previousTab !== tab) clearDockGlare();
   if (previousTab !== tab && appState.selectedOrder && [previousTab, tab].includes('cancelled')) discardOrderScreen();

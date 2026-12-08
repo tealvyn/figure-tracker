@@ -55,6 +55,9 @@ async function startServer(fixtures = new Map()) {
         'export function ensurePreviewVideoControls(root = document) { window.__perfPreviewScans = (window.__perfPreviewScans || 0) + 1;');
       const info = extra[relative];
       if (info) body += `\n(window.__perfInternals ||= {})[${JSON.stringify(relative)}] = () => ${info};\n`;
+      if (relative === 'js/animations.js') {
+        body += '\nwindow.__perfActiveSprings = () => [...frameJobs.keys()].filter(job => job.name === "step").length;\n';
+      }
       const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
       res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
       res.end(body);

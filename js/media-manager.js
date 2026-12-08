@@ -61,7 +61,7 @@ class MediaManager {
           ${button('cancelUrl', t('common.cancel'), 'data-i18n="common.cancel"')}
         </div>
       </div>
-      <div class="media-actions media-toolbar glass-menu" data-material="liquid" popover="manual" hidden></div>
+      <div class="media-actions media-toolbar glass-menu" data-material="liquid" data-rubber-scroll popover="manual" hidden></div>
       <p class="media-drop-hint" data-i18n="mediaManager.drop">${H(label('drop'))}</p>
       <div class="media-toolbar media-selection glass-actionbar" hidden>
         ${button('selectAll', label('selectAll'))}

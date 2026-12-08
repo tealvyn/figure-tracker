@@ -5,10 +5,12 @@ const ELASTIC_MODES = ['off', 'soft', 'expressive'];
 const ELASTIC_PROFILES = {
   soft: { press: [300, 31], release: [320, 32], depth: .033, rebound: .006,
     lead: [340, 33], trail: [280, 31], stretch: 9, popover: [280, 30], closePopover: [330, 34],
-    morph: { spring: [250, 27], stretch: 6, rebound: 3, leadTime: .013, drag: 4 } },
+    morph: { spring: [250, 27], stretch: 6, rebound: 3, leadTime: .013, drag: 4 },
+    rubberBand: { limit: 48, resistance: 95, impulse: 230, spring: [245, 31] } },
   expressive: { press: [345, 32], release: [365, 26], depth: .047, rebound: .012,
     lead: [365, 32], trail: [305, 30], stretch: 13, popover: [315, 30], closePopover: [360, 34],
-    morph: { spring: [285, 27], stretch: 10, rebound: 6, leadTime: .018, drag: 7 } }
+    morph: { spring: [285, 27], stretch: 10, rebound: 6, leadTime: .018, drag: 7 },
+    rubberBand: { limit: 78, resistance: 114, impulse: 340, spring: [245, 23] } }
 };
 const EASING = 'cubic-bezier(.22, 1, .36, 1)';
 const DURATIONS = { fast: 140, normal: 240, slow: 700 };

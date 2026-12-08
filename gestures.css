@@ -1,5 +1,16 @@
 #detailDragHandle { display: none; }
 
+/* Keep the scrollport, glass material, and anchored controls in place. */
+@property --rubber-band-offset {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+[data-rubber-content] {
+  translate: 0 var(--rubber-band-offset);
+}
+[data-rubber-list] { min-width: 0; }
+
 #modalOverlay[data-detail-drag] {
   --shared-overlay-background: rgb(0 0 0 / calc(.4 * var(--detail-dim)));
 }
